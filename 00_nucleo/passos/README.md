@@ -278,3 +278,7 @@ As entradas abaixo completam a navegação para passos, adendos e verificações
 - [0168 — Preservar integridade e determinismo do oráculo](0168-preservar-integridade-e-determinismo-do-oraculo.md) — selo/variantes/gates/grounding, escalas finitas extremas e consolidação estável, preservando históricos.
 
 - [0169 — Canonicalizar descoberta e validar manifestos](0169-canonicalizar-descoberta-e-validar-manifestos.md) — união completa e determinística, hashes obrigatórios para publicação, locales canônicos e catálogo consistente, preservando históricos.
+
+- [0170 — Materializar aprofundamento dirigido offline](0170-materializar-aprofundamento-dirigido-offline.md) — fontes congeladas, AST Go físico, continuidade preservada, orçamento explícito e stdout limitado.
+
+- [0171 — Materializar revisão dirigida offline](0171-materializar-revisao-dirigida-offline.md) — registro de lacunas/avaliações, orçamento compartilhado, execução serial e comparação com aprofundamento puro.

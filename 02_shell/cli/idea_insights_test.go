@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/02_shell/cli/idea_insights_test.md
  * @layer L2
- * @updated 2026-10-06
+ * @updated 2026-11-16
  */
 
 package cli
@@ -106,5 +106,21 @@ func TestInsightCLIRejectsBadRequestsWithoutPublishing(t *testing.T) {
 	os.WriteFile(input, data, 0600)
 	if err := RunIdeaCommand([]string{"insights", "analyze", "--input", input}, insightShortWriter{}); !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("short writer accepted: %v", err)
+	}
+}
+
+func TestInsightDeepenDispatchRequiresInput(t *testing.T) {
+	var out bytes.Buffer
+	err := RunIdeaCommand([]string{"insights", "deepen"}, &out)
+	if err == nil || !strings.Contains(err.Error(), "deepen") || out.Len() != 0 {
+		t.Fatal("deepen dispatch", err)
+	}
+}
+
+func TestInsightReviewDispatchRequiresInput(t *testing.T) {
+	var out bytes.Buffer
+	err := RunIdeaCommand([]string{"insights", "review"}, &out)
+	if err == nil || !strings.Contains(err.Error(), "review") || out.Len() != 0 {
+		t.Fatal("review dispatch", err)
 	}
 }

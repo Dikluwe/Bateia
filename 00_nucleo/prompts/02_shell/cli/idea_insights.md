@@ -29,3 +29,21 @@ Passo0143: expand exige portas configuradas pelo executável como discover; dema
 
 ## 0155 — Ideias de algoritmos
 Adicionar formulate --input --output pelo parser estrito/proteções já existentes; chamar somente caso de uso L1. Sem efeitos novos ou clientes L3. Preservar analyze/compare.
+
+
+## 0170 — Aprofundamento dirigido offline
+
+# Delta futuro do despacho existente
+
+Contrato normativo: [O1–O7](../../../contratos/aprofundamento-dirigido-offline-v1.md); [schema declarativo](../../../../lab/bancada/insights/directed-context-offline-spec/schema.json). Estado: proposto, sem implementação.
+
+**Destino ao materializar:** acrescentar seção versionada ao prompt proprietário `00_nucleo/prompts/02_shell/cli/idea_insights.md`, antes de mudar `02_shell/cli/idea_insights.go`. Não substituir seu texto histórico. Este arquivo é somente o delta proposto, sem edição do original.
+
+Reconhecer `deepen` no despacho offline de idea insights e encaminhar os argumentos ao adaptador dedicado. Nenhuma regra nova de domínio, leitura de source por path, construção de provider ou runtime. Manter a ordem e comportamento de todos os ramos existentes; não alterar schemas/defaults/hashes. O main já possui caminho offline geral para idea insights; só mudar wiring se uma dependência concreta realmente o exigir, com prompt próprio e teste de preservação.
+
+Não anunciar o comando em documentação de capacidades disponíveis até implementado e verificado. Nenhuma extensão MCP ou orientação default de ExploreInsights nesta primeira fatia.
+
+
+## 0171 — Revisão dirigida offline
+
+Encaminhar review ao adaptador dedicado antes do parser legado. Somente modo explícito e um passo por operação; ReviewAlternatives/AlgorithmIdeas não autorizam recuperação automaticamente. Preservar todos os outros ramos, mensagens, flags, IDs e bytes. Testar despacho público e ausência de fallback de provider/runtime.

@@ -1,6 +1,8 @@
-# Contratos funcionais consolidados
+# Contratos consolidados
 
-Esta pasta reúne regras compartilhadas entre prompts proprietários de uma capacidade. A autoridade estrutural permanece nas [regras canônicas](../../.agentrules), nos ADRs e no [mapa de responsabilidades](../arquitetura/README.md). Um contrato funcional não concede exceções às camadas Tekt.
+O [contrato de produto v1](produto-bateia-v1.md) define propósito, responsabilidades de busca, LLM e verificação, limites e critérios de avaliação. É uma consolidação de produto, sem criar schemas ou afirmar implementação integral.
+
+Os contratos funcionais desta pasta reúnem regras compartilhadas entre prompts proprietários de uma capacidade. A autoridade estrutural permanece nas [regras canônicas](../../.agentrules), nos ADRs e no [mapa de responsabilidades](../arquitetura/README.md). Um contrato funcional não concede exceções às camadas Tekt.
 
 | Capacidade | Contrato vigente | Aceitação | Origem da consolidação |
 | --- | --- | --- | --- |
@@ -15,3 +17,15 @@ O [passo0167](../passos/0167-isolar-calibracao-e-validar-fontes-de-sintese.md) a
 O [passo0168](../passos/0168-preservar-integridade-e-determinismo-do-oraculo.md) acrescenta ASS-01–04 (selo/variantes/gates/grounding do oráculo), MCDA-01 (escalas extremas) e MKT-01 (consolidação estável), preservando o acervo histórico.
 
 O sufixo v1 identifica o recorte dos formatos públicos existentes; não cria um novo schema. Consolidar texto não prova que todo o código nasceu desse texto ou que todos os critérios estão cobertos. Divergências conhecidas devem aparecer no contrato e na matriz. Novas mudanças de comportamento exigem intenção ex-ante e verificação próprias. Consulte o [guia de prompts](../documentacao/escrever-prompts.md).
+
+## Propostas em discussão
+
+- [Aprofundamento dirigido — proposta v1](aprofundamento-dirigido-v1.md) e [matriz de aceitação proposta](aprofundamento-dirigido-aceitacao-v1.md): consolidação dos ensaios de preservação incremental, orçamento adicional, localização e ampliação explícita de escopo. Ainda sem implementação, schema ou comando produtivo; inclui o mapa dos prompts futuros e das extensões condicionais.
+
+- [Primeira fatia offline — especificação proposta](aprofundamento-dirigido-offline-v1.md): schema novo declarativo, tetos explícitos, localização Go e preservação incremental; [prompts de implementação e testes em rascunho](aprofundamento-dirigido-offline-v1/README.md). Especializa a proposta lógica; não materializa API ou comando.
+
+A primeira fatia offline é materializada pelo [passo0170](../passos/0170-materializar-aprofundamento-dirigido-offline.md), com seus próprios prompts e API. A proposta ex-ante e os ensaios permanecem preservados; consultar o passo e a bancada para o alcance verificado.
+
+- [Revisão dirigida — proposta v1](revisao-dirigida-v1.md), [aceitação proposta](revisao-dirigida-aceitacao-v1.md) e [mapa de prompts/rascunhos](revisao-dirigida-prompts-v1.md): ciclo atribuído de lacunas, histórico preservado, orçamento compartilhado e critérios de parada sobre a API offline existente. Ainda sem implementar revisão ou alterar prompts ativos.
+
+A revisão dirigida offline é materializada pelo [passo0171](../passos/0171-materializar-revisao-dirigida-offline.md), com [formato/interface próprios](revisao-dirigida-offline-v1.md) e registro de [comparação controlada](../../lab/bancada/insights/directed-review-implementation/README.md). As propostas e ensaios anteriores permanecem intactos.

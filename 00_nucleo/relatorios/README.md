@@ -9,6 +9,8 @@ da versão atual.
 
 ## Organização do projeto
 
+- [Diagnóstico e plano de alinhamento ao produto — 16 de novembro de 2026](alinhamento-produto-2026-11-16.md)
+
 - [0105 — Investigação independente de insights](../laudos/0105-investigacao-independente-de-insights.md)
 
 

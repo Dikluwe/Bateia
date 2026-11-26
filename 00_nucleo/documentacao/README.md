@@ -10,6 +10,8 @@ O [mapa de responsabilidades](../arquitetura/README.md) e o [ADR-0008](../ADR/AD
 
 | Necessidade | Leitura |
 | --- | --- |
+| Relembrar a origem e os principais marcos | [História do Bateia](historia-do-bateia.md) |
+| Distinguir busca, LLM, verificação e critérios de avaliação | [Contrato de produto v1](../contratos/produto-bateia-v1.md) |
 | Entender o problema e o resultado esperado | [Visão do produto](produto.md) |
 | Fazer a primeira investigação | [Investigar software](investigar-software.md) |
 | Localizar responsabilidades, fluxos e interfaces | [Arquitetura atual](arquitetura.md) |
@@ -18,6 +20,7 @@ O [mapa de responsabilidades](../arquitetura/README.md) e o [ADR-0008](../ADR/AD
 | Planejar a organização e reduzir riscos conhecidos | [Plano de organização](organizacao.md) |
 | Consultar comandos e exemplos | [Referência de comandos](referencia-comandos.md) |
 | Consultar o diagnóstico desta leitura | [Diagnóstico de 6 de outubro de 2026](../relatorios/diagnostico-organizacao-2026-10-06.md) |
+| Planejar o alinhamento ao contrato atual, começando pelo próprio Bateia | [Diagnóstico e plano de 16 de novembro de 2026](../relatorios/alinhamento-produto-2026-11-16.md) |
 
 ## Onde cada informação pertence
 

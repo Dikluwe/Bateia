@@ -22,6 +22,8 @@ Tekt governa o programa. O [mapa de responsabilidades](00_nucleo/arquitetura/REA
 
 ## Documentação do projeto
 
+Consulte o [contrato de produto](00_nucleo/contratos/produto-bateia-v1.md) para responsabilidades de busca, LLM e verificação, e a [história do Bateia](00_nucleo/documentacao/historia-do-bateia.md) para a origem, os marcos e os limites das avaliações.
+
 Comece pelo [mapa de documentação](00_nucleo/documentacao/README.md), que reúne a [visão do produto](00_nucleo/documentacao/produto.md), a [arquitetura atual](00_nucleo/documentacao/arquitetura.md), o [guia de engenharia](00_nucleo/documentacao/engenharia.md) e o [plano de organização](00_nucleo/documentacao/organizacao.md).
 
 ## Comece por uma tarefa

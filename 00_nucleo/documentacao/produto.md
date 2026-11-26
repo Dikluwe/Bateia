@@ -1,8 +1,14 @@
 # Visão do produto Bateia
 
+O [contrato de produto v1](../contratos/produto-bateia-v1.md) consolida responsabilidades, limites, entrega esperada e critérios de avaliação de busca, interpretação por pessoa/LLM e verificação. A [história do Bateia](historia-do-bateia.md) recupera a primeira proposta disponível e os principais marcos. Esta visão descreve as capacidades atuais; o contrato distingue o resultado desejado das lacunas ainda abertas.
+
 O foco atual do Bateia é ajudar quem vai iniciar ou evoluir um software a obter insights de engenharia investigando soluções existentes. Isso inclui estratégias observadas, alternativas, condições, trade-offs e hipóteses de melhoria com planos de validação. O [passo 0133](../passos/0133-priorizar-insights-de-engenharia.md) registra a prioridade reafirmada pelo usuário. Reúso permanece como capacidade e possível resultado, com jornada e políticas próprias; as dependências e os limites atuais estão no [mapa arquitetural](../arquitetura/README.md).
 
 A intenção está registrada em [D-001](../desejos/D-001-da-ideia-a-decisao-de-reuso.md) e [D-002](../desejos/D-002-alternativas-de-software-com-evidencia.md).
+
+Para alvos que adotam Tekt, o contrato prevê [usar a intenção declarada](../contratos/produto-bateia-v1.md#uso-da-intenção-declarada-em-projetos-tekt): relacionar prompts, contratos e ADRs ao código e aos testes, conferir a implementação e investigar abordagens melhores, inclusive questionando os próprios prompts. Esse modo é específico para os artefatos disponíveis no alvo. Outros projetos continuam sendo investigados com sua documentação, requisitos, código, testes e contexto; não precisam adotar Tekt. Trata-se de responsabilidade desejada da investigação assistida, sem afirmar automação completa já implementada.
+
+Na clarificação de 2026-11-16, o usuário explicitou o objetivo de melhorar software gerado por IA e o uso por conversa: pedir ao agente que investigue melhorias para um projeto com o Bateia. A [jornada desejada](../contratos/produto-bateia-v1.md#jornada-conversacional-desejada) atribui ao agente reconstruir a abordagem existente a partir do código, testes e documentação, buscar referências e apresentar oportunidades comparadas ao alvo. A pessoa não precisa descrever previamente toda a solução ou antecipar quais melhorias procurar. Essa jornada orienta a colaboração; não declara uma inspeção autônoma completa já implementada no binário.
 
 ## Resultado prioritário desejado
 
@@ -63,7 +69,7 @@ Os critérios executáveis pertencem ao [caso de uso de decisão](../../01_core/
 | Expansão lexical e funcional | Transformar intenção em consultas rastreáveis |
 | Descoberta de repositórios, produtos e software acadêmico | Encontrar candidatos com proveniência |
 | Triagem e calibração | Priorizar a investigação e tornar perdas observáveis |
-| Coleta, recuperação e avaliação de evidências | Verificar capacidades e explicitar desconhecidos |
+| Coleta, recuperação e avaliação de evidências | Localizar suporte, conferir vínculos e registrar avaliações com escopo e desconhecidos explícitos |
 | Exploração, memória e expansão de trilhas | Preparar contexto para IA e continuar leituras limitadas |
 | Formulação de ideias de algoritmos | Vincular raciocínio declarado às fontes e ao alvo, com condições e experimento |
 | Decisão e ranking de alternativas | Relacionar evidência às opções de reúso |

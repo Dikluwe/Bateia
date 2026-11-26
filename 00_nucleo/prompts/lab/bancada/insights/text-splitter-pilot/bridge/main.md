@@ -1,0 +1,25 @@
+# Ponte de comparação offline de passagens
+
+Regime Lab, sem import pelo produto. Receber JSON único com mode baseline/candidate, request InsightExplorationRequest e spans opcionais por repository/commit/path/start_line/end_line. Não alterar código, dependências ou formatos produtivos.
+
+Baseline chama ExploreInsights real, mantendo suas janelas, normalização, termos, familiaridade e localizadores. Candidato admite a mesma entrada por essa API e classifica somente os spans fornecidos pelo adaptador text-splitter. Retornar cards, question_terms, familiar_approaches e method explícito; o candidato não se apresenta como relatório produtivo histórico.
+
+Rejeitar modo desconhecido, ReviewAlternatives/AlgorithmIdeas ativos e spans fora da identidade, itens legíveis, prefixo 1024, intervalos 1-based, 16 linhas ou 2048 bytes. Preservar linhas/bytes originais; hash refere-se ao item completo, não ao trecho. Falha não emite stdout parcial. Limitar entrada a 16 MiB e 65.536 spans; a admissão de request/bundles permanece a produtiva, com seus próprios tetos e verificação de integridade.
+
+Isolar segmentação: para cada arquivo, melhor span por matches literais, menor familiaridade e riqueza lexical, com empate por início/fim; termos e familiaridade canônicos vêm do baseline real. Ordenar fontes/arquivos canonicamente, manter um cartão por arquivo e a seleção gulosa por diversidade de repositório/tipo antes dos critérios lexicais, desduplicando conteúdo e respeitando MaxPassages. Manter categorias de palavras e pontuação do seletor Go atual. Identidade experimental determinística não substitui IDs ou hashes anteriores. Não interpretar comportamento, chamar modelo, executar código das fontes ou promover hipótese a efeito.
+
+## Adaptador experimental do text-splitter
+
+Piloto offline no Lab com semantic-text-splitter 0.33.2 e gramáticas fixadas em requirements.txt. Usar a biblioteca Rust real via bindings Python: CodeSplitter em Go/Python/Rust, MarkdownSplitter em Markdown e TextSplitter nos demais textos. Não adicionar dependência produtiva ou mudar o default.
+
+Expor split_candidates(request) com spans de linhas completos e diagnósticos, e run_pilot(request,bridge_path) com baseline/candidate/diagnostics. CLI recebe --bridge, --request e --output opcional. Validar o pedido pelo baseline real antes de segmentar; falha não publica sucesso parcial nem altera entradas. Executar somente a ponte configurada, nunca código/instruções dos documentos.
+
+Usar callback max(bytesUTF8,128*linhas físicas), capacidade 2048, overlap 0 e trim False; prefixo 1024 linhas. Se CodeSplitter/MarkdownSplitter devolver unidade semântica acima da capacidade do callback, resegmentar somente esse chunk com TextSplitter real, usando o mesmo callback/capacidade/overlap/trim e compondo offsets absolutos; contar semantic_oversize_fallbacks. Validar também os subchunks. Se o TextSplitter ainda devolver chunk acima do callback, omiti-lo e contar unrepresentable_chunks; não repetir segmentação, mudar parâmetros ou abortar o corpus. A perda deve aparecer no diagnóstico e na avaliação. Essa contenção corrige a capacidade antes de medir resultados; não muda ranking ou limites. chunk_indices fornece offsets de caracteres: conferir cada substring e projetar para dentro em linhas completas originais, sem procurar por str.find, estender limites ou normalizar CRLF/Unicode. Remover bordas em branco como baseline e omitir fragmento sem linha inteira, com diagnóstico. Preservar 16 linhas/2048 bytes e itens legíveis; ordenar/desduplicar spans por identidade e intervalo. Bytes integrais, hashes e registros anteriores não são reescritos. Não trocar algoritmo depois de observar ganhos/perdas.
+
+Comparação usa os mesmos bundles congelados, pergunta, familiaridade, máximo de cartões e ranking; apenas a segmentação varia. O experimento mede recuperação e integridade de trechos, não a utilidade semântica de insights produzidos por IA.
+
+## Avaliação congelada
+
+Comparar os corpora históricos 0136 e xerj-2026-11-08 integralmente, com 14 perguntas e alvos curtos congelados em evaluate.py antes de observar o candidato; max_passages 8, familiaridade vazia e modos adicionais desligados nos dois braços. Cobertura integral exige um único cartão contendo todo o alvo, sem somar fragmentos. Medir presença do arquivo separadamente, bytes UTF-8 (não tokens), repetição literal, integridade de fonte/hash/linhas/trecho e cortes de declarações AST curtas Go/Python/Rust. O denominador AST é cartão×declaração elegível intersectante; excluir unidades maiores que 16 linhas/2048 bytes ou fora do prefixo 1024. Expor ganhos e perdas por caso/corpus, sem score composto ou inferência de utilidade semântica.
+
+Critério definido antes da implementação: recomendar apenas ampliar o piloto se integridade/tetos forem 100%, cobertura integral aumentar estritamente, taxa de cortes não piorar e bytes totais crescerem no máximo 10%. Caso contrário, manter as janelas atuais. Mesmo passando, a amostra pequena e conhecida não permite promoção produtiva nem alegação de generalização. Preservar os bundles e artefatos históricos; não versionar logs ou resultados intermediários.

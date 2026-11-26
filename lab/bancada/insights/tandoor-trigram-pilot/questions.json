@@ -1,0 +1,82 @@
+[
+  {
+    "id": "search-signals",
+    "clean": "How does recipe search combine fulltext ranking and trigram similarity scores?",
+    "typo": "How does recipe search combine fulltxt rankng and trgram similrity scores?",
+    "targets": [
+      ["cookbook/helper/recipe_search.py", 199, 205, "Configuração textual e modos que admitem trigramas"],
+      ["cookbook/managers.py", 290, 301, "Combinação de ranking com similaridade"],
+      ["cookbook/managers.py", 364, 369, "Limiar de similaridade no filtro"]
+    ]
+  },
+  {
+    "id": "search-index",
+    "clean": "Which text fields use precomputed search vectors and which need query time vectors?",
+    "typo": "Which text feilds use precomputd serch vecors and which need query time vecors?",
+    "targets": [
+      ["cookbook/managers.py", 309, 318, "Mapas de campos com e sem vetor armazenado"],
+      ["cookbook/managers.py", 333, 338, "Separação na construção dos filtros"],
+      ["cookbook/managers.py", 343, 348, "Construção de vetor durante a consulta"]
+    ]
+  },
+  {
+    "id": "import-origin",
+    "clean": "How does recipe import keep a canonical source URL and warn about duplicates before saving?",
+    "typo": "How does recipe imprt keep a canoncal source URL and warn about duplicats before savng?",
+    "targets": [
+      ["cookbook/helper/recipe_url_import.py", 25, 34, "URL canônica com fallback"],
+      ["vue3/src/pages/RecipeImportPage.vue", 740, 749, "Revisão de duplicatas e imagens"],
+      ["vue3/src/pages/RecipeImportPage.vue", 825, 834, "Criação explícita a partir do resultado de revisão"]
+    ]
+  },
+  {
+    "id": "import-ingredients",
+    "clean": "How does ingredient parsing preserve original text when extracting amount, food and unit?",
+    "typo": "How does ingredent parsng preserve origial text when extractng amont, food and unit?",
+    "targets": [
+      ["cookbook/helper/recipe_url_import.py", 173, 181, "Importação conserva texto após análise"],
+      ["cookbook/helper/recipe_url_import.py", 188, 196, "Fallback da importação conserva texto"],
+      ["cookbook/helper/ingredient_parser.py", 328, 336, "Objeto de ingrediente conserva texto de entrada"]
+    ]
+  },
+  {
+    "id": "shopping-servings",
+    "clean": "How does the shopping list recalculate ingredient amounts after changing recipe servings?",
+    "typo": "How does the shoppng list recalculte ingredent amonts after changing recipe servngs?",
+    "targets": [
+      ["cookbook/helper/shopping_helper.py", 75, 77, "Fator entre porções de destino e de origem"],
+      ["cookbook/helper/shopping_helper.py", 170, 175, "Recálculo a partir da quantidade do ingrediente"],
+      ["cookbook/helper/shopping_helper.py", 195, 200, "Entrada guarda origem e quantidade calculada"]
+    ]
+  },
+  {
+    "id": "shopping-availability",
+    "clean": "How does a shopping list omit ingredients already on hand and include related recipes?",
+    "typo": "How does a shoppng list omit ingredents already on hand and include relatd recipies?",
+    "targets": [
+      ["cookbook/helper/shopping_helper.py", 91, 98, "Filtro de disponibilidade para o grupo doméstico"],
+      ["cookbook/helper/shopping_helper.py", 100, 106, "Preferências de incluir relacionadas e excluir disponíveis"],
+      ["cookbook/helper/shopping_helper.py", 135, 141, "Expansão das receitas relacionadas"]
+    ]
+  },
+  {
+    "id": "import-fixtures",
+    "clean": "How do tests validate recipe import against saved HTML examples and HTTP errors?",
+    "typo": "How do tests validte recipe imprt against saved HTML exampls and HTTP erors?",
+    "targets": [
+      ["cookbook/tests/other/test_url_import.py", 53, 59, "Respostas HTTP simuladas"],
+      ["cookbook/tests/other/test_url_import.py", 95, 104, "Conteúdo de fixture enviado ao endpoint e validado"],
+      ["cookbook/tests/other/test_url_import.py", 33, 38, "Casos de fixture incluindo JSON e scraper específico"]
+    ]
+  },
+  {
+    "id": "api-client",
+    "clean": "How is the frontend API client generated and where does Django expose the OpenAPI schema?",
+    "typo": "How is the frontnd API clent generatd and where does Django expose the OpenAPI scema?",
+    "targets": [
+      ["docs/contribute/guidelines.md", 46, 50, "Geração automática a partir do contrato DRF"],
+      ["docs/contribute/guidelines.md", 54, 56, "Instrução de regeneração para Vue"],
+      ["cookbook/urls.py", 123, 126, "Rotas da documentação, schema e API"]
+    ]
+  }
+]

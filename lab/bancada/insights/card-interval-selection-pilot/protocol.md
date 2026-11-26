@@ -1,0 +1,7 @@
+# Seleção conjunta de janelas sobrepostas
+
+Comparar a escolha gulosa e uma alternativa de programação dinâmica por intervalos no braço ranqueado da bancada. Usar os mesmos arquivos, rótulos, perguntas, janelas e pontuação do [ensaio de cotas](../card-window-quota-pilot). Ambos os braços admitem até três janelas sem sobreposição por arquivo e usam o mesmo ranking global, deduplicação e teto de 16 cartões.
+
+A alternativa maximiza a soma das pontuações de até três intervalos compatíveis. Em empate, prefere a menor soma de correspondências de familiaridade e a maior soma de palavras distintas. Empates restantes favorecem o plano anterior na ordem estável por fim da janela. Extremos de linha são inclusivos. A alternativa recebe as mesmas candidatas, sem acesso aos alvos. Conferir a otimização contra busca exaustiva em casos pequenos e confirmar que a gulosa reproduz os 384 cartões do braço de cota 3.
+
+Medir recuperação local e final em todos os alvos, separando os 29 originalmente bloqueados por sobreposição. Registrar ganhos e regressões pareados, p95 da seleção, média de arquivos e tipos de evidência e concentração máxima por arquivo. Tandoor e conc são reportados separadamente. Usar 30 chamadas por pergunta e braço após três aquecimentos e ordem alternada, em um processo Go com GOMAXPROCS=1. Cronometrar apenas a seleção, incluindo a programação dinâmica. Conferir bytes e origem, ausência de sobreposição e duplicatas e determinismo. O ensaio usa alvos já conhecidos para diagnosticar o mecanismo.

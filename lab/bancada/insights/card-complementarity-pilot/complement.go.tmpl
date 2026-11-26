@@ -1,0 +1,176 @@
+type complementWindow struct {
+	candidate redistributionCandidate
+	score int64
+}
+
+type complementValue struct {
+	score int64
+	familiarity, words int
+}
+
+func complementBetter(left, right complementValue) bool {
+	if left.score != right.score {
+		return left.score > right.score
+	}
+	if left.familiarity != right.familiarity {
+		return left.familiarity < right.familiarity
+	}
+	return left.words > right.words
+}
+
+func complementAdd(value complementValue, window complementWindow, repeated uint32, weights [24]int64) complementValue {
+	value.score += window.score
+	for mask := repeated; mask != 0; mask &= mask - 1 {
+		value.score -= weights[bits.TrailingZeros32(mask)]
+	}
+	value.familiarity += len(window.candidate.card.FamiliarSubstringMatches)
+	value.words += window.candidate.card.DistinctExcerptWords
+	return value
+}
+
+func complementOverlap(a, b redistributionCandidate) bool {
+	left, right := a.card.Reference, b.card.Reference
+	return left.StartLine <= right.EndLine && right.StartLine <= left.EndLine
+}
+
+func complementBestSet(windows []complementWindow, limit int, weights [24]int64) []redistributionCandidate {
+	sort.SliceStable(windows, func(i, j int) bool {
+		return complementBetter(complementAdd(complementValue{}, windows[i], 0, weights),
+			complementAdd(complementValue{}, windows[j], 0, weights))
+	})
+	var bestValue complementValue
+	chosen := make([]redistributionCandidate, 0, limit)
+	best := make([]redistributionCandidate, 0, limit)
+	var visit func(int, uint32, complementValue)
+	visit = func(first int, covered uint32, value complementValue) {
+		if complementBetter(value, bestValue) {
+			bestValue = value
+			best = append(best[:0], chosen...)
+		}
+		remaining := limit - len(chosen)
+		if remaining == 0 {
+			return
+		}
+		for i := first; i < len(windows); i++ {
+			// With no overlap or repeated-term penalties, the best remaining
+			// individual values bound every branch starting at or after i.
+			upper := value
+			for _, next := range windows[i:min(i+remaining, len(windows))] {
+				if !complementBetter(complementAdd(complementValue{}, next, 0, weights), complementValue{}) {
+					break
+				}
+				upper = complementAdd(upper, next, 0, weights)
+			}
+			if !complementBetter(upper, bestValue) {
+				break
+			}
+			window := windows[i]
+			compatible := true
+			for _, selected := range chosen {
+				if complementOverlap(window.candidate, selected) {
+					compatible = false
+					break
+				}
+			}
+			if compatible {
+				chosen = append(chosen, window.candidate)
+				present := window.candidate.matched
+				visit(i+1, covered|present, complementAdd(value, window, covered&present, weights))
+				chosen = chosen[:len(chosen)-1]
+			}
+		}
+	}
+	visit(0, 0, complementValue{})
+	sort.SliceStable(best, func(i, j int) bool {
+		return best[i].card.Reference.StartLine < best[j].card.Reference.StartLine
+	})
+	return best
+}
+
+func complementShortlist(files [][]redistributionCandidate, limit int) []redistributionCandidate {
+	const scale = 1_000_000
+	frequencies := [24]int{}
+	for _, candidates := range files {
+		var matched uint32
+		for _, window := range candidates {
+			matched |= window.matched
+		}
+		for mask := matched; mask != 0; mask &= mask - 1 {
+			frequencies[bits.TrailingZeros32(mask)]++
+		}
+	}
+	weights := [24]int64{}
+	for term, df := range frequencies {
+		weights[term] = int64(math.Round(scale*(1+math.Log(float64(len(files)+1)/float64(df+1)))))
+	}
+	var shortlist []redistributionCandidate
+	for _, candidates := range files {
+		windows := make([]complementWindow, 0, len(candidates))
+		for _, window := range candidates {
+			windows = append(windows, complementWindow{window, int64(math.Round(scale*window.score))})
+		}
+		shortlist = append(shortlist, complementBestSet(windows, limit, weights)...)
+	}
+	return shortlist
+}
+
+func TestCardComplementObjective(t *testing.T) {
+	mk := func(start, end int, value int64, terms uint32) complementWindow {
+		return complementWindow{score: value, candidate: redistributionCandidate{matched: terms, card: domain.InsightReadingCard{
+			Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{
+				StartLine: start, EndLine: end,
+			}}, DistinctExcerptWords: end-start+1,
+		}}}
+	}
+	windows := []complementWindow{
+		mk(1, 4, 10, 1), mk(5, 9, 10, 1), mk(5, 10, 8, 2),
+		mk(3, 7, 11, 1), mk(11, 13, 7, 4), mk(14, 19, 0, 0), mk(12, 15, 11, 4),
+	}
+	weights := [24]int64{8, 6, 5}
+	for limit := 1; limit <= 3; limit++ {
+		var best complementValue
+		for mask := 0; mask < 1<<len(windows); mask++ {
+			if bits.OnesCount(uint(mask)) > limit {
+				continue
+			}
+			var picked []redistributionCandidate
+			var covered uint32
+			var value complementValue
+			compatible := true
+			for index, window := range windows {
+				if mask&(1<<index) == 0 {
+					continue
+				}
+				for _, other := range picked {
+					compatible = compatible && !complementOverlap(window.candidate, other)
+				}
+				picked = append(picked, window.candidate)
+				value = complementAdd(value, window, covered&window.candidate.matched, weights)
+				covered |= window.candidate.matched
+			}
+			if compatible && complementBetter(value, best) {
+				best = value
+			}
+		}
+		selected := complementBestSet(append([]complementWindow(nil), windows...), limit, weights)
+		var got complementValue
+		var covered uint32
+		for i, candidate := range selected {
+			if i > 0 && complementOverlap(selected[i-1], candidate) {
+				t.Fatal("overlap in returned set")
+			}
+			for _, window := range windows {
+				if window.candidate.span() == candidate.span() {
+					got = complementAdd(got, window, covered&candidate.matched, weights)
+					covered |= candidate.matched
+				}
+			}
+		}
+		if len(selected) > limit || got != best {
+			t.Fatalf("limit %d: got %+v want %+v", limit, got, best)
+		}
+		if limit == 2 && covered != 5 {
+			t.Fatalf("expected complementary terms a and c, got mask %d", covered)
+		}
+	}
+}

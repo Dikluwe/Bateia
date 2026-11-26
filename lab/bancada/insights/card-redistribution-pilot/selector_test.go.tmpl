@@ -1,0 +1,395 @@
+// Lab-only selector and harness, compiled into the usecase test binary by overlay.
+package usecase
+
+import (
+	"bateia/01_core/domain"
+	"context"
+	"encoding/json"
+	"math"
+	"math/bits"
+	"os"
+	"reflect"
+	"sort"
+	"strings"
+	"testing"
+	"time"
+	"unicode"
+	"unicode/utf8"
+)
+
+type redistributionSpan struct {
+	Path  string `json:"path"`
+	Start int    `json:"start_line"`
+	End   int    `json:"end_line"`
+}
+
+type redistributionCandidate struct {
+	card                domain.InsightReadingCard
+	score               float64
+	matched, components uint32
+	pairs               [24]uint32
+}
+
+func (c redistributionCandidate) span() redistributionSpan {
+	ref := c.card.Reference
+	return redistributionSpan{ref.Path, ref.StartLine, ref.EndLine}
+}
+
+func redistributionTerms(word string) []string {
+	runes := []rune(word)
+	start := 0
+	var parts []string
+	for i, r := range runes {
+		if unicode.IsUpper(r) && i > 0 &&
+			(unicode.IsLower(runes[i-1]) || unicode.IsDigit(runes[i-1]) ||
+				(unicode.IsUpper(runes[i-1]) && i+1 < len(runes) && unicode.IsLower(runes[i+1]))) {
+			parts = append(parts, strings.ToLower(string(runes[start:i])))
+			start = i
+		}
+	}
+	return append(parts, strings.ToLower(string(runes[start:])))
+}
+
+func (c *redistributionCandidate) rankFeatures(termIDs map[string]int) {
+	words := strings.FieldsFunc(c.card.Reference.Excerpt, func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r) && r != '_'
+	})
+	lastSeen := [24]int{}
+	for index, word := range words {
+		position := index + 1
+		chunks := strings.FieldsFunc(word, func(r rune) bool { return r == '_' })
+		for _, chunk := range chunks {
+			var present uint32
+			if i, ok := termIDs[strings.ToLower(chunk)]; ok {
+				present |= 1 << i
+			}
+			parts := redistributionTerms(chunk)
+			if len(parts) > 1 || len(chunks) > 1 {
+				for _, part := range parts {
+					if i, ok := termIDs[part]; ok {
+						present |= 1 << i
+						c.components |= 1 << i
+					}
+				}
+			}
+			c.matched |= present
+			for mask := present; mask != 0; mask &= mask - 1 {
+				i := bits.TrailingZeros32(mask)
+				for j, previous := range lastSeen {
+					if previous != 0 && position-previous <= 8 && i != j {
+						c.pairs[min(i, j)] |= 1 << max(i, j)
+					}
+				}
+				lastSeen[i] = position
+			}
+		}
+	}
+}
+
+func (c redistributionCandidate) weightedScore(weights []float64) float64 {
+	score, strongestPair := 0.0, 0.0
+	for i, weight := range weights {
+		if c.matched&(1<<i) != 0 {
+			score += weight
+			if c.components&(1<<i) != 0 {
+				score += weight * .25
+			}
+		}
+		for pair := c.pairs[i]; pair != 0; pair &= pair - 1 {
+			j := bits.TrailingZeros32(pair)
+			strongestPair = max(strongestPair, min(weight, weights[j]))
+		}
+	}
+	return score + strongestPair*.25
+}
+
+func redistributionCandidates(ctx context.Context, request domain.InsightExplorationRequest, terms []string, ranked bool) ([][]redistributionCandidate, error) {
+	var files [][]redistributionCandidate
+	termIDs := make(map[string]int, len(terms))
+	df := make([]int, len(terms))
+	for i, term := range terms {
+		termIDs[term] = i
+	}
+	for _, bundle := range request.Bundles {
+		for _, item := range bundle.Items {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+			if !explorationReadable(item) {
+				continue
+			}
+			lines := observationLines(item.Content)
+			lines = lines[:min(len(lines), 1024)]
+			source := immutableRef(bundle.Repository)
+			var candidates []redistributionCandidate
+			var fileTerms uint32
+			for start := 0; start < len(lines); start += 8 {
+				left, right := start, min(start+16, len(lines))
+				for left < right && strings.TrimSpace(lines[left]) == "" {
+					left++
+				}
+				for right > left && (strings.TrimSpace(lines[right-1]) == "" || len(strings.Join(lines[left:right], "\n")) > 2048) {
+					right--
+				}
+				if left == right {
+					continue
+				}
+				excerpt := strings.Join(lines[left:right], "\n")
+				card := domain.InsightReadingCard{
+					Source: source, Kind: item.Kind, Origin: "UNINTERPRETED_EXCERPT",
+					Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{
+						Path: item.Path, ContentHash: item.ContentHash, StartLine: left + 1, EndLine: right,
+					}, Excerpt: excerpt},
+					MatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{},
+				}
+				words := make(map[string]bool)
+				for _, word := range explorationWords(excerpt) {
+					words[word] = true
+				}
+				for word := range words {
+					if utf8.RuneCountInString(word) >= 3 {
+						card.DistinctExcerptWords++
+					}
+				}
+				for _, term := range terms {
+					if words[term] {
+						card.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)
+					}
+				}
+				folded := strings.ToLower(strings.Join(strings.Fields(excerpt), " "))
+				for _, familiar := range request.FamiliarApproaches {
+					if strings.Contains(folded, strings.ToLower(familiar)) {
+						card.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)
+					}
+				}
+				candidate := redistributionCandidate{card: card, score: float64(len(card.MatchedQuestionTerms))}
+				if ranked {
+					candidate.rankFeatures(termIDs)
+					fileTerms |= candidate.matched
+				}
+				candidates = append(candidates, candidate)
+			}
+			if len(candidates) > 0 {
+				files = append(files, candidates)
+				for mask := fileTerms; mask != 0; mask &= mask - 1 {
+					df[bits.TrailingZeros32(mask)]++
+				}
+			}
+		}
+	}
+	if ranked {
+		weights := make([]float64, len(terms))
+		for i, frequency := range df {
+			weights[i] = 1 + math.Log(float64(len(files)+1)/float64(frequency+1))
+		}
+		for _, candidates := range files {
+			for i := range candidates {
+				candidates[i].score = candidates[i].weightedScore(weights)
+			}
+		}
+	}
+	return files, nil
+}
+
+func redistributionBetter(left, right redistributionCandidate) bool {
+	if left.score != right.score {
+		return left.score > right.score
+	}
+	if len(left.card.FamiliarSubstringMatches) != len(right.card.FamiliarSubstringMatches) {
+		return len(left.card.FamiliarSubstringMatches) < len(right.card.FamiliarSubstringMatches)
+	}
+	return left.card.DistinctExcerptWords > right.card.DistinctExcerptWords
+}
+
+func redistributionShortlist(files [][]redistributionCandidate, perFile int) []redistributionCandidate {
+	var shortlist []redistributionCandidate
+	for _, candidates := range files {
+		// Pick the best remaining non-overlapping candidate; scanning keeps source-order ties.
+		var kept []redistributionCandidate
+		for len(kept) < perFile {
+			best := -1
+			for i, c := range candidates {
+				overlap := false
+				for _, selected := range kept {
+					overlap = overlap || (c.card.Reference.StartLine <= selected.card.Reference.EndLine &&
+						selected.card.Reference.StartLine <= c.card.Reference.EndLine)
+				}
+				if !overlap && (best < 0 || redistributionBetter(c, candidates[best])) {
+					best = i
+				}
+			}
+			if best < 0 {
+				break
+			}
+			kept = append(kept, candidates[best])
+		}
+		sort.SliceStable(kept, func(i, j int) bool { return kept[i].card.Reference.StartLine < kept[j].card.Reference.StartLine })
+		shortlist = append(shortlist, kept...)
+	}
+	return shortlist
+}
+
+func redistributeCards(ctx context.Context, request domain.InsightExplorationRequest, terms []string, perFile int, ranked bool) ([]domain.InsightReadingCard, []redistributionCandidate, error) {
+	files, err := redistributionCandidates(ctx, request, terms, ranked)
+	if err != nil {
+		return nil, nil, err
+	}
+	shortlist := redistributionShortlist(files, perFile)
+	out := make([]domain.InsightReadingCard, 0, request.MaxPassages)
+	repos, excerpts := map[string]bool{}, map[string]bool{}
+	kinds := map[domain.EvidenceKind]bool{}
+	better := func(left, right redistributionCandidate) bool {
+		leftRepo, rightRepo := repos[strings.ToLower(left.card.Source.Repository)], repos[strings.ToLower(right.card.Source.Repository)]
+		if leftRepo != rightRepo {
+			return !leftRepo
+		}
+		if kinds[left.card.Kind] != kinds[right.card.Kind] {
+			return !kinds[left.card.Kind]
+		}
+		return redistributionBetter(left, right)
+	}
+	for len(out) < request.MaxPassages {
+		if err := ctx.Err(); err != nil {
+			return nil, nil, err
+		}
+		best := -1
+		for i, c := range shortlist {
+			if !excerpts[c.card.Reference.Excerpt] && (best < 0 || better(c, shortlist[best])) {
+				best = i
+			}
+		}
+		if best < 0 {
+			break
+		}
+		card := shortlist[best].card
+		card.ID = "card_" + insightHash(struct {
+			Source    domain.ImmutableCandidateRef
+			Kind      domain.EvidenceKind
+			Reference domain.LocatedInsightReference
+		}{card.Source, card.Kind, card.Reference})
+		out = append(out, card)
+		repos[strings.ToLower(card.Source.Repository)] = true
+		excerpts[card.Reference.Excerpt] = true
+		kinds[card.Kind] = true
+	}
+	return out, shortlist, nil
+}
+
+type redistributionQuery struct {
+	Corpus   string `json:"corpus"`
+	Group    string `json:"group"`
+	ID       string `json:"id"`
+	Question string `json:"question"`
+}
+
+type redistributionInput struct {
+	Requests map[string]domain.InsightExplorationRequest `json:"requests"`
+	Queries  []redistributionQuery                       `json:"queries"`
+}
+
+type redistributionResult struct {
+	Query       redistributionQuery            `json:"query"`
+	Cards       [3][]domain.InsightReadingCard `json:"cards"`
+	Shortlists  [3][]redistributionSpan        `json:"shortlists"`
+	Nanoseconds [3][]int64                     `json:"nanoseconds"`
+}
+
+func TestCardRedistributionPilot(t *testing.T) {
+	data, err := os.ReadFile(os.Getenv("BATEIA_REDISTRIBUTION_INPUT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var input redistributionInput
+	if err := json.Unmarshal(data, &input); err != nil {
+		t.Fatal(err)
+	}
+	for word, want := range map[string][]string{
+		"HTTPServer": {"http", "server"},
+		"camelCase":  {"camel", "case"},
+		"word":       {"word"},
+	} {
+		if !reflect.DeepEqual(redistributionTerms(word), want) {
+			t.Fatalf("identifier %s", word)
+		}
+	}
+	features := redistributionCandidate{card: domain.InsightReadingCard{
+		Reference: domain.LocatedInsightReference{Excerpt: "app.WithCancelOnError(panic_value)"},
+	}}
+	features.rankFeatures(map[string]int{"cancel": 0, "panic": 1})
+	if features.matched != 3 || features.components != 3 || features.weightedScore([]float64{1, 2}) != 4 {
+		t.Fatalf("ranking features %+v", features)
+	}
+
+	ctx := context.Background()
+	results := make([]redistributionResult, len(input.Queries))
+	requests := make([]domain.InsightExplorationRequest, len(results))
+	terms := make([][]string, len(results))
+	for i, query := range input.Queries {
+		request := input.Requests[query.Corpus]
+		request.Question = query.Question
+		requests[i], err = normalizeInsightExploration(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		terms[i] = explorationTerms(requests[i].Question)
+		results[i].Query = query
+		// An untimed control isolates window generation and the literal order.
+		control, shortlist, err := redistributeCards(ctx, requests[i], terms[i], 1, false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		baseline, _, err := selectInsightPassages(ctx, requests[i], terms[i])
+		if err != nil || len(control) != len(baseline) {
+			t.Fatalf("%s baseline control lengths: %d %d %v", query.ID, len(control), len(baseline), err)
+		}
+		for position, card := range control {
+			if card.ID != baseline[position].ID {
+				t.Fatalf("%s baseline control mismatch at %d", query.ID, position)
+			}
+		}
+		for _, candidate := range shortlist {
+			results[i].Shortlists[0] = append(results[i].Shortlists[0], candidate.span())
+		}
+	}
+	const warmups, repetitions = 3, 30
+	for round := 0; round < warmups+repetitions; round++ {
+		for offset := range results {
+			i := (offset + round) % len(results)
+			for delta := 0; delta < 3; delta++ {
+				arm := (i + round + delta) % 3
+				var cards []domain.InsightReadingCard
+				var shortlist []redistributionCandidate
+				var err error
+				start := time.Now()
+				if arm == 0 {
+					cards, _, err = selectInsightPassages(ctx, requests[i], terms[i])
+				} else {
+					cards, shortlist, err = redistributeCards(ctx, requests[i], terms[i], 3, arm == 2)
+				}
+				elapsed := time.Since(start).Nanoseconds()
+				if err != nil || len(cards) != requests[i].MaxPassages {
+					t.Fatalf("%s arm %d: %d cards, %v", results[i].Query.ID, arm, len(cards), err)
+				}
+				if round == 0 {
+					results[i].Cards[arm] = cards
+					for _, candidate := range shortlist {
+						results[i].Shortlists[arm] = append(results[i].Shortlists[arm], candidate.span())
+					}
+				} else if !reflect.DeepEqual(cards, results[i].Cards[arm]) {
+					t.Fatalf("%s arm %d: nondeterministic selection", results[i].Query.ID, arm)
+				}
+				if round >= warmups {
+					results[i].Nanoseconds[arm] = append(results[i].Nanoseconds[arm], elapsed)
+				}
+			}
+		}
+	}
+	out, err := os.Create(os.Getenv("BATEIA_REDISTRIBUTION_OUTPUT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	if err := json.NewEncoder(out).Encode(results); err != nil {
+		t.Fatal(err)
+	}
+}

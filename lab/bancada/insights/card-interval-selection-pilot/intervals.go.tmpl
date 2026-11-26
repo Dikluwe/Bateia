@@ -1,0 +1,119 @@
+// Objective for a compatible set of windows. Familiarity is a penalty.
+type intervalValue struct {
+	score float64
+	familiarity int
+	words int
+}
+
+func intervalAdd(sum intervalValue, window redistributionCandidate) intervalValue {
+	return intervalValue{sum.score + window.score, sum.familiarity + len(window.card.FamiliarSubstringMatches), sum.words + window.card.DistinctExcerptWords}
+}
+
+func intervalBetter(left, right intervalValue) bool {
+	if left.score != right.score {
+		return left.score > right.score
+	}
+	if left.familiarity != right.familiarity {
+		return left.familiarity < right.familiarity
+	}
+	return left.words > right.words
+}
+
+func intervalShortlist(files [][]redistributionCandidate, limit int) []redistributionCandidate {
+	var shortlist []redistributionCandidate
+	for _, windows := range files {
+		sort.SliceStable(windows, func(i, j int) bool {
+			return windows[i].card.Reference.EndLine < windows[j].card.Reference.EndLine
+		})
+		width := limit + 1
+		values := make([]intervalValue, (len(windows)+1)*width)
+		takes := make([]bool, len(values))
+		previous := make([]int, len(windows))
+		for index, current := range windows {
+			previous[index] = sort.Search(index, func(i int) bool {
+				return windows[i].card.Reference.EndLine >= current.card.Reference.StartLine
+			})
+			for count := 1; count <= limit; count++ {
+				cell := (index+1)*width + count
+				skip := values[index*width+count]
+				take := intervalAdd(values[previous[index]*width+count-1], current)
+				values[cell] = skip
+				if intervalBetter(take, skip) {
+					values[cell], takes[cell] = take, true
+				}
+			}
+		}
+		// Trace backwards and restore source order for the unchanged global comparator.
+		first := len(shortlist)
+		for prefix, count := len(windows), limit; prefix > 0 && count > 0; {
+			if takes[prefix*width+count] {
+				shortlist = append(shortlist, windows[prefix-1])
+				prefix, count = previous[prefix-1], count-1
+			} else {
+				prefix--
+			}
+		}
+		for i, j := first, len(shortlist)-1; i < j; i, j = i+1, j-1 {
+			shortlist[i], shortlist[j] = shortlist[j], shortlist[i]
+		}
+	}
+	return shortlist
+}
+
+func TestCardIntervalObjective(t *testing.T) {
+	mk := func(start, end int, score float64, familiarity, words int) redistributionCandidate {
+		return redistributionCandidate{score: score, card: domain.InsightReadingCard{
+			Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{
+				StartLine: start, EndLine: end,
+			}}, FamiliarSubstringMatches: make([]string, familiarity), DistinctExcerptWords: words,
+		}}
+	}
+	synthetic := []redistributionCandidate{
+		mk(4, 10, 9, 0, 1), mk(1, 5, 6, 0, 2), mk(6, 12, 6, 1, 2),
+		mk(11, 14, 0, 0, 1), mk(13, 20, 2, 1, 2), mk(15, 18, 2, 0, 1),
+		mk(1, 5, 6, 1, 10), mk(1, 5, 6, 0, 3),
+	}
+	for limit := 1; limit <= 3; limit++ {
+		best := intervalValue{}
+		for subset := 0; subset < 1<<len(synthetic); subset++ {
+			if bits.OnesCount(uint(subset)) > limit {
+				continue
+			}
+			var picked []redistributionCandidate
+			for i, window := range synthetic {
+				if subset&(1<<i) != 0 {
+					picked = append(picked, window)
+				}
+			}
+			sort.SliceStable(picked, func(i, j int) bool {
+				return picked[i].card.Reference.EndLine < picked[j].card.Reference.EndLine
+			})
+			value, compatible := intervalValue{}, true
+			for i, window := range picked {
+				if i > 0 && picked[i-1].card.Reference.EndLine >= window.card.Reference.StartLine {
+					compatible = false
+					break
+				}
+				value = intervalAdd(value, window)
+			}
+			if compatible && intervalBetter(value, best) {
+				best = value
+			}
+		}
+		windows := append([]redistributionCandidate(nil), synthetic...)
+		chosen := intervalShortlist([][]redistributionCandidate{windows}, limit)
+		if len(chosen) > limit {
+			t.Fatalf("limit %d: %d chosen", limit, len(chosen))
+		}
+		value := intervalValue{}
+		for i, window := range chosen {
+			if i > 0 && chosen[i-1].card.Reference.EndLine >= window.card.Reference.StartLine {
+				t.Fatal("overlapping result")
+			}
+			value = intervalAdd(value, window)
+		}
+		if value != best {
+			t.Fatalf("limit %d got %+v want %+v", limit, value, best)
+		}
+	}
+}

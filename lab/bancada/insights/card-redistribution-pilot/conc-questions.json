@@ -1,0 +1,71 @@
+[
+  {
+    "id": "stream-order",
+    "question": "How does Stream run tasks concurrently while invoking callbacks in submission order and reusing callback channels?",
+    "targets": [
+      ["stream/stream.go", 65, 72, "Canal enfileirado antes da submissão ao pool"],
+      ["stream/stream.go", 119, 128, "Consumidor único lê fila e aguarda callback em ordem"],
+      ["stream/stream.go", 130, 136, "Execução protegida e devolução do canal"]
+    ]
+  },
+  {
+    "id": "stream-wait",
+    "question": "How does Stream Wait ensure the callback worker shuts down even if waiting for tasks panics?",
+    "targets": [
+      ["stream/stream.go", 94, 102, "Encerramento adiado da fila e espera do consumidor"],
+      ["stream/stream.go", 110, 115, "Inicialização do consumidor e da fila"]
+    ]
+  },
+  {
+    "id": "pool-dispatch",
+    "question": "How does Pool Go decide between reusing a worker and spawning a goroutine with or without a limit?",
+    "targets": [
+      ["pool/pool.go", 42, 52, "Caminho sem limite tenta reusar antes de criar"],
+      ["pool/pool.go", 54, 64, "Caminho limitado disputa vaga e worker disponível"],
+      ["pool/pool.go", 150, 160, "Worker executa tarefa inicial, drena fila e libera vaga"]
+    ]
+  },
+  {
+    "id": "result-storage",
+    "question": "How does the result aggregator store outcomes in their original positions and remove errored results when collecting?",
+    "targets": [
+      ["pool/result_pool.go", 105, 115, "Crescimento do vetor e escrita por posição"],
+      ["pool/result_pool.go", 128, 133, "Preservação opcional e ordenação das posições com erro"],
+      ["pool/result_pool.go", 134, 141, "Filtragem sem alterar a ordem dos demais itens"]
+    ]
+  },
+  {
+    "id": "map-error",
+    "question": "How does MapErr return partial mapped results together with errors from individual inputs?",
+    "targets": [
+      ["iter/map.go", 53, 62, "Resultado por índice, acumulação protegida e união de erros"],
+      ["iter/map_test.go", 140, 147, "Teste de resultado parcial e presença do erro"]
+    ]
+  },
+  {
+    "id": "panic-reporting",
+    "question": "What stack and value does a recovered panic retain, and how can callers display or propagate it?",
+    "targets": [
+      ["panics/panics.go", 52, 59, "Coleta de frames, valor e pilha"],
+      ["panics/panics.go", 76, 87, "Formatação e conversão para erro"],
+      ["panics/panics.go", 36, 39, "Propagação do valor recuperado"]
+    ]
+  },
+  {
+    "id": "waitgroup-panic",
+    "question": "How do Wait and WaitAndRecover differ in their treatment of a child goroutine panic?",
+    "targets": [
+      ["waitgroup.go", 38, 43, "Espera e repasse do pânico"],
+      ["waitgroup.go", 47, 51, "Espera e retorno do pânico como valor"]
+    ]
+  },
+  {
+    "id": "context-fail-fast",
+    "question": "How does the context pool implement fail-fast handling for a task that panics?",
+    "targets": [
+      ["pool/context_pool.go", 25, 34, "Cancela e relança o pânico da tarefa"],
+      ["pool/context_pool.go", 87, 91, "Composição das duas opções de fail-fast"],
+      ["pool/error_pool.go", 54, 60, "Criação de contexto cancelável no pool"]
+    ]
+  }
+]

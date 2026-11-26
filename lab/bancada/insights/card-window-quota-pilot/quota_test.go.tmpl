@@ -1,0 +1,88 @@
+type quotaResult struct {
+	Query redistributionQuery `json:"query"`
+	Cards [3][]domain.InsightReadingCard `json:"cards"`
+	Shortlists [3][]redistributionSpan `json:"shortlists"`
+	Nanoseconds [3][]int64 `json:"nanoseconds"`
+	OrderedFiles [][]quotaWindow `json:"ordered_files"`
+}
+
+type quotaWindow struct {
+	redistributionSpan
+	Score float64 `json:"score"`
+}
+
+func TestCardWindowQuotaPilot(t *testing.T) {
+	data, err := os.ReadFile(os.Getenv("BATEIA_QUOTA_INPUT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var input redistributionInput
+	if err := json.Unmarshal(data, &input); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	results := make([]quotaResult, len(input.Queries))
+	requests := make([]domain.InsightExplorationRequest, len(results))
+	terms := make([][]string, len(results))
+	for i, query := range input.Queries {
+		request := input.Requests[query.Corpus]
+		request.Question = query.Question
+		requests[i], err = normalizeInsightExploration(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		terms[i] = explorationTerms(requests[i].Question)
+		results[i].Query = query
+	}
+	quotas := [...]int{3, 5, 8}
+	const warmups, repetitions = 3, 30
+	for round := 0; round < warmups+repetitions; round++ {
+		for offset := range results {
+			i := (offset + round) % len(results)
+			for delta := range quotas {
+				arm := (i + round + delta) % len(quotas)
+				start := time.Now()
+				cards, shortlist, err := redistributeCards(ctx, requests[i], terms[i], quotas[arm], true)
+				elapsed := time.Since(start).Nanoseconds()
+				if err != nil || len(cards) != requests[i].MaxPassages {
+					t.Fatalf("%s quota %d: %d cards, %v", results[i].Query.ID, quotas[arm], len(cards), err)
+				}
+				if round == 0 {
+					results[i].Cards[arm] = cards
+					for _, candidate := range shortlist {
+						results[i].Shortlists[arm] = append(results[i].Shortlists[arm], candidate.span())
+					}
+				} else if !reflect.DeepEqual(cards, results[i].Cards[arm]) {
+					t.Fatalf("%s quota %d: nondeterministic selection", results[i].Query.ID, quotas[arm])
+				}
+				if round >= warmups {
+					results[i].Nanoseconds[arm] = append(results[i].Nanoseconds[arm], elapsed)
+				}
+			}
+		}
+	}
+	for i := range results {
+		files, err := redistributionCandidates(ctx, requests[i], terms[i], true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, candidates := range files {
+			sort.SliceStable(candidates, func(i, j int) bool {
+				return redistributionBetter(candidates[i], candidates[j])
+			})
+			windows := make([]quotaWindow, 0, len(candidates))
+			for _, candidate := range candidates {
+				windows = append(windows, quotaWindow{candidate.span(), candidate.score})
+			}
+			results[i].OrderedFiles = append(results[i].OrderedFiles, windows)
+		}
+	}
+	out, err := os.Create(os.Getenv("BATEIA_QUOTA_OUTPUT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	if err := json.NewEncoder(out).Encode(results); err != nil {
+		t.Fatal(err)
+	}
+}

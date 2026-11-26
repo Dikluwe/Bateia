@@ -1,0 +1,196 @@
+// Lab-only harness, compiled into the usecase test binary through an overlay.
+package usecase
+
+import (
+	"context"
+	"encoding/json"
+	"math/bits"
+	"os"
+	"reflect"
+	"testing"
+	"time"
+	"unicode/utf8"
+
+	"bateia/01_core/domain"
+)
+
+type trigramSet map[[3]rune]struct{}
+
+func pilotTrigrams(word string) trigramSet {
+	letters := []rune(word)
+	grams := make(trigramSet)
+	if len(letters) < 4 {
+		return grams
+	}
+	letters = append(append([]rune{0}, letters...), 0)
+	for i := 0; i+2 < len(letters); i++ {
+		grams[[3]rune{letters[i], letters[i+1], letters[i+2]}] = struct{}{}
+	}
+	return grams
+}
+
+func pilotSimilar(left, right trigramSet) bool {
+	if len(left) == 0 || len(right) == 0 {
+		return false
+	}
+	common := 0
+	for gram := range left {
+		if _, found := right[gram]; found {
+			common++
+		}
+	}
+	return 4*common >= len(left)+len(right)
+}
+
+type pilotLexicalScorer struct {
+	terms []string
+	grams []trigramSet
+	cache map[string]uint32
+}
+
+func newPilotLexicalScorer(terms []string) pilotLexicalScorer {
+	scorer := pilotLexicalScorer{terms: terms, cache: make(map[string]uint32)}
+	for _, term := range terms {
+		scorer.grams = append(scorer.grams, pilotTrigrams(term))
+	}
+	return scorer
+}
+
+func (s pilotLexicalScorer) score(words map[string]bool) int {
+	var exact, approximate uint32
+	for index, term := range s.terms {
+		if words[term] {
+			exact |= 1 << index
+		}
+	}
+	for word := range words {
+		mask, cached := s.cache[word]
+		if !cached {
+			wordGrams := pilotTrigrams(word)
+			for index, termGrams := range s.grams {
+				if pilotSimilar(wordGrams, termGrams) {
+					mask |= 1 << index
+				}
+			}
+			s.cache[word] = mask
+		}
+		approximate |= mask
+	}
+	return 2*bits.OnesCount32(exact) + bits.OnesCount32(approximate&^exact)
+}
+
+type pilotQuery struct {
+	ID       string `json:"id"`
+	Group    string `json:"group"`
+	Question string `json:"question"`
+}
+
+type pilotInput struct {
+	Request domain.InsightExplorationRequest `json:"request"`
+	Control string                           `json:"control"`
+	Queries []pilotQuery                     `json:"queries"`
+}
+
+type pilotResult struct {
+	Query       pilotQuery                     `json:"query"`
+	Cards       [2][]domain.InsightReadingCard `json:"cards"`
+	Nanoseconds [2][]int64                     `json:"nanoseconds"`
+}
+
+func TestTandoorTrigramPilot(t *testing.T) {
+	inputPath := os.Getenv("BATEIA_TRIGRAM_INPUT")
+	if inputPath == "" {
+		t.Skip("lab overlay only")
+	}
+	data, err := os.ReadFile(inputPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var input pilotInput
+	if err := json.Unmarshal(data, &input); err != nil {
+		t.Fatal(err)
+	}
+	scorer := newPilotLexicalScorer([]string{"ingredients", "api", "café"})
+	wordControls := []struct {
+		words map[string]bool
+		want  int
+	}{
+		{map[string]bool{"ingredents": true}, 1},
+		{map[string]bool{"ingredients": true, "ingredents": true}, 2},
+		{map[string]bool{"apix": true, "cafe": true}, 1},
+		{map[string]bool{"never": true}, 0},
+	}
+	for _, control := range wordControls {
+		if got := scorer.score(control.words); got != control.want {
+			t.Fatalf("trigram control %v: got %d, want %d", control.words, got, control.want)
+		}
+	}
+
+	ctx := context.Background()
+	selectors := [...]func(context.Context, domain.InsightExplorationRequest, []string) ([]domain.InsightReadingCard, domain.InsightExplorationDiagnostics, error){
+		selectInsightPassages, selectPilotTrigramPassages,
+	}
+	input.Request.Question = input.Control
+	report, err := ExploreInsights(ctx, input.Request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	request, err := normalizeInsightExploration(input.Request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	control, _, err := selectInsightPassages(ctx, request, explorationTerms(request.Question))
+	if err != nil || !reflect.DeepEqual(control, report.Cards) {
+		t.Fatalf("selector diverged from ExploreInsights: %v", err)
+	}
+	controls := make([]string, 0, len(control))
+	for _, card := range control {
+		controls = append(controls, card.ID)
+	}
+
+	results := make([]pilotResult, len(input.Queries))
+	requests := make([]domain.InsightExplorationRequest, len(results))
+	terms := make([][]string, len(results))
+	for i, query := range input.Queries {
+		input.Request.Question = query.Question
+		requests[i], err = normalizeInsightExploration(input.Request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		terms[i] = explorationTerms(query.Question)
+		results[i].Query = query
+	}
+	const warmups, repetitions = 5, 40
+	for round := -warmups; round < repetitions; round++ {
+		for i := range results {
+			for offset := range selectors {
+				arm := (round + warmups + i + offset) % len(selectors)
+				start := time.Now()
+				cards, _, err := selectors[arm](ctx, requests[i], terms[i])
+				elapsed := time.Since(start).Nanoseconds()
+				if err != nil || len(cards) != requests[i].MaxPassages {
+					t.Fatalf("%s arm %d: %d cards, %v", results[i].Query.ID, arm, len(cards), err)
+				}
+				if round == -warmups {
+					results[i].Cards[arm] = cards
+				} else if !reflect.DeepEqual(cards, results[i].Cards[arm]) {
+					t.Fatalf("%s arm %d: nondeterministic selection", results[i].Query.ID, arm)
+				}
+				if round >= 0 {
+					results[i].Nanoseconds[arm] = append(results[i].Nanoseconds[arm], elapsed)
+				}
+			}
+		}
+	}
+	out, err := os.Create(os.Getenv("BATEIA_TRIGRAM_OUTPUT"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer out.Close()
+	if err := json.NewEncoder(out).Encode(struct {
+		Control []string      `json:"control_card_ids"`
+		Results []pilotResult `json:"results"`
+	}{controls, results}); err != nil {
+		t.Fatal(err)
+	}
+}

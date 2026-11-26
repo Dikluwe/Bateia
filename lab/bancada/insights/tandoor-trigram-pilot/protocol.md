@@ -1,0 +1,11 @@
+# Protocolo do ensaio de trigramas
+
+O objetivo é medir se similaridade ortográfica ajuda o seletor de cartões do Bateia a recuperar passagens que respondem a perguntas sobre o Tandoor. O proprietário da seleção é `01_core/usecase/insight_passages.go` (L1). A intervenção é executada apenas na bancada, com overlay durante a compilação de um teste. A referência é a função vigente, executada diretamente.
+
+## Comparação
+
+- Corpus fixo com os mesmos 21 arquivos e hashes do estudo anterior, em um único commit. Metadado da coleta é excluído porque o seletor o ignora. Ambos os braços usam 16 cartões e revisão de alternativas, com familiaridade vazia.
+- Oito perguntas em inglês e oito versões pareadas com erros ortográficos propositais. Os 24 alvos de relevância foram selecionados nas fontes antes de executar os braços. Cada par compartilha três alvos. Um alvo conta uma vez se um cartão do mesmo arquivo contém todas as suas linhas. Conta-se também o número de cartões que contêm pelo menos um alvo. Rótulos são uma amostra de evidências explícitas, e outros trechos úteis podem existir.
+- A variante mantém janelas, limites, diversidade, deduplicação e demais desempates. Troca o componente de pontuação lexical nas escolhas local, global e de janelas adicionais. Cada termo exato vale 1; um termo sem correspondência exata no cartão vale 0,5 se uma palavra do cartão atingir Dice ≥ 0,50. A comparação aproximada usa conjuntos de trigramas Unicode contíguos, uma marca em cada borda e palavras de pelo menos quatro caracteres. Cada termo conta no máximo uma vez. O score aproximado tem cache por palavra por consulta. Os campos públicos de correspondência literal conservam seu significado.
+- O ensaio mede 40 chamadas por pergunta e braço, com cinco aquecimentos e ordem alternada por pergunta e rodada. Cronômetro ao redor da função de seleção em Go, incluindo a construção do cache aproximado. Normalização do pedido, carregamento do corpus, compilação, geração do relatório e verificação de resultados ficam fora do cronômetro. Relatar mediana e p95, usando as 640 chamadas medidas por braço no total.
+- Verificar coordenadas, bytes de cada cartão, disponibilidade dos alvos nas janelas comuns e o controle com a pergunta original. Registrar acertos, perdas e latência; um ganho em perguntas perturbadas não implica generalização ou adoção.

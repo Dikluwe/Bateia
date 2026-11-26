@@ -282,3 +282,5 @@ As entradas abaixo completam a navegação para passos, adendos e verificações
 - [0170 — Materializar aprofundamento dirigido offline](0170-materializar-aprofundamento-dirigido-offline.md) — fontes congeladas, AST Go físico, continuidade preservada, orçamento explícito e stdout limitado.
 
 - [0171 — Materializar revisão dirigida offline](0171-materializar-revisao-dirigida-offline.md) — registro de lacunas/avaliações, orçamento compartilhado, execução serial e comparação com aprofundamento puro.
+
+- [0172 — Documentar percurso conversacional reproduzível](0172-documentar-percurso-conversacional-reproduzivel.md) — fatia F1 em L0: procedimento assistido do pedido aberto à entrega mínima verificável, com ou sem Tekt.

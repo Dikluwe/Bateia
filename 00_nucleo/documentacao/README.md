@@ -13,6 +13,7 @@ O [mapa de responsabilidades](../arquitetura/README.md) e o [ADR-0008](../ADR/AD
 | Relembrar a origem e os principais marcos | [História do Bateia](historia-do-bateia.md) |
 | Distinguir busca, LLM, verificação e critérios de avaliação | [Contrato de produto v1](../contratos/produto-bateia-v1.md) |
 | Entender o problema e o resultado esperado | [Visão do produto](produto.md) |
+| Conduzir uma investigação conversacional ponta a ponta | [Percurso conversacional assistido](investigar-software.md#percurso-conversacional-assistido) |
 | Fazer a primeira investigação | [Investigar software](investigar-software.md) |
 | Localizar responsabilidades, fluxos e interfaces | [Arquitetura atual](arquitetura.md) |
 | Escrever ou revisar especificações de componentes | [Guia de prompts](escrever-prompts.md) e [contratos consolidados](../contratos/README.md) |

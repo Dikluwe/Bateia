@@ -30,6 +30,7 @@ Comece pelo [mapa de documentação](00_nucleo/documentacao/README.md), que reú
 
 | Quero… | Entrada |
 | --- | --- |
+| Investigar melhorias num projeto por conversa com agente | [Percurso conversacional assistido](00_nucleo/documentacao/investigar-software.md#percurso-conversacional-assistido) |
 | Usar o Bateia pela primeira vez | [Guia de investigação](00_nucleo/documentacao/investigar-software.md) |
 | Encontrar referências para uma pergunta | `idea insights discover` — [primeiro uso](00_nucleo/documentacao/investigar-software.md#encontrar-referências) |
 | Continuar uma trilha já encontrada | `idea insights expand` — [continuação](00_nucleo/documentacao/investigar-software.md#continuar-uma-trilha) |

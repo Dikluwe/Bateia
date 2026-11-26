@@ -2,6 +2,49 @@
 
 O primeiro resultado é um pacote de referências para investigar uma pergunta. A IA lê esse pacote, interpreta as fontes e formula possibilidades; o Bateia organiza a coleta, os localizadores e as tarefas. Para este fluxo, não é necessário criar política de reúso nem avaliações manuais.
 
+## Percurso conversacional assistido
+
+Quando alguém pede em conversa — por exemplo, *"investigue melhorias neste projeto com o Bateia"* — sem entregar previamente uma especificação completa ou hipóteses técnicas, o agente conduz o ciclo abaixo combinando leitura direta do alvo e os comandos existentes do Bateia. Este procedimento descreve a colaboração assistida conforme o [contrato de produto v1](../contratos/produto-bateia-v1.md#jornada-conversacional-desejada); não afirma inspeção semântica autônoma pelo binário.
+
+### 1. Reconstruir a baseline antes de buscar
+
+Antes de consultar fontes externas, examine código, testes e documentação do projeto alvo para declarar:
+- qual problema o trecho ou sistema resolve hoje;
+- qual abordagem e quais restrições já estão materializadas;
+- o que é **fato observado** (com arquivo/símbolo) e o que é **inferência**;
+- quais lacunas de entendimento permanecem abertas.
+
+Se o alvo adotar **Tekt**, use prompts proprietários, contratos e ADRs como contexto adicional para conferir intenção vs. implementação (distinguindo correção de implementação de proposta para revisar a própria intenção). Em projetos que **não** adotam Tekt, reconstrua a baseline a partir de requisitos, documentação, código e testes disponíveis — a ausência de prompts Tekt não bloqueia a investigação.
+
+Resolva ambiguidades recuperáveis por leitura direta. Pergunte à pessoa apenas por dúvidas irrecuperáveis que mudem o rumo da investigação, explicando o que já foi lido e por que a decisão depende dessa resposta.
+
+### 2. Escolher os comandos conforme o estágio
+
+Não é necessário começar por `analyze` ou `compare`. Escolha o comando conforme o material já disponível:
+
+| Situação | Comando | Papel no percurso |
+| --- | --- | --- |
+| Precisa encontrar referências externas | `idea insights discover` | Busca contextual (`context-v2`, ou `--sources` para múltiplos sítios) e coleta limitada de READMEs |
+| Já tem memória de descoberta e quer seguir links citados | `idea insights expand` | Avança a fronteira de vizinhanças sob orçamento, sem nova busca de catálogo |
+| Já escolheu fontes num plano ou já tem bundles congelados | `idea evidence collect --question` ou `idea insights explore` | Prepara cartões, lacunas e tarefas para a IA sem exigir avaliações manuais (`--algorithm-ideas` para princípios/decisões) |
+| Um cartão Go trouxe trecho parcial e falta contexto da função | `idea insights deepen` | Expande contexto físico por AST Go preservando prefixo e orçamento explícito |
+| Precisa iterar lacunas de leitura com orçamento compartilhado | `idea insights review` | Mantém registro serial de avaliações atribuídas, lacunas e transições até critério de parada |
+| Já interpretou fonte e alvo e quer conferir/registrar hipóteses | `idea insights formulate` | Valida vínculos contra os bytes de fonte e alvo e registra `ALREADY_PRESENT`, `DIFFERENT_APPROACH` ou `NOT_ESTABLISHED` |
+
+Durante a execução, registre explicitamente: as consultas usadas, a diferença entre referência encontrada em catálogo e arquivo efetivamente lido, e todas as perdas (falhas, timeouts, truncamentos ou descartes justificados).
+
+### 3. Encerrar com entrega mínima verificável
+
+Toda investigação conversacional deve encerrar respondendo de forma rastreável:
+1. **Baseline do alvo:** abordagem atual observada e restrições conhecidas (fatos separados de inferências).
+2. **Cobertura e perdas:** fontes lidas, referências apenas em catálogo, buscas falhas e limites de orçamento.
+3. **Comparação por oportunidade:** o que já existe no alvo, qual diferença a referência traz, em quais condições faz sentido e que risco ou contraexemplo pode invalidá-la.
+4. **Classificação explícita de cada item:** hipótese testável, capacidade já presente (`ALREADY_PRESENT`) ou razão para manter o desenho atual, rejeição fundamentada ou lacuna aberta.
+5. **Escopo de verificação:** distinguir integridade de citação, julgamento de suporte, comportamento observado em teste e efeito medido no alvo (sucesso de comando ou hash válido não comprova benefício).
+6. **Fechamento:** próximo passo verificável (leitura adicional, experimento controlado ou pergunta à pessoa) ou razão explícita de parada (orçamento atingido, suficiência delimitada ou falta de suporte).
+
+Alterações no código alvo e benchmarks só acontecem quando autorizados pela pessoa responsável.
+
 ## Preparar o executável
 
 Na raiz, com Go 1.25 ou superior, execute `GOCACHE=/tmp/bateia-go-cache go build -o /tmp/bateia ./04_wiring`. Use um binário recém-compilado: um executável antigo deixado na raiz pode não conter os comandos atuais. O cache e o binário ficam fora do código do produto.

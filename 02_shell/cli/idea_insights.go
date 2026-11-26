@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/02_shell/cli/idea_insights.md
  * @layer L2
- * @updated 2026-10-28
+ * @updated 2026-11-16
  */
 
 package cli
@@ -17,6 +17,12 @@ import (
 )
 
 func runIdeaInsights(args []string, stdout io.Writer) error {
+	if len(args) > 0 && args[0] == "review" {
+		return runInsightDirectedReview(args[1:], stdout)
+	}
+	if len(args) > 0 && args[0] == "deepen" {
+		return runInsightDirectedContext(args[1:], stdout)
+	}
 	if len(args) > 0 && args[0] == "memory" {
 		return runInsightMemory(args[1:], stdout)
 	}

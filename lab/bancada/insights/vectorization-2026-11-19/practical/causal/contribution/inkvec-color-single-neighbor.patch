@@ -1,0 +1,18 @@
+diff --git a/crates/inkvec-trace/src/regions.rs b/crates/inkvec-trace/src/regions.rs
+--- a/crates/inkvec-trace/src/regions.rs
++++ b/crates/inkvec-trace/src/regions.rs
+@@ -1055,6 +1055,14 @@
+     // less weight to contacts across a sharp colour change.
+     const CONTACT_WEIGHT: f64 = 8.0;
+     despeckle_by(labels, w, h, min_size, |group, id, comp, labels| {
++        let mut edges = boundary_edges(group, id, comp, w, h);
++        let (_, first) = edges.next()?;
++        let only_ink = labels[first];
++        // Without a competing ink the colour cost cannot change the merge.
++        if edges.all(|(_, q)| labels[q] == only_ink) {
++            return Some(only_ink);
++        }
++
+         let mut contacts = Vec::<(u16, f64)>::new();
+         for (p, q) in boundary_edges(group, id, comp, w, h) {
+             let label = labels[q];

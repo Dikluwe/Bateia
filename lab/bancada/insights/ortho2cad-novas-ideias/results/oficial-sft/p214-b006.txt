@@ -1,0 +1,19 @@
+import cadquery as cq
+# Generating a workplane for sketch 0
+wp_sketch0 = cq.Workplane(cq.Plane(cq.Vector(-0.5625, -0.4921875, 0.0), cq.Vector(1.0, 0.0, 0.0), cq.Vector(0.0, 0.0, 1.0)))
+loop0=wp_sketch0.moveTo(0.5644736842105263, 0.0).lineTo(0.5644736842105263, 0.1411184210526316).lineTo(1.171875, 0.493421052631579).lineTo(1.0575657894736842, 0.7401315789473685).lineTo(0.5644736842105263, 0.493421052631579).lineTo(0.0, 0.493421052631579).lineTo(0.0, 0.0).close()
+solid0=wp_sketch0.add(loop0).extrude(0.75)
+solid=solid0
+# Generating a workplane for sketch 1
+wp_sketch1 = cq.Workplane(cq.Plane(cq.Vector(-0.3984375, 0.0, 0.75), cq.Vector(1.0, 0.0, 0.0), cq.Vector(0.0, 0.0, 1.0)))
+loop1=wp_sketch1.moveTo(0.0, 0.0).threePointArc((0.22786213893852057, -0.4439924400849296), (0.7109375, -0.5587993421052632)).lineTo(0.7109375, -0.2967105263157895).threePointArc((0.3933799342105263, -0.11943256578947368), (0.21611842105263157, 0.17730263157894735)).lineTo(0.0, 0.0).close()
+solid1=wp_sketch1.add(loop1).extrude(-0.75)
+solid=solid.cut(solid1)
+# Generating a workplane for sketch 2
+wp_sketch2 = cq.Workplane(cq.Plane(cq.Vector(-0.5625, -0.4921875, 0.75), cq.Vector(1.0, 0.0, 0.0), cq.Vector(0.0, 0.0, 1.0)))
+loop2=wp_sketch2.moveTo(0.5644736842105263, 0.0).lineTo(0.5644736842105263, 0.1411184210526316).lineTo(1.171875, 0.493421052631579).lineTo(1.0575657894736842, 0.7401315789473685).lineTo(0.5644736842105263, 0.493421052631579).lineTo(0.0, 0.493421052631579).lineTo(0.0, 0.0).close()
+solid2=wp_sketch2.add(loop2).extrude(-0.75)
+solid=solid.cut(solid2)
+# Generating a workplane for sketch 3
+wp_sketch3 = cq.Workplane(cq.Plane(cq.Vector(-0.3984375, 0.0, 0.75), cq.Vector(1.0, 0.0, 0.0), cq.Vector(0.0, 0.0, 1.0)))
+loop3=

@@ -1,0 +1,1114 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index 7d29a22..7496e0d 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -7,6 +7,19 @@ API in particular should be treated as unstable release to release).
+ 
+ ## [Unreleased]
+ 
++### Changed
++
++- In opaque Quality traces of lossless inputs, the cleanup after blend absorption
++  uses pixel colour and boundary contrast to place small regions along ink edges.
++- Stroke detection skips faces whose outline has no finite fitting score.
++- Stroke fitting screens poor initial matches with little room left to split.
++- Stroke fitting reuses identical centreline fits and skips the chordal retry when
++  both raster readings were screened as poor matches with little room left to split.
++- A miter retry after two screened raster readings requires at least half the
++  boundary to pair at the estimated width.
++- Closed curve fits refine only the cut chosen by the dynamic program.
++- The curve fitter reuses tangent lengths and angles when pricing candidate spans.
++
+ ## [0.3.1] - 2026-10-13
+ 
+ ### Changed
+diff --git a/bindings/contract/cases.json b/bindings/contract/cases.json
+index eab57f0..987c903 100644
+--- a/bindings/contract/cases.json
++++ b/bindings/contract/cases.json
+@@ -13,12 +13,8 @@
+       },
+       "svg": {
+         "x86_64-linux-gnu": {
+-          "bytes": 8349,
+-          "sha256": "ef4e226361037eac0a1763f8610774ff0658d30b58d207473c291ce5470e5c46"
+-        },
+-        "x86_64-windows-msvc": {
+-          "bytes": 8349,
+-          "sha256": "4a7c8eef1de25dcdd693f56d016ff302a0d3e447e552c9b95a27025e1110e8df"
++          "bytes": 8128,
++          "sha256": "4bb1adaf919c295fc7cb05b4a175d3523503c830bde22d594b1e702a015a2716"
+         }
+       }
+     },
+@@ -36,12 +32,8 @@
+       },
+       "svg": {
+         "x86_64-linux-gnu": {
+-          "bytes": 8349,
+-          "sha256": "ef4e226361037eac0a1763f8610774ff0658d30b58d207473c291ce5470e5c46"
+-        },
+-        "x86_64-windows-msvc": {
+-          "bytes": 8349,
+-          "sha256": "4a7c8eef1de25dcdd693f56d016ff302a0d3e447e552c9b95a27025e1110e8df"
++          "bytes": 8128,
++          "sha256": "4bb1adaf919c295fc7cb05b4a175d3523503c830bde22d594b1e702a015a2716"
+         }
+       }
+     },
+@@ -61,12 +53,8 @@
+       },
+       "svg": {
+         "x86_64-linux-gnu": {
+-          "bytes": 5647,
+-          "sha256": "972e2f0a364778e775e62c4c87da0669cfecdbabfd227334a92ace53f0bc8800"
+-        },
+-        "x86_64-windows-msvc": {
+-          "bytes": 5656,
+-          "sha256": "5fef039bbcf98b3bc3c71510496f231bbd2caf5e730cab25808e39f41f35788e"
++          "bytes": 5405,
++          "sha256": "7f2becad22fb434a7e21e94ffcdc50222ba51a73acde5c6db5087f0131007f33"
+         }
+       }
+     },
+@@ -83,12 +71,8 @@
+       },
+       "svg": {
+         "x86_64-linux-gnu": {
+-          "bytes": 8369,
+-          "sha256": "89d5100eb55c47c07c134d19ef241a4bec81a0bdfd6478a15029606388b11032"
+-        },
+-        "x86_64-windows-msvc": {
+-          "bytes": 8369,
+-          "sha256": "802210f58565e985f7bafc615dba72fc221e22a431f0c79366e98fbdfb9b8cea"
++          "bytes": 8148,
++          "sha256": "36e7c33b710c4fb83fdf686de3de8109a46ced8ae570f64963e45b3ed333f01c"
+         }
+       }
+     },
+@@ -105,12 +89,8 @@
+       },
+       "svg": {
+         "x86_64-linux-gnu": {
+-          "bytes": 2964,
+-          "sha256": "beb7db2b1ddcd9a068a51715056f526fa31cf4bf7c1d1a621975c4c8779feec2"
+-        },
+-        "x86_64-windows-msvc": {
+-          "bytes": 2964,
+-          "sha256": "31174376bc8deecf23dc22b4fce0b323246607b31e45161ec8217831a706ff0f"
++          "bytes": 3002,
++          "sha256": "164a7a689278bf275640ed22d1b7f54ff3c46fe07c92f87bb5ac91ce401a45ff"
+         }
+       }
+     },
+@@ -130,12 +110,8 @@
+       },
+       "svg": {
+         "x86_64-linux-gnu": {
+-          "bytes": 2964,
+-          "sha256": "beb7db2b1ddcd9a068a51715056f526fa31cf4bf7c1d1a621975c4c8779feec2"
+-        },
+-        "x86_64-windows-msvc": {
+-          "bytes": 2964,
+-          "sha256": "31174376bc8deecf23dc22b4fce0b323246607b31e45161ec8217831a706ff0f"
++          "bytes": 3002,
++          "sha256": "164a7a689278bf275640ed22d1b7f54ff3c46fe07c92f87bb5ac91ce401a45ff"
+         }
+       }
+     },
+@@ -153,12 +129,8 @@
+       },
+       "svg": {
+         "x86_64-linux-gnu": {
+-          "bytes": 2980,
+-          "sha256": "f72515edc7f187930b6d3cc95f03657ed4270959fc32cbcb09cfafbc667d1c06"
+-        },
+-        "x86_64-windows-msvc": {
+-          "bytes": 2980,
+-          "sha256": "848ba0fe63e56871f84d0e668925eaaada13f214d1390c4cebdad4a5a539a9ed"
++          "bytes": 3018,
++          "sha256": "f5d5278daf79c62f6d4138d136d19d4c49a945c40758d61f08492a52be4a6928"
+         }
+       }
+     },
+diff --git a/crates/inkvec-cli/src/ribbons.rs b/crates/inkvec-cli/src/ribbons.rs
+index 80d0df6..4e929b8 100644
+--- a/crates/inkvec-cli/src/ribbons.rs
++++ b/crates/inkvec-cli/src/ribbons.rs
+@@ -240,6 +240,11 @@ pub(crate) fn choose(inp: &Inputs) -> Ribbons {
+                 return None;
+             }
+             let chi2_outline = outline_chi2(inp, f);
++            // The final comparison requires a finite description-length difference.
++            // With no finite outline score, no fitted stroke can pass it.
++            if !chi2_outline.is_finite() {
++                return None;
++            }
+             // The fidelity half of [`decide`], for the solve's merges to stay within.
+             let cap = |n: usize| chi2_outline + FIT_MARGIN_SD * (2.0 * n as f64).sqrt();
+             let fit = ribbon::fit_face(&face_rings(inp, f), &mask, inp.cfg, k_vanish, &cap);
+diff --git a/crates/inkvec-fit/src/candidates.rs b/crates/inkvec-fit/src/candidates.rs
+index 92fb978..6bde60f 100644
+--- a/crates/inkvec-fit/src/candidates.rs
++++ b/crates/inkvec-fit/src/candidates.rs
+@@ -201,17 +201,17 @@ struct G1Frame {
+ ///    extra `|d|` from step 3 makes `M / |d|⁴`.
+ ///
+ /// `(area, mx)` are then the two numbers `kurbo::fit::cubic_fit` consumes, in its own sign
+-/// convention. `None` for a zero-length or non-finite chord. The tangents need not be
+-/// unit length; only their angles are used.
+-fn g1_frame(p0: Point, p1: Point, t0: Vec2, t1: Vec2, raw: (f64, f64, f64)) -> Option<G1Frame> {
++/// convention. `None` for a zero-length or non-finite chord.
++/// The tangent angles are measured with the same axes as the chord.
++fn g1_frame(p0: Point, p1: Point, a0: f64, a1: f64, raw: (f64, f64, f64)) -> Option<G1Frame> {
+     let d = p1 - p0;
+     let chord2 = d.dot(d);
+     if chord2 < 1e-18 || !chord2.is_finite() {
+         return None;
+     }
+     let th = d.angle();
+-    let th0 = mod_2pi(t0.angle() - th);
+-    let th1 = mod_2pi(th - t1.angle());
++    let th0 = mod_2pi(a0 - th);
++    let th1 = mod_2pi(th - a1);
+ 
+     let (mut area, mut x, mut y) = raw;
+     let (x0, y0) = (p0.x, p0.y);
+@@ -870,7 +870,7 @@ pub(crate) fn best_cubic(
+     raw: (f64, f64, f64),
+     subsample: bool,
+ ) -> Option<(f64, f64, f64)> {
+-    let fr = g1_frame(pts[i], pts[j], t0, t1, raw)?;
++    let fr = g1_frame(pts[i], pts[j], t0.angle(), t1.angle(), raw)?;
+     let plan = subsample
+         .then(|| CubicSamples::new(pts, sigma, s, i, j))
+         .flatten();
+@@ -899,7 +899,7 @@ pub fn fit_cubic_moments(pts: &[Point], t0: Vec2, t1: Vec2) -> Vec<(Point, Point
+         return Vec::new();
+     }
+     let raw = raw_moments_direct(pts, 0, pts.len() - 1);
+-    let Some(fr) = g1_frame(pts[0], pts[pts.len() - 1], t0, t1, raw) else {
++    let Some(fr) = g1_frame(pts[0], pts[pts.len() - 1], t0.angle(), t1.angle(), raw) else {
+         return Vec::new();
+     };
+     arms_from_moments(fr.th0, fr.th1, fr.area, fr.mx)
+diff --git a/crates/inkvec-fit/src/candidates/bounded.rs b/crates/inkvec-fit/src/candidates/bounded.rs
+index 0181d65..36d6923 100644
+--- a/crates/inkvec-fit/src/candidates/bounded.rs
++++ b/crates/inkvec-fit/src/candidates/bounded.rs
+@@ -191,6 +191,7 @@ pub(crate) fn best_cubic_bounded(
+     j: usize,
+     t0: Vec2,
+     t1: Vec2,
++    angles: [f64; 2],
+     raw: (f64, f64, f64),
+     ab: &Abandon,
+ ) -> G1Fit {
+@@ -198,7 +199,7 @@ pub(crate) fn best_cubic_bounded(
+         Some((c, d0, d1)) => G1Fit::Exact(c, d0, d1),
+         None => G1Fit::Untried,
+     };
+-    let Some(fr) = g1_frame(pts[i], pts[j], t0, t1, raw) else {
++    let Some(fr) = g1_frame(pts[i], pts[j], angles[0], angles[1], raw) else {
+         return G1Fit::Untried;
+     };
+     let Some(plan) = CubicSamples::new(pts, sigma, s, i, j) else {
+@@ -300,7 +301,18 @@ mod tests {
+         for (pts, sigma, s, i, j, t0, t1) in random_spans() {
+             let raw = raw_moments_direct(&pts, i, j);
+             let want = best_cubic(&pts, &sigma, &s, i, j, t0, t1, raw, true);
+-            let got = best_cubic_bounded(&pts, &sigma, &s, i, j, t0, t1, raw, &Abandon::NONE);
++            let got = best_cubic_bounded(
++                &pts,
++                &sigma,
++                &s,
++                i,
++                j,
++                t0,
++                t1,
++                [t0.angle(), t1.angle()],
++                raw,
++                &Abandon::NONE,
++            );
+             match (want, got) {
+                 (None, G1Fit::Untried) => {}
+                 (Some((c, d0, d1)), G1Fit::Exact(c2, e0, e1)) => {
+@@ -326,7 +338,18 @@ mod tests {
+                     for gate in [0.0, 2.0 * (lambda + 1e-9 * (best.abs() + lambda))] {
+                         for over_floor in [f64::NEG_INFINITY, 0.25 * c, 0.5 * c, 2.0 * c] {
+                             let ab = Abandon::new(base, best, cubic_floor, gate, over_floor);
+-                            match best_cubic_bounded(&pts, &sigma, &s, i, j, t0, t1, raw, &ab) {
++                            match best_cubic_bounded(
++                                &pts,
++                                &sigma,
++                                &s,
++                                i,
++                                j,
++                                t0,
++                                t1,
++                                [t0.angle(), t1.angle()],
++                                raw,
++                                &ab,
++                            ) {
+                                 G1Fit::Exact(c2, e0, e1) => {
+                                     assert_eq!(
+                                         (c.to_bits(), d0.to_bits(), d1.to_bits()),
+@@ -351,7 +374,18 @@ mod tests {
+             // Only the cut-off's answer.
+             for over_floor in [0.1 * c, 0.5 * c, 0.49999 * c, 3.0 * c] {
+                 let ab = Abandon::over_only(over_floor);
+-                let over = match best_cubic_bounded(&pts, &sigma, &s, i, j, t0, t1, raw, &ab) {
++                let over = match best_cubic_bounded(
++                    &pts,
++                    &sigma,
++                    &s,
++                    i,
++                    j,
++                    t0,
++                    t1,
++                    [t0.angle(), t1.angle()],
++                    raw,
++                    &ab,
++                ) {
+                     G1Fit::Exact(c2, ..) => 0.5 * c2 > over_floor,
+                     G1Fit::Dead { over } => over,
+                     G1Fit::Untried => panic!("admissible arms went missing"),
+diff --git a/crates/inkvec-fit/src/multimodel.rs b/crates/inkvec-fit/src/multimodel.rs
+index 2cf8190..d79e877 100644
+--- a/crates/inkvec-fit/src/multimodel.rs
++++ b/crates/inkvec-fit/src/multimodel.rs
+@@ -1381,7 +1381,42 @@ fn solve_closed(poly: &Polyline, cfg: &FitConfig, lim: &Limits) -> MultimodelFit
+             .unwrap_or(0)
+     };
+ 
+-    let run = |cut: usize| -> MultimodelFit { run_limited(cut, lim) };
++    // A cut competes on its discrete cost. Refinement changes the path, but
++    // neither that cost nor the vertex indices used to choose the other cut.
++    struct CutFit {
++        cut: usize,
++        opened: Polyline,
++        tangents: Tangents,
++        prefix: Prefix,
++        solution: Solution,
++        cost: f64,
++        elapsed: std::time::Duration,
++    }
++    let run = |cut| {
++        let (opened, tangents) = open_at(poly, &tan, cut);
++        let start = inkvec_core::clock::Instant::now();
++        let prefix = Prefix::new(&opened.points, &opened.sigma);
++        let solution = solve_open(
++            &opened.points,
++            &opened.sigma,
++            &tangents,
++            &prefix,
++            cfg,
++            true,
++            lim,
++        );
++        let elapsed = start.elapsed();
++        let cost = solution.cost + vertex_cost(&tan, cut, cfg);
++        CutFit {
++            cut,
++            opened,
++            tangents,
++            prefix,
++            solution,
++            cost,
++            elapsed,
++        }
++    };
+ 
+     let first = run(cut1);
+     let circ = |a: usize, b: usize| -> usize {
+@@ -1389,19 +1424,51 @@ fn solve_closed(poly: &Polyline, cfg: &FitConfig, lim: &Limits) -> MultimodelFit
+         d.min(n - d)
+     };
+     let cut2 = first
++        .solution
+         .vertices
+         .iter()
+-        .copied()
++        .map(|&i| (cut1 + i) % n)
+         .max_by_key(|&v| circ(v, cut1))
+         .unwrap_or(cut1);
+-    if cut2 == cut1 {
+-        return first;
+-    }
+-    let second = run(cut2);
+-    if second.cost < first.cost {
+-        second
+-    } else {
++    let chosen = if cut2 == cut1 {
+         first
++    } else {
++        let second = run(cut2);
++        if second.cost < first.cost {
++            second
++        } else {
++            first
++        }
++    };
++    let start = inkvec_core::clock::Instant::now();
++    let path = refine(
++        &chosen.opened,
++        &chosen.tangents,
++        &chosen.prefix,
++        &chosen.solution,
++        cfg,
++    );
++    if !lim.is_free() && inkvec_core::env::flag("INKVEC_TIMING") {
++        eprintln!(
++            "  [t]   capped fit n={} span={} forced={} segs={}: solve {:.1} ms, refine {:.1} ms",
++            chosen.opened.len(),
++            lim.max_span,
++            lim.forced.len(),
++            chosen.solution.vertices.len().saturating_sub(1),
++            chosen.elapsed.as_secs_f64() * 1e3,
++            start.elapsed().as_secs_f64() * 1e3
++        );
++    }
++    MultimodelFit {
++        path,
++        vertices: chosen
++            .solution
++            .vertices
++            .iter()
++            .map(|&i| (chosen.cut + i) % n)
++            .collect(),
++        kinds: chosen.solution.kinds,
++        cost: chosen.cost,
+     }
+ }
+ 
+diff --git a/crates/inkvec-fit/src/multimodel/scan.rs b/crates/inkvec-fit/src/multimodel/scan.rs
+index 8ff7b1e..2b3738f 100644
+--- a/crates/inkvec-fit/src/multimodel/scan.rs
++++ b/crates/inkvec-fit/src/multimodel/scan.rs
+@@ -365,6 +365,10 @@ pub(super) struct SpanScorer<'a> {
+     sigma: &'a [f64],
+     /// Tangents estimated at every point.
+     tan: &'a Tangents,
++    incoming: Vec<Direction>,
++    outgoing: Vec<Direction>,
++    break_radians: f64,
++    full_corner_cosine: f64,
+     /// Line, moment and arc-length prefix sums of the same points.
+     pre: &'a Prefix,
+     cfg: &'a FitConfig,
+@@ -384,6 +388,21 @@ pub(super) struct SpanScorer<'a> {
+     bounds: bool,
+ }
+ 
++/// Measurements of one vertex tangent, reused by every span that ends or starts there.
++struct Direction {
++    length: f64,
++    angle: f64,
++}
++
++impl Direction {
++    fn new(v: Vec2) -> Self {
++        Self {
++            length: v.norm(),
++            angle: v.angle(),
++        }
++    }
++}
++
+ impl<'a> SpanScorer<'a> {
+     /// A scorer for one opened polyline; builds the circle moment sums, O(n).
+     pub(super) fn new(
+@@ -395,10 +414,16 @@ impl<'a> SpanScorer<'a> {
+         joins_at_ends: bool,
+     ) -> Self {
+         let debug = dp_debug();
++        let break_radians = g1_break_radians();
+         SpanScorer {
+             pts,
+             sigma,
+             tan,
++            incoming: tan.incoming.iter().copied().map(Direction::new).collect(),
++            outgoing: tan.outgoing.iter().copied().map(Direction::new).collect(),
++            break_radians,
++            // Leave the threshold's rounding neighbourhood to the original angle formula.
++            full_corner_cosine: break_radians.cos() - 1e-12,
+             pre,
+             cfg,
+             joins_at_ends,
+@@ -431,6 +456,33 @@ impl<'a> SpanScorer<'a> {
+         }
+     }
+ 
++    /// The line's price with one chord length and the precomputed tangent lengths.
++    #[inline]
++    fn line_cost(&self, i: usize, j: usize, chi2: f64) -> f64 {
++        let lambda = self.cfg.lambda;
++        let chord = self.pts[j] - self.pts[i];
++        let length = chord.norm();
++        let corner = |a, b, na, nb| {
++            let cosine = crate::tangents::turn_cosine(a, b, na, nb);
++            if cosine.is_some_and(|c| c < self.full_corner_cosine)
++                && self.break_radians > 0.0
++                && self.break_radians <= std::f64::consts::PI
++            {
++                return lambda;
++            }
++            let fraction = cosine.map_or(0.0, f64::acos) / self.break_radians;
++            lambda * (fraction * fraction).min(1.0)
++        };
++        let mut breaks = 0.0;
++        if i > 0 || self.joins_at_ends {
++            breaks += corner(self.tan.outgoing[i], chord, self.outgoing[i].length, length);
++        }
++        if j + 1 < self.pts.len() || self.joins_at_ends {
++            breaks += corner(chord, self.tan.incoming[j], length, self.incoming[j].length);
++        }
++        0.5 * chi2 + lambda * PARAMS_LINE + breaks
++    }
++
+     /// An ellipse is asked about only where a circle has not already described the span
+     /// — it is two parameters dearer, and a boundary a circle fits is not an ellipse's to
+     /// claim. "Has not" includes the circle declining outright: a strongly elliptical run
+@@ -472,7 +524,7 @@ impl<'a> SpanScorer<'a> {
+         let (pts, tan, pre, cfg) = (self.pts, self.tan, self.pre, self.cfg);
+         let cubic_floor = self.cubic_floor;
+         let chi2_l = pre.chi2_line(i, j);
+-        let line_plain = line_cost_terms(pts, tan, i, j, chi2_l, cfg, self.joins_at_ends);
++        let line_plain = self.line_cost(i, j, chi2_l);
+         // The circle is asked for first, because what it finds is evidence about the
+         // line: see `bow_penalty`. It is O(1) from the moment sums, so asking costs
+         // nothing but the guards.
+@@ -569,7 +621,18 @@ impl<'a> SpanScorer<'a> {
+         };
+         let (t0, tj) = (tan.outgoing[i], tan.incoming[j]);
+         let raw = pre.raw_moments(i, j);
+-        match best_cubic_bounded(pts, sigma, &pre.s, i, j, t0, tj, raw, &ab) {
++        match best_cubic_bounded(
++            pts,
++            sigma,
++            &pre.s,
++            i,
++            j,
++            t0,
++            tj,
++            [self.outgoing[i].angle, self.incoming[j].angle],
++            raw,
++            &ab,
++        ) {
+             G1Fit::Untried => {}
+             G1Fit::Exact(chi2, d0, d1) => {
+                 out.chi2_c = chi2;
+@@ -622,6 +685,7 @@ impl<'a> SpanScorer<'a> {
+             j,
+             self.tan.outgoing[i],
+             self.tan.incoming[j],
++            [self.outgoing[i].angle, self.incoming[j].angle],
+             self.pre.raw_moments(i, j),
+             &Abandon::over_only(floor),
+         ) {
+@@ -1071,6 +1135,38 @@ mod tests {
+         Polyline::new(pts, vec![0.35; n], false)
+     }
+ 
++    #[test]
++    fn cached_line_prices_match_direct_prices_bit_for_bit() {
++        let pts = [
++            Point::new(0.0, 0.0),
++            Point::new(0.0, 0.0),
++            Point::new(1.0, 0.0),
++            Point::new(1.0, 1.0),
++        ];
++        let sigma = [0.5; 4];
++        let cfg = FitConfig::default();
++        let pre = Prefix::new(&pts, &sigma);
++        let degrees = G1_BREAK_DEGREES;
++        let directions = [degrees - 1e-10, degrees, degrees + 1e-10, 180.0].map(|deg| Vec2 {
++            x: deg.to_radians().cos(),
++            y: deg.to_radians().sin(),
++        });
++        let tan = Tangents {
++            incoming: directions.to_vec(),
++            outgoing: directions.to_vec(),
++        };
++        for closed in [false, true] {
++            let scoring = SpanScorer::new(&pts, &sigma, &tan, &pre, &cfg, closed);
++            for j in 1..pts.len() {
++                for i in 0..j {
++                    let chi2 = pre.chi2_line(i, j);
++                    let direct = line_cost_terms(&pts, &tan, i, j, chi2, &cfg, closed);
++                    assert_eq!(scoring.line_cost(i, j, chi2).to_bits(), direct.to_bits());
++                }
++            }
++        }
++    }
++
+     /// A deterministic pseudo-random stream in `[0, 1)`.
+     fn rng(seed: u64) -> impl FnMut() -> f64 {
+         let mut st = seed.wrapping_mul(0x9E37_79B9_7F4A_7C15) | 1;
+diff --git a/crates/inkvec-fit/src/tangents.rs b/crates/inkvec-fit/src/tangents.rs
+index 717684b..f88e534 100644
+--- a/crates/inkvec-fit/src/tangents.rs
++++ b/crates/inkvec-fit/src/tangents.rs
+@@ -305,15 +305,17 @@ pub fn estimate_tangents(poly: &Polyline, cfg: &FitConfig) -> Tangents {
+ /// Unsigned angle between two directions, in radians, in `[0, π]`: `acos(a·b / (|a||b|))`.
+ /// A zero vector has no direction and gives 0.
+ pub(crate) fn turn_angle(a: Vec2, b: Vec2) -> f64 {
+-    let (na, nb) = (a.norm(), b.norm());
++    turn_cosine(a, b, a.norm(), b.norm()).map_or(0.0, f64::acos)
++}
++
++/// Cosine of the turn using the original lengths, when both directions are defined.
++#[inline]
++pub(crate) fn turn_cosine(a: Vec2, b: Vec2, na: f64, nb: f64) -> Option<f64> {
+     if !na.is_finite() || !nb.is_finite() || na < 1e-12 || nb < 1e-12 {
+-        return 0.0;
+-    }
+-    let cos_theta = (a.dot(b) / (na * nb)).clamp(-1.0, 1.0);
+-    if !cos_theta.is_finite() {
+-        return 0.0;
++        return None;
+     }
+-    cos_theta.acos()
++    let cosine = (a.dot(b) / (na * nb)).clamp(-1.0, 1.0);
++    cosine.is_finite().then_some(cosine)
+ }
+ 
+ /// Cost of a tangent break between directions `a` and `b`, in nats.
+diff --git a/crates/inkvec-trace/src/lib.rs b/crates/inkvec-trace/src/lib.rs
+index ba1b6a0..8b2de2e 100644
+--- a/crates/inkvec-trace/src/lib.rs
++++ b/crates/inkvec-trace/src/lib.rs
+@@ -589,7 +589,19 @@ pub fn trace_color_full_with_alpha(
+             sigma_noise,
+         );
+         if absorbed > 0 || moved > 0 {
+-            despeckle(&mut labels, img.width, img.height, min_region);
++            if opts.lossy_intake {
++                // Codec artefacts make the pixel colours unreliable near the edge.
++                despeckle(&mut labels, img.width, img.height, min_region);
++            } else {
++                regions::despeckle_after_blend(
++                    &mut labels,
++                    img.width,
++                    img.height,
++                    min_region,
++                    &rgb,
++                    &pal,
++                );
++            }
+         }
+     }
+     sw.mark("blend_absorb");
+diff --git a/crates/inkvec-trace/src/regions.rs b/crates/inkvec-trace/src/regions.rs
+index 6914ed4..2c92c5b 100644
+--- a/crates/inkvec-trace/src/regions.rs
++++ b/crates/inkvec-trace/src/regions.rs
+@@ -1034,6 +1034,98 @@ pub fn reassign_blend_pixels(
+ /// component with no neighbour at all (the whole image one label) is left alone.
+ /// `min_size <= 1` is a no-op.
+ pub fn despeckle(labels: &mut [u16], w: usize, h: usize, min_size: usize) {
++    despeckle_by(labels, w, h, min_size, |group, id, comp, labels| {
++        commonest_neighbour(group, id, comp, labels, w, h)
++    });
++}
++
++/// Clean up small regions left by blend absorption on the opaque Quality path.
++/// Colour evidence is used here, after the first cleanup and blend reassignment have
++/// established which labels represent the inks. The initial cleanup still uses contact count.
++pub(crate) fn despeckle_after_blend(
++    labels: &mut [u16],
++    w: usize,
++    h: usize,
++    min_size: usize,
++    rgb: &[[f32; 3]],
++    palette: &Palette,
++) {
++    const CONTACT_WEIGHT: f64 = 8.0;
++    const SHARP_CONTACT_WEIGHT: f64 = 2.0;
++    // The two winners must differ by at least 0.5 in Euclidean sRGB before
++    // trusting the narrower kernel. Similar shades retain the broader vote.
++    const MIN_CONTRAST_SQUARED: f64 = 0.25;
++    despeckle_by(labels, w, h, min_size, |group, id, comp, labels| {
++        let mut edges = boundary_edges(group, id, comp, w, h);
++        let (_, first) = edges.next()?;
++        let only_ink = labels[first];
++        if edges.all(|(_, q)| labels[q] == only_ink) {
++            return Some(only_ink);
++        }
++
++        let mut contacts = Vec::<(u16, [f64; 2])>::new();
++        for (p, q) in boundary_edges(group, id, comp, w, h) {
++            let label = labels[q];
++            let weight = (-rgb_distance_squared(rgb[p], rgb[q])).exp();
++            let sharp = weight * weight;
++            if let Some(entry) = contacts.iter_mut().find(|entry| entry.0 == label) {
++                entry.1[0] += weight;
++                entry.1[1] += sharp;
++            } else {
++                contacts.push((label, [weight, sharp]));
++            }
++        }
++
++        let mut best = [(f64::INFINITY, u16::MAX); 2];
++        for (label, [contact, sharp]) in contacts {
++            let Some(&ink) = palette.rgb.get(usize::from(label)) else {
++                continue;
++            };
++            let error: f64 = group
++                .iter()
++                .map(|&p| rgb_distance_squared(rgb[p], ink))
++                .sum();
++            for (winner, cost) in best.iter_mut().zip([
++                error - CONTACT_WEIGHT * contact,
++                error - SHARP_CONTACT_WEIGHT * sharp,
++            ]) {
++                if cost.total_cmp(&winner.0).then(label.cmp(&winner.1)).is_lt() {
++                    *winner = (cost, label);
++                }
++            }
++        }
++        let broad = best[0].1;
++        let sharp = best[1].1;
++        if let (Some(&base), Some(&alternative)) = (
++            palette.rgb.get(usize::from(broad)),
++            palette.rgb.get(usize::from(sharp)),
++        ) {
++            return Some(
++                if rgb_distance_squared(base, alternative) >= MIN_CONTRAST_SQUARED {
++                    sharp
++                } else {
++                    broad
++                },
++            );
++        }
++        commonest_neighbour(group, id, comp, labels, w, h)
++    })
++}
++
++fn rgb_distance_squared(a: [f32; 3], b: [f32; 3]) -> f64 {
++    a.into_iter()
++        .zip(b)
++        .map(|(a, b)| (f64::from(a) - f64::from(b)).powi(2))
++        .sum()
++}
++
++fn despeckle_by(
++    labels: &mut [u16],
++    w: usize,
++    h: usize,
++    min_size: usize,
++    mut choose: impl FnMut(&[usize], u32, &[u32], &[u16]) -> Option<u16>,
++) {
+     if min_size <= 1 {
+         return;
+     }
+@@ -1044,7 +1136,7 @@ pub fn despeckle(labels: &mut [u16], w: usize, h: usize, min_size: usize) {
+         if group.is_empty() {
+             continue;
+         }
+-        if let Some(best) = commonest_neighbour(group, id as u32, &comps.comp, labels, w, h) {
++        if let Some(best) = choose(group, id as u32, &comps.comp, labels) {
+             for &p in group {
+                 labels[p] = best;
+             }
+@@ -1052,20 +1144,16 @@ pub fn despeckle(labels: &mut [u16], w: usize, h: usize, min_size: usize) {
+     }
+ }
+ 
+-/// The label sharing the most pixel edges with component `id` (pixels `group`), read from
+-/// `labels` as they are now; ties to the lower label. `None` when it touches nothing.
+-fn commonest_neighbour(
+-    group: &[usize],
++fn boundary_edges<'a>(
++    group: &'a [usize],
+     id: u32,
+-    comp: &[u32],
+-    labels: &[u16],
++    comp: &'a [u32],
+     w: usize,
+     h: usize,
+-) -> Option<u16> {
+-    let mut tally: Vec<(u16, usize)> = Vec::new();
+-    for &p in group {
++) -> impl Iterator<Item = (usize, usize)> + 'a {
++    group.iter().flat_map(move |&p| {
+         let (x, y) = (p % w, p / w);
+-        for q in [
++        [
+             (x > 0).then(|| p - 1),
+             (x + 1 < w).then(|| p + 1),
+             (y > 0).then(|| p - w),
+@@ -1073,14 +1161,27 @@ fn commonest_neighbour(
+         ]
+         .into_iter()
+         .flatten()
+-        {
+-            if comp[q] != id {
+-                let l = labels[q];
+-                match tally.iter_mut().find(|e| e.0 == l) {
+-                    Some(e) => e.1 += 1,
+-                    None => tally.push((l, 1)),
+-                }
+-            }
++        .filter(move |&q| comp[q] != id)
++        .map(move |q| (p, q))
++    })
++}
++
++/// The label sharing the most pixel edges with component `id` (pixels `group`), read from
++/// `labels` as they are now; ties to the lower label. `None` when it touches nothing.
++fn commonest_neighbour(
++    group: &[usize],
++    id: u32,
++    comp: &[u32],
++    labels: &[u16],
++    w: usize,
++    h: usize,
++) -> Option<u16> {
++    let mut tally: Vec<(u16, usize)> = Vec::new();
++    for (_, q) in boundary_edges(group, id, comp, w, h) {
++        let label = labels[q];
++        match tally.iter_mut().find(|entry| entry.0 == label) {
++            Some(entry) => entry.1 += 1,
++            None => tally.push((label, 1)),
+         }
+     }
+     tally
+@@ -1121,6 +1222,60 @@ mod tests {
+         assert_ne!(comp[0], comp[3]);
+     }
+ 
++    #[test]
++    fn post_blend_speckle_follows_a_colour_edge() {
++        let mut labels = vec![0; 15];
++        labels[6..9].copy_from_slice(&[2, 1, 1]);
++        let mut rgb = vec![[1.0; 3]; 15];
++        rgb[6..9].fill([0.05, 0.10, 0.15]);
++        let palette = Palette {
++            colors: vec![],
++            rgb: vec![[1.0; 3], [0.05, 0.10, 0.15], [0.06, 0.11, 0.16]],
++            weight: vec![1.0; 3],
++            alpha: vec![1.0; 3],
++        };
++
++        let mut contact_only = labels.clone();
++        despeckle(&mut contact_only, 5, 3, 2);
++        assert_eq!(contact_only[6], 0);
++
++        let mut expected = labels.clone();
++        expected[6] = 1;
++        despeckle_after_blend(&mut labels, 5, 3, 2, &rgb, &palette);
++        assert_eq!(labels, expected);
++    }
++
++    #[test]
++    fn post_blend_speckle_uses_the_narrow_vote_across_a_high_contrast_edge() {
++        let mut labels = vec![0; 15];
++        labels[6..9].copy_from_slice(&[2, 1, 1]);
++        let mut rgb = vec![[1.0; 3]; 15];
++        rgb[6] = [0.4; 3];
++        rgb[7..9].fill([0.0; 3]);
++        let palette = Palette {
++            colors: vec![],
++            rgb: vec![[1.0; 3], [0.0; 3], [0.4; 3]],
++            weight: vec![1.0; 3],
++            alpha: vec![1.0; 3],
++        };
++        despeckle_after_blend(&mut labels, 5, 3, 2, &rgb, &palette);
++        assert_eq!(labels[6], 1);
++    }
++
++    #[test]
++    fn post_blend_speckle_uses_the_broad_vote_between_similar_inks() {
++        let mut labels = [0, 0, 1, 0, 2, 1, 0, 1, 1];
++        let rgb = labels.map(|label| if label == 1 { [0.17; 3] } else { [0.15; 3] });
++        let palette = Palette {
++            colors: vec![],
++            rgb: vec![[0.22; 3], [0.14; 3], [0.15; 3]],
++            weight: vec![1.0; 3],
++            alpha: vec![1.0; 3],
++        };
++        despeckle_after_blend(&mut labels, 3, 3, 2, &rgb, &palette);
++        assert_eq!(labels[4], 0);
++    }
++
+     #[test]
+     fn test_despeckle_removes_single_pixel() {
+         let w = 3;
+diff --git a/crates/inkvec-trace/src/ribbon.rs b/crates/inkvec-trace/src/ribbon.rs
+index a0831aa..78e73e4 100644
+--- a/crates/inkvec-trace/src/ribbon.rs
++++ b/crates/inkvec-trace/src/ribbon.rs
+@@ -81,6 +81,8 @@ mod skyline;
+ pub use join::{Cap, Join, Style};
+ pub use score::Score;
+ 
++use std::collections::HashMap;
++
+ use inkvec_core::{Point, Polyline};
+ use inkvec_fit::curves::Segment;
+ use inkvec_fit::primitives::{fit_primitive_or_arcs, PrimitiveFit};
+@@ -351,7 +353,14 @@ pub fn fit_face(
+         share,
+         chi2_cap: chi2_cap(b.len()),
+     };
+-    let round = hypothesis(&face, cfg, budget, Join::Round.into());
++    let mut fits = ChainFits::new(cfg);
++    let (round, screened_raster_pair) = hypothesis(&face, budget, Join::Round.into(), &mut fits);
++    // A miter retry addresses corners. After both raster readings have failed the
++    // budget-aware screen, require at least half the boundary to have paired at
++    // the estimated width before trying it.
++    if screened_raster_pair && share < 0.5 {
++        return round;
++    }
+     // A round fit that leaves a boundary point more than a quarter pixel out is also tried
+     // with miter joins: sharp corners are what round joins cannot draw.
+     let try_miter = round
+@@ -360,7 +369,7 @@ pub fn fit_face(
+     if !try_miter {
+         return round;
+     }
+-    let miter = hypothesis(&face, cfg, budget, Join::Miter.into());
++    let (miter, _) = hypothesis(&face, budget, Join::Miter.into(), &mut fits);
+     let best = cheaper(round, miter, cfg.lambda);
+     // A reading with free ends that leaves a boundary point more than a tenth of the width
+     // out is also tried with butt caps: a stroke that stops square, fitted with round
+@@ -372,14 +381,14 @@ pub fn fit_face(
+         return best;
+     }
+     let join = best.as_ref().map_or(Join::Round, |r| r.join);
+-    let butt = hypothesis(
++    let (butt, _) = hypothesis(
+         &face,
+-        cfg,
+         budget,
+         Style {
+             join,
+             cap: Cap::Butt,
+         },
++        &mut fits,
+     );
+     cheaper(best, butt, cfg.lambda)
+ }
+@@ -478,7 +487,12 @@ struct Face<'a> {
+ /// One hypothesis of a face's strokes: topology read with `join`'s rules
+ /// ([`graph::TopoOptions`]), every chain fitted ([`fit_chain`]), the stroke solve with
+ /// splits ([`refine::solve_adaptive`]), and the score under that join.
+-fn hypothesis(face: &Face, cfg: &FitConfig, budget: f64, style: Style) -> Result<Ribbon, Decline> {
++fn hypothesis(
++    face: &Face,
++    budget: f64,
++    style: Style,
++    fits: &mut ChainFits,
++) -> (Result<Ribbon, Decline>, bool) {
+     let w0 = face.w0;
+     // Topology readings tried in turn: round joins first without rebuilt corners (most
+     // tight turns in round line art are arcs of about the half-width), then with them,
+@@ -497,26 +511,47 @@ fn hypothesis(face: &Face, cfg: &FitConfig, budget: f64, style: Style) -> Result
+     for r in &mut readings {
+         r.butt = style.cap == Cap::Butt;
+     }
+-    let mut last = Err(Decline::NoCentreline);
+-    for (i, &opts) in readings.iter().enumerate() {
+-        last = reading(face, cfg, budget, style, opts);
+-        let retry = matches!(last, Err(Decline::Misfit { .. })) && i + 1 < readings.len();
+-        if !retry {
++    let mut screened_raster_readings = 0;
++    let mut last = Decline::NoCentreline;
++    for opts in readings {
++        // If both raster readings already had a large error with room for at most
++        // one split, forego the third round reading on a different axis.
++        if opts.chordal && screened_raster_readings == 2 {
+             break;
+         }
++        last = match reading(face, budget, style, opts, fits) {
++            Ok(ribbon) => return (Ok(ribbon), false),
++            Err(ReadingFailure::BudgetLimitedMisfit { rms }) => {
++                screened_raster_readings += 1;
++                Decline::Misfit { rms }
++            }
++            Err(ReadingFailure::Declined(decline @ Decline::Misfit { .. })) => decline,
++            Err(ReadingFailure::Declined(decline)) => return (Err(decline), false),
++        };
++    }
++    (Err(last), screened_raster_readings == 2)
++}
++
++enum ReadingFailure {
++    Declined(Decline),
++    BudgetLimitedMisfit { rms: f64 },
++}
++
++impl From<Decline> for ReadingFailure {
++    fn from(decline: Decline) -> Self {
++        Self::Declined(decline)
+     }
+-    last
+ }
+ 
+ /// One topology reading of a face under `join` (see [`hypothesis`]): the passes 3-6 of
+ /// the module documentation.
+ fn reading(
+     face: &Face,
+-    cfg: &FitConfig,
+     budget: f64,
+     style: Style,
+     opts: graph::TopoOptions,
+-) -> Result<Ribbon, Decline> {
++    fits: &mut ChainFits,
++) -> Result<Ribbon, ReadingFailure> {
+     let (b, mask, w0, share) = (face.b, face.mask, face.w0, face.share);
+     let topo = graph::centrelines(&face.medial, b, mask, w0, opts);
+     if inkvec_core::env::flag("INKVEC_RIBBONS_CHAINS") {
+@@ -539,46 +574,44 @@ fn reading(
+     let stride = ((w0 / CHAIN_SAMPLES_PER_WIDTH).floor() as usize).max(1);
+     // A coarse fit first: a reading whose centrelines cost well over the budget even at
+     // an eighth of the samples is declined without the full fit ([`COARSE_DECLINE`]).
+-    let coarse: f64 = topo
+-        .chains
+-        .par_iter()
+-        .map(|c| decimate(c, COARSE_STRIDE * stride))
+-        .filter(|c| c.points.len() >= 2)
+-        .map(|c| fit_chain(&c, cfg))
+-        .filter(|c| !c.path.segments.is_empty())
+-        .map(|c| c.params())
++    let coarse: f64 = fits
++        .fit(&topo.chains, COARSE_STRIDE * stride)
++        .iter()
++        .map(Centreline::params)
+         .sum::<f64>()
+         + 1.0;
+     if coarse >= COARSE_DECLINE * budget {
+-        return Err(Decline::NoGain { params: coarse });
+-    }
+-    let lines: Vec<Centreline> = topo
+-        .chains
+-        .par_iter()
+-        .map(|c| decimate(c, stride))
+-        .filter(|c| c.points.len() >= 2)
+-        .map(|c| fit_chain(&c, cfg))
+-        .filter(|c| !c.path.segments.is_empty())
+-        .collect();
++        return Err(Decline::NoGain { params: coarse }.into());
++    }
++    let lines = fits.fit(&topo.chains, stride);
+     if lines.is_empty() {
+-        return Err(Decline::NoCentreline);
++        return Err(Decline::NoCentreline.into());
+     }
+     let k = lines.iter().map(Centreline::params).sum::<f64>() + 1.0;
+     if k >= budget {
+-        return Err(Decline::NoGain { params: k });
++        return Err(Decline::NoGain { params: k }.into());
+     }
+     // A stroke reading of a blob is off by a sizeable fraction of its width almost
+     // everywhere, before any solve; the solve polishes tenths of a pixel, not that.
+     let pre = score::score(b, &lines, w0, None, style);
++    // A split adds at least four parameters and must stay below budget. When there
++    // is room for fewer than two splits, screen only readings that are far off both
++    // in pixels relative to their width and in chi-squared relative to the outline.
++    let little_room_to_split = budget - k <= 8.0;
++    let unlikely_to_fit =
++        little_room_to_split && pre.chi2 > 32.0 * face.chi2_cap && pre.rms > 0.10 * w0;
++    if unlikely_to_fit {
++        return Err(ReadingFailure::BudgetLimitedMisfit { rms: pre.rms });
++    }
+     if pre.rms > MAX_PRE_RMS * w0 {
+-        return Err(Decline::Misfit { rms: pre.rms });
++        return Err(Decline::Misfit { rms: pre.rms }.into());
+     }
+     let (lines, half) = {
+         let (l, h) = refine::solve_adaptive(
+             &lines,
+             0.5 * w0,
+             b,
+-            cfg.lambda,
++            fits.cfg.lambda,
+             style,
+             budget,
+             face.chi2_cap,
+@@ -586,14 +619,15 @@ fn reading(
+         (l, Some(h))
+     };
+     if !refine::drawable(&lines, style) {
+-        return Err(Decline::Undrawable);
++        return Err(Decline::Undrawable.into());
+     }
+     let score = score::score(b, &lines, w0, half, style);
+     let uncovered = uncovered(b, mask, &lines, score.half, style);
+     if uncovered > MAX_UNCOVERED * mask.area() as f64 + 2.0 {
+         return Err(Decline::Uncovered {
+             pixels: uncovered as usize,
+-        });
++        }
++        .into());
+     }
+     Ok(Ribbon {
+         lines,
+@@ -612,6 +646,52 @@ fn reading(
+     })
+ }
+ 
++/// The same measured chains can survive several topology readings of one face.
++struct ChainFits<'a> {
++    cfg: &'a FitConfig,
++    seen: HashMap<Vec<u64>, Centreline>,
++}
++
++impl<'a> ChainFits<'a> {
++    fn new(cfg: &'a FitConfig) -> Self {
++        Self {
++            cfg,
++            seen: HashMap::new(),
++        }
++    }
++
++    fn fit(&mut self, chains: &[graph::Chain], stride: usize) -> Vec<Centreline> {
++        let batch: Vec<_> = chains
++            .par_iter()
++            .map(|chain| decimate(chain, stride))
++            .filter(|polyline| polyline.points.len() >= 2)
++            .map(|polyline| {
++                // The fit sees positions, uncertainties and whether the path closes.
++                // Use exact bits so reuse cannot round or reorder that evidence.
++                let mut key = Vec::with_capacity(1 + 3 * polyline.points.len());
++                key.push(u64::from(polyline.closed));
++                for (point, sigma) in polyline.points.iter().zip(&polyline.sigma) {
++                    key.extend([point.x.to_bits(), point.y.to_bits(), sigma.to_bits()]);
++                }
++                if let Some(line) = self.seen.get(&key) {
++                    (None, line.clone())
++                } else {
++                    (Some(key), fit_chain(&polyline, self.cfg))
++                }
++            })
++            .collect();
++        batch
++            .into_iter()
++            .filter_map(|(key, line)| {
++                if let Some(key) = key {
++                    self.seen.insert(key, line.clone());
++                }
++                (!line.path.segments.is_empty()).then_some(line)
++            })
++            .collect()
++    }
++}
++
+ /// Centre samples kept per stroke width for the curve fitter ([`decimate`]).
+ ///
+ /// The skeleton gives about one centre sample per pixel of centreline, so a chain carries
+@@ -719,12 +799,10 @@ fn fit_chain(poly: &Polyline, cfg: &FitConfig) -> Centreline {
+                 }
+             }
+         }
+-        let path_cost = 0.5
+-            * inkvec_fit::curves::chi2(&poly.points, &poly.sigma, curve.start, &curve.segments)
+-            + cfg.lambda * curve.params();
+         if let Some((segs, prim, cost)) =
+             fit_primitive_or_arcs(&poly.points, &poly.sigma, true, cfg)
+         {
++            let path_cost = inkvec_fit::choice::boundary_cost(poly, &curve, cfg);
+             if cost < path_cost {
+                 return Centreline {
+                     path: FittedPath {

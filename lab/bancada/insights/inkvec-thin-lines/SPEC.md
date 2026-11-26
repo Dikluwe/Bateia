@@ -1,0 +1,3 @@
+# Localização da perda de linhas finas no Inkvec
+
+Na versão 0.3.1, registrar mapas de cor antes e depois da classificação, limpeza, absorção e ajuste de preenchimentos. Comparar o SVG com o binário original e executar controles que retirem apenas etapas específicas. Medir os intervalos de tinta nas seis colunas congeladas da 0020 e medir recuperação de intervalos de tinta nos recortes de outros desenhos reais. Separar perda de tinta, alteração de espessura, fusão de marcas e alteração de tom. Otsu é referência de perfil no raster, não verdade vetorial. O código diagnóstico será aplicado apenas a uma cópia temporária do Inkvec.

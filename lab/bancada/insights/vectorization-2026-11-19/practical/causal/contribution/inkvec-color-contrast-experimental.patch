@@ -1,0 +1,130 @@
+diff --git a/crates/inkvec-trace/src/regions.rs b/crates/inkvec-trace/src/regions.rs
+--- a/crates/inkvec-trace/src/regions.rs
++++ b/crates/inkvec-trace/src/regions.rs
+@@ -1050,35 +1050,66 @@
+     rgb: &[[f32; 3]],
+     palette: &Palette,
+ ) {
+-    // The region cost trades its sRGB fit against agreement with its boundary
+-    // (a contrast-sensitive Potts term). Keep the contact vote dominant, but give
+-    // less weight to contacts across a sharp colour change.
+     const CONTACT_WEIGHT: f64 = 8.0;
++    const SHARP_CONTACT_WEIGHT: f64 = 2.0;
++    // The two winners must differ by at least 0.5 in Euclidean sRGB before
++    // trusting the narrower kernel. Similar shades retain the broader vote.
++    const MIN_CONTRAST_SQUARED: f64 = 0.25;
+     despeckle_by(labels, w, h, min_size, |group, id, comp, labels| {
+-        let mut contacts = Vec::<(u16, f64)>::new();
++        let mut edges = boundary_edges(group, id, comp, w, h);
++        let (_, first) = edges.next()?;
++        let only_ink = labels[first];
++        if edges.all(|(_, q)| labels[q] == only_ink) {
++            return Some(only_ink);
++        }
++
++        let mut contacts = Vec::<(u16, [f64; 2])>::new();
+         for (p, q) in boundary_edges(group, id, comp, w, h) {
+             let label = labels[q];
+             let weight = (-rgb_distance_squared(rgb[p], rgb[q])).exp();
++            let sharp = weight * weight;
+             if let Some(entry) = contacts.iter_mut().find(|entry| entry.0 == label) {
+-                entry.1 += weight;
++                entry.1[0] += weight;
++                entry.1[1] += sharp;
+             } else {
+-                contacts.push((label, weight));
+-            }
+-        }
+-        contacts
+-            .into_iter()
+-            .filter_map(|(label, contact)| {
+-                let &ink = palette.rgb.get(usize::from(label))?;
+-                let error: f64 = group
+-                    .iter()
+-                    .map(|&p| rgb_distance_squared(rgb[p], ink))
+-                    .sum();
+-                Some((label, error - CONTACT_WEIGHT * contact))
+-            })
+-            .min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.cmp(&b.0)))
+-            .map(|(label, _)| label)
+-            .or_else(|| commonest_neighbour(group, id, comp, labels, w, h))
+-    });
++                contacts.push((label, [weight, sharp]));
++            }
++        }
++
++        let mut best = [(f64::INFINITY, u16::MAX); 2];
++        for (label, [contact, sharp]) in contacts {
++            let Some(&ink) = palette.rgb.get(usize::from(label)) else {
++                continue;
++            };
++            let error: f64 = group
++                .iter()
++                .map(|&p| rgb_distance_squared(rgb[p], ink))
++                .sum();
++            for (winner, cost) in best.iter_mut().zip([
++                error - CONTACT_WEIGHT * contact,
++                error - SHARP_CONTACT_WEIGHT * sharp,
++            ]) {
++                if cost.total_cmp(&winner.0).then(label.cmp(&winner.1)).is_lt() {
++                    *winner = (cost, label);
++                }
++            }
++        }
++        let broad = best[0].1;
++        let sharp = best[1].1;
++        if let (Some(&base), Some(&alternative)) = (
++            palette.rgb.get(usize::from(broad)),
++            palette.rgb.get(usize::from(sharp)),
++        ) {
++            return Some(
++                if rgb_distance_squared(base, alternative) >= MIN_CONTRAST_SQUARED {
++                    sharp
++                } else {
++                    broad
++                },
++            );
++        }
++        commonest_neighbour(group, id, comp, labels, w, h)
++    })
+ }
+ 
+ fn rgb_distance_squared(a: [f32; 3], b: [f32; 3]) -> f64 {
+@@ -1212,6 +1243,37 @@
+         expected[6] = 1;
+         despeckle_after_blend(&mut labels, 5, 3, 2, &rgb, &palette);
+         assert_eq!(labels, expected);
++    }
++
++    #[test]
++    fn post_blend_speckle_uses_the_narrow_vote_across_a_high_contrast_edge() {
++        let mut labels = vec![0; 15];
++        labels[6..9].copy_from_slice(&[2, 1, 1]);
++        let mut rgb = vec![[1.0; 3]; 15];
++        rgb[6] = [0.4; 3];
++        rgb[7..9].fill([0.0; 3]);
++        let palette = Palette {
++            colors: vec![],
++            rgb: vec![[1.0; 3], [0.0; 3], [0.4; 3]],
++            weight: vec![1.0; 3],
++            alpha: vec![1.0; 3],
++        };
++        despeckle_after_blend(&mut labels, 5, 3, 2, &rgb, &palette);
++        assert_eq!(labels[6], 1);
++    }
++
++    #[test]
++    fn post_blend_speckle_uses_the_broad_vote_between_similar_inks() {
++        let mut labels = [0, 0, 1, 0, 2, 1, 0, 1, 1];
++        let rgb = labels.map(|label| if label == 1 { [0.17; 3] } else { [0.15; 3] });
++        let palette = Palette {
++            colors: vec![],
++            rgb: vec![[0.22; 3], [0.14; 3], [0.15; 3]],
++            weight: vec![1.0; 3],
++            alpha: vec![1.0; 3],
++        };
++        despeckle_after_blend(&mut labels, 3, 3, 2, &rgb, &palette);
++        assert_eq!(labels[4], 0);
+     }
+ 
+     #[test]

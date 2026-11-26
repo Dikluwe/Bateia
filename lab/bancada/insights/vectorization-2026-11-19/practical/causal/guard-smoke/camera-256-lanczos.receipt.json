@@ -1,0 +1,49 @@
+{
+  "input": "/repos/Antigravity/Bateia/lab/bancada/insights/vectorization-2026-11-19/practical/causal/holdout/inputs/camera-256-lanczos.png",
+  "source_sha256": "0a7337a45ed03cb9b378d262ba889aa0ca5bff8407aafbb1d5f340d9a2c5f59c",
+  "criterion": "mean of MAE over white and black; input raster only",
+  "candidates": [
+    {
+      "variant": "baseline",
+      "binary_sha256": "f66ce909cf1d4b903c518fe057b18670a742dfec3494e7ccaf10b1db3d4e2cbf",
+      "returncode": 0,
+      "stderr": "ribbons       2 of 10 face(s) written as strokes, 116 parameter(s) saved\n/repos/Antigravity/Bateia/lab/bancada/insights/vectorization-2026-11-19/practical/causal/holdout/inputs/camera-256-lanczos.png (256x256)\n  palette       3 colours, 134 faces (0 gradient)\n  planar map    343 shared edges (2 primitive)\n  boundary solve  E 149.6 -> 12.4 in 64 iteration(s), 3617 point(s) moved, scaled to 89% to stay simple\n  symmetry      none in the label map\n  repair        12 boundary refit(s) to stop rings crossing\n  segments      356  (336 line, 20 cubic) from 4705 measured points, 13.2x reduction\n  lambda        7.85\n  wrote         /tmp/inkvec-guard-hbquz_ax/baseline.svg (5927 bytes)\n",
+      "metrics": {
+        "mae_white_255": 3.025344848632812,
+        "mae_black_255": 3.025344848632812,
+        "psnr_white_db": 23.051927626016813,
+        "alpha_mae_255": 0.0
+      },
+      "score": 3.025344848632812
+    },
+    {
+      "variant": "color_aware",
+      "binary_sha256": "1482d3433ddf7ee73e999b373e11f40617be040d85523d22a77863f8e14deea6",
+      "returncode": 0,
+      "stderr": "ribbons       2 of 11 face(s) written as strokes, 55 parameter(s) saved\n/repos/Antigravity/Bateia/lab/bancada/insights/vectorization-2026-11-19/practical/causal/holdout/inputs/camera-256-lanczos.png (256x256)\n  palette       3 colours, 100 faces (0 gradient)\n  planar map    273 shared edges (1 primitive)\n  boundary solve  E 23.2 -> 5.6 in 64 iteration(s), 3572 point(s) moved\n  symmetry      none in the label map\n  repair        14 boundary refit(s) to stop rings crossing\n  segments      287  (273 line, 14 cubic) from 4635 measured points, 16.1x reduction\n  lambda        7.85\n  wrote         /tmp/inkvec-guard-hbquz_ax/color_aware.svg (5527 bytes)\n",
+      "metrics": {
+        "mae_white_255": 1.4640502929687498,
+        "mae_black_255": 1.4640502929687498,
+        "psnr_white_db": 27.81889557028577,
+        "alpha_mae_255": 0.0
+      },
+      "score": 1.4640502929687498
+    },
+    {
+      "variant": "color_no_strokes",
+      "binary_sha256": "1482d3433ddf7ee73e999b373e11f40617be040d85523d22a77863f8e14deea6",
+      "returncode": 0,
+      "stderr": "/repos/Antigravity/Bateia/lab/bancada/insights/vectorization-2026-11-19/practical/causal/holdout/inputs/camera-256-lanczos.png (256x256)\n  palette       3 colours, 100 faces (0 gradient)\n  planar map    273 shared edges (1 primitive)\n  boundary solve  E 23.2 -> 5.6 in 64 iteration(s), 3572 point(s) moved\n  symmetry      none in the label map\n  repair        14 boundary refit(s) to stop rings crossing\n  segments      287  (273 line, 14 cubic) from 4635 measured points, 16.1x reduction\n  lambda        7.85\n  wrote         /tmp/inkvec-guard-hbquz_ax/color_no_strokes.svg (6095 bytes)\n",
+      "metrics": {
+        "mae_white_255": 0.8144480387369791,
+        "mae_black_255": 0.8144480387369791,
+        "psnr_white_db": 34.75206018038617,
+        "alpha_mae_255": 0.0
+      },
+      "score": 0.8144480387369791
+    }
+  ],
+  "selected": "color_no_strokes",
+  "score": 0.8144480387369791,
+  "output_sha256": "55606f985056a565c36379e05b547ae693297a81ae14712a34ba85dcd5ef0618"
+}

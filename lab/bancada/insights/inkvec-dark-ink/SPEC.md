@@ -1,0 +1,3 @@
+# Tinta escura com duas entradas de paleta
+
+Reproduzir a perda na prancha 0020 e testar uma regra optativa na cópia local do Inkvec 0.3.1. Quando as duas entradas aceitas forem próximas e claras em material aproximadamente acromático, procurar uma tinta escura com apoio suficiente e ainda sujeita aos filtros da paleta. Comparar a regra ligada e desligada no mesmo executável. A regressão da 0020 exige 26 faixas distintas nas seis colunas no mapa inicial, nenhum intervalo perdido no SVG e redução do erro de tons no desenho inteiro. Testar outros desenhos e um corpus congelado de logos e ícones com teto dois. Qualquer arquivo alterado nesse corpus requer inspeção de métricas; a igualdade por bytes vale para os casos executados. A regra permanece sob opção experimental.

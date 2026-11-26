@@ -1,0 +1,88 @@
+diff --git a/refinement/our_refinement/refinement_for_curves.py b/refinement/our_refinement/refinement_for_curves.py
+index 2baaf6f..7e3f1dc 100644
+--- a/refinement/our_refinement/refinement_for_curves.py
++++ b/refinement/our_refinement/refinement_for_curves.py
+@@ -54,7 +54,7 @@ def main(options, intermediate_output=None, control_points_n=3, dtype=torch.floa
+         confident = model_output[:, :, -1] >= min_confidence
+         widths = model_output[:, :, -2][confident].reshape(-1)
+         the_width = np.percentile(widths, the_width_percentile)
+-        repatch_scale = int(round(the_width / 2))
++        repatch_scale = max(1, int(round(the_width / 2)))
+         logger.info(f'\tthe width is {the_width}')
+         logger.info(f'\tthe width percentile is {the_width_percentile}')
+         logger.info(f'\trepatch scale is {repatch_scale}')
+@@ -212,7 +212,8 @@ def repatch(raster_patches, patch_offsets, model_output, scale=None, h=None, w=N
+         w = scale
+ 
+     patches_n = len(patch_offsets)
+-    patches_n_hor = (patch_offsets[:, 0] != 0).numpy().argmax()
++    next_rows = np.flatnonzero((patch_offsets[:, 0] != 0).numpy())
++    patches_n_hor = int(next_rows[0]) if len(next_rows) else patches_n
+     assert patches_n % patches_n_hor == 0
+     patches_n_vert = len(patch_offsets) // patches_n_hor
+ 
+diff --git a/refinement/our_refinement/utils/lines_refinement_functions.py b/refinement/our_refinement/utils/lines_refinement_functions.py
+index 93807a5..55d6612 100644
+--- a/refinement/our_refinement/utils/lines_refinement_functions.py
++++ b/refinement/our_refinement/utils/lines_refinement_functions.py
+@@ -24,7 +24,7 @@ h, w = 64, 64
+ padding = 3
+ padded_h = h + padding*2
+ padded_w = w + padding*2
+-device = device = torch.device('cuda')
++device = torch.device('cpu')
+ 
+ pixel_center_coodinates_are_integer = False
+ dtype =torch.float32
+@@ -844,8 +844,8 @@ def reinit_excess_lines(cx, cy, width, length, excess_raster, patches_to_conside
+         #    and that need reinitialization
+         #    -- only these patches will be reinitialized
+         patches_to_reinit_with_excess_lines = min_lines_width < min_width
+-        patches_to_consider_to_reinit[patches_to_consider_to_reinit] &= patches_to_reinit_with_excess_lines
+-        patches_to_reinit[patches_to_reinit] &= patches_to_reinit_with_excess_lines
++        patches_to_consider_to_reinit[patches_to_consider_to_reinit.clone()] &= patches_to_reinit_with_excess_lines
++        patches_to_reinit[patches_to_reinit.clone()] &= patches_to_reinit_with_excess_lines
+         if patches_to_reinit.sum() == 0:
+             return
+         lines_to_reinit = lines_to_reinit[patches_to_reinit_with_excess_lines]
+@@ -1107,7 +1107,7 @@ def collapse_redundant_lines(cx, cy, theta, length, width, patches_to_consider,
+ 
+             # 4. Remove redundant lines from the total rendering
+             patch_rasterizations[line_is_redundant] -= individual_rasterizations[line_is_redundant, line_i]
+-            patches_to_work_with[patches_to_work_with] = line_is_redundant
++            patches_to_work_with[patches_to_work_with.clone()] = line_is_redundant
+             width[patches_to_work_with, line_i] = min_linear
+             length[patches_to_work_with, line_i] = min_linear
+         del individual_rasterizations, patch_rasterizations, line_is_redundant
+@@ -1143,12 +1143,13 @@ def constrain_parameters(cx, cy, theta, length, width, canvas_width, canvas_heig
+     dwarf_lines = width.data > length.data * dwarfness_ratio
+     width.data[dwarf_lines], length.data[dwarf_lines] = length.data[dwarf_lines], width.data[dwarf_lines]
+     theta.data[dwarf_lines] += np.pi / 2
+-    size_optimizer.state[length]['exp_avg'].data[dwarf_lines], size_optimizer.state[width]['exp_avg'].data[
+-        dwarf_lines] = size_optimizer.state[width]['exp_avg'].data[dwarf_lines], \
+-                       size_optimizer.state[length]['exp_avg'].data[dwarf_lines]
+-    size_optimizer.state[length]['exp_avg_sq'].data[dwarf_lines], size_optimizer.state[width]['exp_avg_sq'].data[
+-        dwarf_lines] = size_optimizer.state[width]['exp_avg_sq'].data[dwarf_lines], \
+-                       size_optimizer.state[length]['exp_avg_sq'].data[dwarf_lines]
++    if 'exp_avg' in size_optimizer.state[width]:
++        size_optimizer.state[length]['exp_avg'].data[dwarf_lines], size_optimizer.state[width]['exp_avg'].data[
++            dwarf_lines] = size_optimizer.state[width]['exp_avg'].data[dwarf_lines], \
++                           size_optimizer.state[length]['exp_avg'].data[dwarf_lines]
++        size_optimizer.state[length]['exp_avg_sq'].data[dwarf_lines], size_optimizer.state[width]['exp_avg_sq'].data[
++            dwarf_lines] = size_optimizer.state[width]['exp_avg_sq'].data[dwarf_lines], \
++                           size_optimizer.state[length]['exp_avg_sq'].data[dwarf_lines]
+ 
+     # 4. Limit positions of the lines to the canvas
+     #    Nonzero padding is used to prevent nonstability for the lines trying to fit super-narrow raster
+diff --git a/util_files/data/graphics/graphics.py b/util_files/data/graphics/graphics.py
+index f19e9b4..0e638df 100644
+--- a/util_files/data/graphics/graphics.py
++++ b/util_files/data/graphics/graphics.py
+@@ -327,7 +327,6 @@ class VectorImage:
+         svg_attributes['viewBox'] = '{} {} {} {}'.format(int(self.view_x), int(self.view_y), int(self.view_width),
+                                                          int(self.view_height))
+ 
+-        svg_attributes['size'] =(svg_attributes['width'], svg_attributes['height'])
+         if 'nodes' in kwargs:
+             nodes = kwargs['nodes']
+         else:

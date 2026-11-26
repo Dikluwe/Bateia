@@ -1,0 +1,144 @@
+{
+  "schema_version": "insight-directed-report-v1",
+  "request_sha256": "4415e2c289fcb0cff2298f93c1990b065b98f5e90622dec7de42422bd8082e7c",
+  "previous_context_id": null,
+  "round_index": 1,
+  "execution_state": "COMPLETED",
+  "stop_reason": "TARGETS_PROCESSED",
+  "context": {
+    "schema_version": "insight-directed-context-v1",
+    "header": {
+      "policy_id": "offline-go-whole-gaps-v1",
+      "repository": {
+        "owner": "Dikluwe",
+        "repo": "Bateia",
+        "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+      },
+      "source_manifest": [
+        {
+          "path": "01_core/usecase/license_recognition.go",
+          "content_sha256": "aaf2074a2dc77b116c5efdcbc40440d9f06de629ca7ef598f0aff3f75d0040f6",
+          "size_bytes": 3445
+        }
+      ],
+      "source_id": "dsource_bf0752c8b9a63370e410406d1c2407b20931bb9f4d184a561e0c52e40bbae841",
+      "root_question": "How are conflicting license markers classified and what does a recognized label establish?",
+      "session_limits": {
+        "total_bytes": 32768,
+        "total_excerpts": 64,
+        "total_scopes": 16,
+        "rounds": 8
+      },
+      "seed": null
+    },
+    "rounds": [
+      {
+        "index": 1,
+        "parent_context_id": null,
+        "request_sha256": "4415e2c289fcb0cff2298f93c1990b065b98f5e90622dec7de42422bd8082e7c",
+        "operation": "start",
+        "intent": {
+          "question": "How are conflicting license markers classified and what does a recognized label establish?",
+          "focus_question": "Retain only the initial file prefix.",
+          "gap": "The implementation is not yet delivered.",
+          "completion_condition": "Keep the prefix without inferring function behavior."
+        },
+        "targets": [
+          {
+            "end_line": 6,
+            "kind": "range",
+            "path": "01_core/usecase/license_recognition.go",
+            "start_line": 1
+          }
+        ],
+        "budget": {
+          "additional_bytes": 2048,
+          "new_excerpts": 4,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_1e8ef636ca4c8298968cb918ac6efaaf68ed1bae12ee416aff193bdbf70af23c",
+            "kind": "RANGE",
+            "path": "01_core/usecase/license_recognition.go",
+            "content_sha256": "aaf2074a2dc77b116c5efdcbc40440d9f06de629ca7ef598f0aff3f75d0040f6",
+            "start_line": 1,
+            "end_line": 6,
+            "name": null,
+            "receiver": null,
+            "method": "EXPLICIT_RANGE"
+          }
+        ],
+        "excerpts_added": [
+          {
+            "id": "dex_2a96d199ee71749fe44b056f8b9b718a299a90b7610145d27ce976da76288118",
+            "path": "01_core/usecase/license_recognition.go",
+            "content_sha256": "aaf2074a2dc77b116c5efdcbc40440d9f06de629ca7ef598f0aff3f75d0040f6",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/license_recognition.md\n * @layer L1\n * @updated 2026-09-26\n */\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 135,
+          "total_excerpt_bytes": 135,
+          "new_excerpts": 1,
+          "total_excerpts": 1,
+          "new_scopes": 1,
+          "total_scopes": 1
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_1e8ef636ca4c8298968cb918ac6efaaf68ed1bae12ee416aff193bdbf70af23c",
+            "excerpt_ids": [
+              "dex_2a96d199ee71749fe44b056f8b9b718a299a90b7610145d27ce976da76288118"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      }
+    ],
+    "id": "dctx_4c7159fcc2012ee4935e951e431882b2c348aa7141a0b1655d6f63354b71b3bf"
+  },
+  "scope_coverage": [
+    {
+      "scope_id": "dscope_1e8ef636ca4c8298968cb918ac6efaaf68ed1bae12ee416aff193bdbf70af23c",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ],
+  "target_results": [
+    {
+      "target_index": 0,
+      "status": "COMPLETE",
+      "scope_id": "dscope_1e8ef636ca4c8298968cb918ac6efaaf68ed1bae12ee416aff193bdbf70af23c",
+      "excerpt_ids": [
+        "dex_2a96d199ee71749fe44b056f8b9b718a299a90b7610145d27ce976da76288118"
+      ],
+      "candidates": [],
+      "candidates_truncated": false,
+      "reason": "TARGETS_PROCESSED"
+    }
+  ],
+  "costs": {
+    "new_excerpt_bytes": 135,
+    "total_excerpt_bytes": 135,
+    "new_excerpts": 1,
+    "total_excerpts": 1,
+    "new_scopes": 1,
+    "total_scopes": 1,
+    "source_bytes_validated": 3445,
+    "parse_bytes": 0,
+    "ast_nodes": 0
+  },
+  "semantic_state": "NOT_ASSESSED",
+  "effect_state": "UNVERIFIED"
+}

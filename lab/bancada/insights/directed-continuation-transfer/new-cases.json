@@ -1,0 +1,56 @@
+[
+  {
+    "id": "checkpoint-read-order",
+    "path": "01_core/usecase/evidence_checkpoint.go",
+    "symbol": "EvaluateEvidenceCheckpoint",
+    "question": "How does EvaluateEvidenceCheckpoint reject causal changes before reading only the required artifacts and returning the first impediment?",
+    "ranges": [
+      [
+        52,
+        65
+      ],
+      [
+        75,
+        82
+      ],
+      [
+        83,
+        105
+      ]
+    ],
+    "initial_budget": 1024,
+    "sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+    "anchors": [
+      "\tswitch previous.Status {\n\tcase domain.IdeaRunComplete, domain.IdeaRunPartial, domain.IdeaRunInconclusive:\n\tdefault:\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointStatusIneligible, Subject: \"status\"}\n\t}\n\tif previous.SchemaVersion != \"1\" {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointSchemaUnsupported, Subject: \"schema_version\"}\n\t}\n\tif previous.InputHashes[\"evidence\"] != criteria.EvidenceHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointEvidenceChanged, Subject: \"evidence\"}\n\t}\n\tif previous.InputHashes[\"evidence_rules\"] != criteria.EvidenceRulesHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointRulesChanged, Subject: \"evidence_rules\"}\n\t}",
+      "\tfor _, key := range []string{\"expansion\", \"screening\", \"evidence\", \"analyzer\", \"implementation_search\", \"discovery_query\", \"local_snapshot\", \"local_collection\"} {\n\t\tif previous.RuleVersions[key] != criteria.RuleVersions[key] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointVersionChanged, Subject: key}\n\t\t}\n\t}\n\tif reader == nil {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n\t}",
+      "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n\tfor _, stage := range previous.Stages {\n\t\tfor _, artifact := range stage.Outputs {\n\t\t\texpected, ok := required[artifact.Path]\n\t\t\tif !ok || expected || artifact.Hash == \"\" {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n\t\t\tif err != nil {\n\t\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnreadable, Subject: artifact.Path}\n\t\t\t}\n\t\t\tif actual != artifact.Hash {\n\t\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactMismatch, Subject: artifact.Path}\n\t\t\t}\n\t\t\trequired[artifact.Path] = true\n\t\t}\n\t}\n\tfor _, path := range []string{\"discovery-snapshot.json\", \"evidence/bundles.json\"} {\n\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n\t}\n\treturn EvidenceCheckpointAssessment{Reusable: true, Reason: CheckpointReusable}"
+    ]
+  },
+  {
+    "id": "queue-cancellation",
+    "path": "03_infra/runworker/local_queue.go",
+    "symbol": "Cancel",
+    "question": "Does LocalQueue Cancel immediately free queued capacity and guarantee that a running handler has stopped before returning?",
+    "ranges": [
+      [
+        161,
+        175
+      ],
+      [
+        81,
+        85
+      ],
+      [
+        138,
+        155
+      ]
+    ],
+    "initial_budget": 1024,
+    "sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+    "anchors": [
+      "func (q *LocalQueue) Cancel(ctx context.Context, id domain.RunID) error {\n\tif err := ctx.Err(); err != nil {\n\t\treturn err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tswitch q.states[id] {\n\tcase jobQueued:\n\t\tq.states[id] = jobCancelled\n\tcase jobRunning:\n\t\tif cancel := q.cancels[id]; cancel != nil {\n\t\t\tcancel()\n\t\t}\n\t}\n\treturn nil",
+      "\tif q.reserved+len(q.states) >= q.capacity {\n\t\treturn nil, domain.ErrQueueFull\n\t}\n\tq.reserved++\n\treturn &localReservation{queue: q}, nil",
+      "\t\tcase id := <-q.jobs:\n\t\t\tq.mu.Lock()\n\t\t\tstate, exists := q.states[id]\n\t\t\tif !exists || state == jobCancelled {\n\t\t\t\tdelete(q.states, id)\n\t\t\t\tq.mu.Unlock()\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tctx, cancel := context.WithCancel(context.Background())\n\t\t\tq.states[id] = jobRunning\n\t\t\tq.cancels[id] = cancel\n\t\t\tq.mu.Unlock()\n\n\t\t\t_ = q.handler(ctx, id)\n\t\t\tcancel()\n\t\t\tq.mu.Lock()\n\t\t\tdelete(q.cancels, id)\n\t\t\tdelete(q.states, id)"
+    ]
+  }
+]

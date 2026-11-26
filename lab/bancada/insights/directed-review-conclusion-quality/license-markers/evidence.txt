@@ -1,0 +1,81 @@
+QUESTION: How are conflicting license markers classified and what does a recognized label establish?
+FACETS:
+1. Evidence required for recognition
+2. Handling of multiple or conflicting markers
+3. Marker matching and returned ordering
+4. Limits of a textual label as proof of permission or project-wide licensing
+
+[dex_2a96d199ee71749fe44b056f8b9b718a299a90b7610145d27ce976da76288118] 01_core/usecase/license_recognition.go:1-6
+/**
+ * Crystalline Lineage
+ * @prompt 00_nucleo/prompts/01_core/usecase/license_recognition.md
+ * @layer L1
+ * @updated 2026-09-26
+ */
+
+
+[dex_e1980b4430382a65fd709c71c43e0b6494fd2c9277a24d9a3d21bcdf711c8008] 01_core/usecase/license_recognition.go:36-74
+func recognizedLicenseText(content string) string {
+	// Titles and copyright holders vary. Only these bounded header lines may
+	// precede the complete terms; extra clauses, negation and trailing text fail.
+	lines := strings.Split(strings.ReplaceAll(content, "\r\n", "\n"), "\n")
+	start := -1
+	headerLines := 0
+	for i, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" {
+			continue
+		}
+		if strings.HasPrefix(strings.ToLower(trimmed), "permission is hereby granted,") {
+			start = i
+			break
+		}
+		headerLines++
+		if headerLines > 10 || len(trimmed) > 512 {
+			return ""
+		}
+		lower := strings.ToLower(trimmed)
+		if lower == "mit license" || lower == "the mit license (mit)" || lower == "spdx-license-identifier: mit" {
+			continue
+		}
+		// A free-form holder suffix can conceal a restrictive clause. Recognize
+		// only one syntactic holder token; multiword/non-ASCII notices remain
+		// advisory rather than attempting legal-language classification.
+		if !simpleMITCopyright.MatchString(strings.Join(strings.Fields(lower), " ")) {
+			return ""
+		}
+	}
+	if start < 0 {
+		return ""
+	}
+	normalize := func(text string) string { return strings.ToLower(strings.Join(strings.Fields(text), " ")) }
+	if normalize(strings.Join(lines[start:], "\n")) != normalize(canonicalMITTerms) {
+		return ""
+	}
+	return "MIT"
+}
+
+
+[dex_dee9b6c50e6f6f524e3a8e855dc2d5a8f5ccfb3046b2e759df4eb338c550e97a] 01_core/usecase/license_recognition.go:76-93
+func detectedLicenseMarkers(content string) []string {
+	normalized := strings.ToLower(content)
+	var ids []string
+	for _, candidate := range []struct {
+		id      string
+		markers []string
+	}{
+		{"MIT", []string{"mit license", "permission is hereby granted, free of charge"}},
+		{"Apache-2.0", []string{"apache license", "version 2.0"}},
+		{"MPL-2.0", []string{"mozilla public license version 2.0", "mpl-2.0"}},
+		{"GPL-3.0", []string{"gnu general public license", "version 3"}},
+	} {
+		if allMarkers(normalized, candidate.markers) {
+			ids = append(ids, candidate.id)
+		}
+	}
+	return ids
+}
+
+
+COVERAGE: [{"scope_id": "dscope_1e8ef636ca4c8298968cb918ac6efaaf68ed1bae12ee416aff193bdbf70af23c", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_fd67dd80c170365bd0c4d04a60383b08a52b308e382c599e6d31a0f923895535", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_a2c15ca7e4ca53c8e932a891d84ee6f38a876e3fab7f54ff1795a466d9f597a6", "state": "COMPLETE", "missing": []}]
+BUDGET: {"calls_used_per_arm": 2, "max_calls_per_arm": 2, "new_bytes_per_arm": 1922, "max_new_bytes_per_arm": 4096}

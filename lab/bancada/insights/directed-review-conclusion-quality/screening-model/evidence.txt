@@ -1,0 +1,50 @@
+QUESTION: Which numeric conditions admit an opt-in screening model, and does admission establish predictive quality?
+FACETS:
+1. Coefficient/intercept validity requirements
+2. Threshold validity requirements
+3. Prior validity requirements
+4. Difference between numeric admission and demonstrated predictive quality
+
+[dex_4c3d1c0398bfb35be591396e21d65576e60f24e17b7223aab1466fbdd40bcafc] 01_core/usecase/screening_model_policy.go:1-6
+/**
+ * Crystalline Lineage
+ * @prompt 00_nucleo/prompts/01_core/usecase/screening_model_policy.md
+ * @layer L1
+ * @updated 2026-10-28
+ */
+
+
+[dex_df31c95a6e8c6b7a0b59516ae55b4e057e1de3fe3a3b1a173b3003203c2a2255] 01_core/usecase/screening_model_policy.go:14-36
+func IsValidOptInScreeningModel(model domain.ScreeningModel) bool {
+	if model.SchemaVersion != "1" || model.CalibrationStatus != "uncalibrated" || model.Calibration != nil || model.Weights == nil {
+		return false
+	}
+	if !finiteOptInModelNumber(model.DropThreshold) || !finiteOptInModelNumber(model.AdvanceThreshold) ||
+		model.DropThreshold < 0 || model.DropThreshold >= model.AdvanceThreshold || model.AdvanceThreshold > 1 {
+		return false
+	}
+	if !finiteOptInModelNumber(model.AuditSampleRate) || model.AuditSampleRate < 0 || model.AuditSampleRate > 1 {
+		return false
+	}
+	for _, weight := range model.Weights {
+		if !finiteOptInModelNumber(weight) {
+			return false
+		}
+	}
+	for _, prior := range model.ExpansionPriors {
+		if !finiteOptInModelNumber(prior) {
+			return false
+		}
+	}
+	return true
+}
+
+
+[dex_e8400fc50084ec53b8a6aa7f3bd996a2e88acc2bb7f98718bd85119a555471be] 01_core/usecase/screening_model_policy.go:38-40
+func finiteOptInModelNumber(value float64) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0)
+}
+
+
+COVERAGE: [{"scope_id": "dscope_893c08537bcdb07aac9d29ed972cc4c1c17df4bc6c7e3e27d4bcfa6eb22542ce", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_adb352986d9861dbcbdb9512d62c2ddc65bb8dc5f8d600c54f64fc9e1a6a31b5", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_b3749d10d68d20438b9e87be36a8d49065b129fa4c9dba7be1a7afdaf13c3997", "state": "COMPLETE", "missing": []}]
+BUDGET: {"calls_used_per_arm": 2, "max_calls_per_arm": 2, "new_bytes_per_arm": 902, "max_new_bytes_per_arm": 4096}

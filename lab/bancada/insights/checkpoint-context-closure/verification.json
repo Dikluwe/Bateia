@@ -1,0 +1,79 @@
+{
+  "entrypoint": "make verify",
+  "checks": {
+    "lint": {
+      "command": [
+        "/usr/bin/python3",
+        "lab/ferramentas/crystalline-lint/run.py",
+        "--fail-on",
+        "warning",
+        "."
+      ],
+      "exit_code": 0
+    },
+    "architecture": {
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "./lab/bancada/arquitetura/0129/boundaries",
+        "./lab/bancada/arquitetura/0131/contracts",
+        "./lab/bancada/arquitetura/0145"
+      ],
+      "exit_code": 0
+    },
+    "test": {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/bateia-checkpoint-closure-verification/bateia",
+        "./04_wiring"
+      ],
+      "exit_code": 0
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "log_sha256": {
+    "lint.log": "7eb7b9f1bbd37a710e4532341aac15d70cfa956ba50ab995440e2c879b1cc095",
+    "architecture.log": "83886fb4766319d542ff0a966fbca4c0ce9fdb8341a43ee68636df817c7c903f",
+    "test.log": "eb2ccb3c46660c935381ef7708667a6a95b9ea11bd451386846a754be2cd4b8b",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "loopback_permission": true,
+  "root_go_cache": "normal",
+  "focused_tests": {
+    "count_1": true,
+    "top_level_count": 4,
+    "exit_code": 0
+  },
+  "pilot_controls_passed": 13,
+  "measured_outputs_validated": 1,
+  "sealed_modules_reexecuted": false,
+  "limits": "Structural coverage and scoped tests do not establish universal correctness or product utility."
+}

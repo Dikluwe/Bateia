@@ -1,0 +1,383 @@
+{
+  "schema_version": "insight-directed-report-v1",
+  "request_sha256": "1da24aa9d36202bf92bd222c286bcb445746ea30a242a5ac610f3251727544f4",
+  "previous_context_id": "dctx_8225edccc7691b8f529e48511bea47de49eb184540f591ca4e5dc0d1292c6b50",
+  "round_index": 4,
+  "execution_state": "COMPLETED",
+  "stop_reason": "TARGETS_PROCESSED",
+  "context": {
+    "schema_version": "insight-directed-context-v1",
+    "header": {
+      "policy_id": "offline-go-whole-gaps-v1",
+      "repository": {
+        "owner": "Dikluwe",
+        "repo": "Bateia",
+        "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+      },
+      "source_manifest": [
+        {
+          "path": "03_infra/runworker/local_queue.go",
+          "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+          "size_bytes": 4524
+        }
+      ],
+      "source_id": "dsource_9bdd408e3127a536b64df16585c99f5c7bc87d63e5c2d5d2b1533df752c8eb4f",
+      "root_question": "When is capacity released after Cancel, and does Cancel wait for a running handler to finish?",
+      "session_limits": {
+        "total_bytes": 2048,
+        "total_excerpts": 16,
+        "total_scopes": 8,
+        "rounds": 4
+      },
+      "seed": {
+        "origin": {
+          "label": "Historical context supplied explicitly",
+          "reference": "lab/bancada/insights/directed-continuation-pending/measurement.json#/cases/1/result/retained"
+        },
+        "scopes": [
+          {
+            "id": "dscope_63ce901a923da7663f5a252fbd0c04e4fa8d6a96c4d126fced721d0d79b9c188",
+            "kind": "RANGE",
+            "path": "03_infra/runworker/local_queue.go",
+            "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+            "start_line": 161,
+            "end_line": 176,
+            "name": null,
+            "receiver": null,
+            "method": "SUPPLIED_RANGE"
+          }
+        ],
+        "excerpts": [
+          {
+            "id": "dex_e7b2e5576ae2187c0796cb032186916bfed34eb4526ccbe4aae392984e9b8712",
+            "path": "03_infra/runworker/local_queue.go",
+            "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+            "start_line": 161,
+            "end_line": 176,
+            "text": "func (q *LocalQueue) Cancel(ctx context.Context, id domain.RunID) error {\n\tif err := ctx.Err(); err != nil {\n\t\treturn err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tswitch q.states[id] {\n\tcase jobQueued:\n\t\tq.states[id] = jobCancelled\n\tcase jobRunning:\n\t\tif cancel := q.cancels[id]; cancel != nil {\n\t\t\tcancel()\n\t\t}\n\t}\n\treturn nil\n}\n",
+            "origin_id": null
+          }
+        ]
+      }
+    },
+    "rounds": [
+      {
+        "index": 1,
+        "parent_context_id": null,
+        "request_sha256": "b632134f0ce01696da88f54b97e1a499f6b00530c7693c4896571bc175bcd541",
+        "operation": "start",
+        "intent": {
+          "question": "When is capacity released after Cancel, and does Cancel wait for a running handler to finish?",
+          "focus_question": "Locate the declared units while retaining every supplied excerpt.",
+          "gap": "The supplied context may omit required regions or related methods.",
+          "completion_condition": "Locate only the explicitly named units and report remaining omissions."
+        },
+        "targets": [
+          {
+            "kind": "symbol",
+            "name": "Cancel",
+            "path": "03_infra/runworker/local_queue.go",
+            "receiver": "*LocalQueue"
+          }
+        ],
+        "budget": {
+          "additional_bytes": 1,
+          "new_excerpts": 4,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_ba35e07fe0981e4ceec66e39cda9f3171a3187f3e1b097282fed3b95870b3d4f",
+            "kind": "SYMBOL",
+            "path": "03_infra/runworker/local_queue.go",
+            "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+            "start_line": 161,
+            "end_line": 176,
+            "name": "Cancel",
+            "receiver": "*LocalQueue",
+            "method": "GO_AST"
+          }
+        ],
+        "excerpts_added": [],
+        "usage": {
+          "new_excerpt_bytes": 0,
+          "total_excerpt_bytes": 326,
+          "new_excerpts": 0,
+          "total_excerpts": 1,
+          "new_scopes": 1,
+          "total_scopes": 2
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "ALREADY_COVERED",
+            "scope_id": "dscope_ba35e07fe0981e4ceec66e39cda9f3171a3187f3e1b097282fed3b95870b3d4f",
+            "excerpt_ids": [
+              "dex_e7b2e5576ae2187c0796cb032186916bfed34eb4526ccbe4aae392984e9b8712"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      },
+      {
+        "index": 2,
+        "parent_context_id": "dctx_98cc292489c543fe2e37608ed4834dae91120c8b2757494a5ab39bae3cd388a7",
+        "request_sha256": "5c5789a6a1134e3c143ff92081cc4949a25d59c0f2634501eff2ac382a007023",
+        "operation": "extend",
+        "intent": {
+          "question": "When is capacity released after Cancel, and does Cancel wait for a running handler to finish?",
+          "focus_question": "Explicitly extend scope to Reserve and worker, in that order.",
+          "gap": "Capacity admission and cleanup are not both delivered.",
+          "completion_condition": "Share one budget and report any unit that does not fit."
+        },
+        "targets": [
+          {
+            "kind": "symbol",
+            "name": "Reserve",
+            "path": "03_infra/runworker/local_queue.go",
+            "receiver": "*LocalQueue"
+          },
+          {
+            "kind": "symbol",
+            "name": "worker",
+            "path": "03_infra/runworker/local_queue.go",
+            "receiver": "*LocalQueue"
+          }
+        ],
+        "budget": {
+          "additional_bytes": 512,
+          "new_excerpts": 2,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_c46703de2a6aa43f0c087294b4064fd73b5176db1342aa85382cde6e7ea3de74",
+            "kind": "SYMBOL",
+            "path": "03_infra/runworker/local_queue.go",
+            "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+            "start_line": 72,
+            "end_line": 86,
+            "name": "Reserve",
+            "receiver": "*LocalQueue",
+            "method": "GO_AST"
+          },
+          {
+            "id": "dscope_9219da079c0a59a8c468b7fdaec7ab5c94f4a3770a56b26794d32b1a8abe1ca6",
+            "kind": "SYMBOL",
+            "path": "03_infra/runworker/local_queue.go",
+            "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+            "start_line": 132,
+            "end_line": 159,
+            "name": "worker",
+            "receiver": "*LocalQueue",
+            "method": "GO_AST"
+          }
+        ],
+        "excerpts_added": [
+          {
+            "id": "dex_e91dc339779a6e91c76567f8d39c29c45de7680e1b30f10a4c5bf5bb32173823",
+            "path": "03_infra/runworker/local_queue.go",
+            "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+            "start_line": 72,
+            "end_line": 86,
+            "text": "func (q *LocalQueue) Reserve(ctx context.Context) (domain.RecommendationQueueReservation, error) {\n\tif err := ctx.Err(); err != nil {\n\t\treturn nil, err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tif q.stopped {\n\t\treturn nil, domain.ErrQueueFull\n\t}\n\tif q.reserved+len(q.states) \u003e= q.capacity {\n\t\treturn nil, domain.ErrQueueFull\n\t}\n\tq.reserved++\n\treturn \u0026localReservation{queue: q}, nil\n}\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 381,
+          "total_excerpt_bytes": 707,
+          "new_excerpts": 1,
+          "total_excerpts": 2,
+          "new_scopes": 2,
+          "total_scopes": 4
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_c46703de2a6aa43f0c087294b4064fd73b5176db1342aa85382cde6e7ea3de74",
+            "excerpt_ids": [
+              "dex_e91dc339779a6e91c76567f8d39c29c45de7680e1b30f10a4c5bf5bb32173823"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          },
+          {
+            "target_index": 1,
+            "status": "PARTIAL",
+            "scope_id": "dscope_9219da079c0a59a8c468b7fdaec7ab5c94f4a3770a56b26794d32b1a8abe1ca6",
+            "excerpt_ids": [],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "ADDITIONAL_BYTE_LIMIT"
+          }
+        ],
+        "execution_state": "PARTIAL",
+        "stop_reason": "ADDITIONAL_BYTE_LIMIT"
+      },
+      {
+        "index": 3,
+        "parent_context_id": "dctx_6ae03d0676be72340a3bb1b65740eefd8d1a494f393998e9b02041d5fc21e2b1",
+        "request_sha256": "eb780e010e439f963ce3e488fc5028710574cde7efe7c16dc74cc9d55fa33705",
+        "operation": "read",
+        "intent": {
+          "question": "When is capacity released after Cancel, and does Cancel wait for a running handler to finish?",
+          "focus_question": "Negative control: read worker under a budget smaller than its whole missing interval.",
+          "gap": "The worker body remains missing.",
+          "completion_condition": "Stop this call without partial lexical selection or automatic retry."
+        },
+        "targets": [
+          {
+            "kind": "scope",
+            "scope_id": "dscope_9219da079c0a59a8c468b7fdaec7ab5c94f4a3770a56b26794d32b1a8abe1ca6"
+          }
+        ],
+        "budget": {
+          "additional_bytes": 512,
+          "new_excerpts": 1,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [],
+        "excerpts_added": [],
+        "usage": {
+          "new_excerpt_bytes": 0,
+          "total_excerpt_bytes": 707,
+          "new_excerpts": 0,
+          "total_excerpts": 2,
+          "new_scopes": 0,
+          "total_scopes": 4
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "PARTIAL",
+            "scope_id": "dscope_9219da079c0a59a8c468b7fdaec7ab5c94f4a3770a56b26794d32b1a8abe1ca6",
+            "excerpt_ids": [],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "ADDITIONAL_BYTE_LIMIT"
+          }
+        ],
+        "execution_state": "PARTIAL",
+        "stop_reason": "ADDITIONAL_BYTE_LIMIT"
+      },
+      {
+        "index": 4,
+        "parent_context_id": "dctx_8225edccc7691b8f529e48511bea47de49eb184540f591ca4e5dc0d1292c6b50",
+        "request_sha256": "1da24aa9d36202bf92bd222c286bcb445746ea30a242a5ac610f3251727544f4",
+        "operation": "read",
+        "intent": {
+          "question": "When is capacity released after Cancel, and does Cancel wait for a running handler to finish?",
+          "focus_question": "Run the separately planned worker read with its own budget.",
+          "gap": "The missing body controls removal of queued and running entries.",
+          "completion_condition": "Deliver only the remaining worker interval and retain every earlier round."
+        },
+        "targets": [
+          {
+            "kind": "scope",
+            "scope_id": "dscope_9219da079c0a59a8c468b7fdaec7ab5c94f4a3770a56b26794d32b1a8abe1ca6"
+          }
+        ],
+        "budget": {
+          "additional_bytes": 768,
+          "new_excerpts": 1,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [],
+        "excerpts_added": [
+          {
+            "id": "dex_4b0a9fa912b651c91c5ac470eed16f0b90c1c3a76435b6101a1b176f94163829",
+            "path": "03_infra/runworker/local_queue.go",
+            "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+            "start_line": 132,
+            "end_line": 159,
+            "text": "func (q *LocalQueue) worker() {\n\tdefer q.wg.Done()\n\tfor {\n\t\tselect {\n\t\tcase \u003c-q.stop:\n\t\t\treturn\n\t\tcase id := \u003c-q.jobs:\n\t\t\tq.mu.Lock()\n\t\t\tstate, exists := q.states[id]\n\t\t\tif !exists || state == jobCancelled {\n\t\t\t\tdelete(q.states, id)\n\t\t\t\tq.mu.Unlock()\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tctx, cancel := context.WithCancel(context.Background())\n\t\t\tq.states[id] = jobRunning\n\t\t\tq.cancels[id] = cancel\n\t\t\tq.mu.Unlock()\n\n\t\t\t_ = q.handler(ctx, id)\n\t\t\tcancel()\n\t\t\tq.mu.Lock()\n\t\t\tdelete(q.cancels, id)\n\t\t\tdelete(q.states, id)\n\t\t\tq.mu.Unlock()\n\t\t}\n\t}\n}\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 529,
+          "total_excerpt_bytes": 1236,
+          "new_excerpts": 1,
+          "total_excerpts": 3,
+          "new_scopes": 0,
+          "total_scopes": 4
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_9219da079c0a59a8c468b7fdaec7ab5c94f4a3770a56b26794d32b1a8abe1ca6",
+            "excerpt_ids": [
+              "dex_4b0a9fa912b651c91c5ac470eed16f0b90c1c3a76435b6101a1b176f94163829"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      }
+    ],
+    "id": "dctx_d312ac7ed65447c7d5ae68ce95fb5fb7e04b6a5fdc92519f26325d75ede0b79f"
+  },
+  "scope_coverage": [
+    {
+      "scope_id": "dscope_63ce901a923da7663f5a252fbd0c04e4fa8d6a96c4d126fced721d0d79b9c188",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_ba35e07fe0981e4ceec66e39cda9f3171a3187f3e1b097282fed3b95870b3d4f",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_c46703de2a6aa43f0c087294b4064fd73b5176db1342aa85382cde6e7ea3de74",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_9219da079c0a59a8c468b7fdaec7ab5c94f4a3770a56b26794d32b1a8abe1ca6",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ],
+  "target_results": [
+    {
+      "target_index": 0,
+      "status": "COMPLETE",
+      "scope_id": "dscope_9219da079c0a59a8c468b7fdaec7ab5c94f4a3770a56b26794d32b1a8abe1ca6",
+      "excerpt_ids": [
+        "dex_4b0a9fa912b651c91c5ac470eed16f0b90c1c3a76435b6101a1b176f94163829"
+      ],
+      "candidates": [],
+      "candidates_truncated": false,
+      "reason": "TARGETS_PROCESSED"
+    }
+  ],
+  "costs": {
+    "new_excerpt_bytes": 529,
+    "total_excerpt_bytes": 1236,
+    "new_excerpts": 1,
+    "total_excerpts": 3,
+    "new_scopes": 0,
+    "total_scopes": 4,
+    "source_bytes_validated": 4524,
+    "parse_bytes": 4524,
+    "ast_nodes": 1095
+  },
+  "semantic_state": "NOT_ASSESSED",
+  "effect_state": "UNVERIFIED"
+}

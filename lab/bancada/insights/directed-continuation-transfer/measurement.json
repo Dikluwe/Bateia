@@ -1,0 +1,1305 @@
+{
+  "controls_passed": 26,
+  "controls": [
+    "retention and disjoint complete gaps",
+    "nearest omitted region before anchor",
+    "no partial cutting of oversized interval",
+    "Unicode CRLF literal preservation",
+    "zero budget rejected",
+    "negative budget rejected",
+    "source drift rejected",
+    "missing source rejected",
+    "wrong receipt rejected",
+    "false previous literal rejected",
+    "false previous omission rejected",
+    "missing anchor does not invent focus",
+    "audit rejects retained",
+    "audit rejects literal",
+    "audit rejects overlap",
+    "audit rejects additional counter",
+    "audit rejects cumulative counter",
+    "audit rejects omission",
+    "audit rejects complete",
+    "direction before respects retained anchor",
+    "direction after respects retained anchor",
+    "ALREADY_SUFFICIENT without additional text",
+    "SCOPE_EXTENSION_REQUIRED without additional text",
+    "anchor cannot be invented from unreturned source",
+    "whole gap over budget has explicit stop",
+    "invalid direction rejected"
+  ],
+  "cases": [
+    {
+      "case": "metadata-selection",
+      "path": "01_core/usecase/insight_discovery_selection.go",
+      "question": "How does contextual metadata matching reject candidates without question matches before query coverage and owner variety?",
+      "request": {
+        "case": "metadata-selection",
+        "action": "stop",
+        "stop_reason": "ALREADY_SUFFICIENT",
+        "request": "Keep the current excerpts. The zero-match rejection and contextual score precedence are already shown; stop without acquiring additional text.",
+        "judgment": "Local lexical filtering and precedence are visible, not semantic retrieval quality."
+      },
+      "initial": {
+        "status": "PARTIAL",
+        "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+        "examined_bytes": 5730,
+        "excerpt_bytes": 1970,
+        "scope": [
+          {
+            "start": 83,
+            "end": 149
+          }
+        ],
+        "excerpts": [
+          {
+            "start": 86,
+            "end": 140,
+            "text": "\tfor count := 0; count < maximum; count++ {\n\t\tbest, score := -1, [5]int{}\n\t\tfor i, candidate := range out {\n\t\t\tif candidate.Selected {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tgain := 0\n\t\t\tfor _, q := range candidate.QueryIDs {\n\t\t\t\tif !queries[q] {\n\t\t\t\t\tgain++\n\t\t\t\t}\n\t\t\t}\n\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (len(question) == 0 || question[0] == \"\") && !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\tcurrent[1] = 1\n\t\t\t}\n\t\t\tif best < 0 || explorationScoreGreater(current, score) {\n\t\t\t\tbest, score = i, current\n\t\t\t}\n\t\t}\n\t\tif best < 0 {\n\t\t\tbreak\n\t\t}\n\t\tref := &out[best]\n\t\tref.Selected = true\n\t\tref.SelectionReasons = append([]string{}, ref.SelectionReasons...)\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"LITERAL_METADATA_QUESTION_MATCH\")\n\t\t}\n\t\tqueryGain, ownerGain := score[0] > 0, score[1] > 0\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tqueryGain = score[1] > 0\n\t\t\townerGain = score[2] > 0\n\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n"
+          },
+          {
+            "start": 144,
+            "end": 144,
+            "text": "\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n"
+          },
+          {
+            "start": 84,
+            "end": 84,
+            "text": "\tout := append([]domain.InsightDiscoveredReference{}, candidates...)\n"
+          },
+          {
+            "start": 148,
+            "end": 148,
+            "text": "\treturn out\n"
+          },
+          {
+            "start": 85,
+            "end": 85,
+            "text": "\tqueries, owners := map[string]bool{}, map[string]bool{}\n"
+          }
+        ],
+        "omitted": [
+          {
+            "start": 83,
+            "end": 83
+          },
+          {
+            "start": 141,
+            "end": 143
+          },
+          {
+            "start": 145,
+            "end": 147
+          },
+          {
+            "start": 149,
+            "end": 149
+          }
+        ],
+        "candidates": [
+          {
+            "start": 83,
+            "end": 149
+          }
+        ],
+        "required_ranges_covered": [
+          true
+        ],
+        "all_required_ranges_covered": true
+      },
+      "initial_receipt": "b5c7d068afd0baa0c42f2b0bb9d6fe068ffac8a0f25be8e05fbd29b566618b48",
+      "rounds": [
+        {
+          "status": "PARTIAL",
+          "anchor_status": "NOT_REQUESTED",
+          "previous_receipt": "b5c7d068afd0baa0c42f2b0bb9d6fe068ffac8a0f25be8e05fbd29b566618b48",
+          "scope": [
+            {
+              "start": 83,
+              "end": 149
+            }
+          ],
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "retained": [
+            {
+              "start": 86,
+              "end": 140,
+              "text": "\tfor count := 0; count < maximum; count++ {\n\t\tbest, score := -1, [5]int{}\n\t\tfor i, candidate := range out {\n\t\t\tif candidate.Selected {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tgain := 0\n\t\t\tfor _, q := range candidate.QueryIDs {\n\t\t\t\tif !queries[q] {\n\t\t\t\t\tgain++\n\t\t\t\t}\n\t\t\t}\n\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (len(question) == 0 || question[0] == \"\") && !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\tcurrent[1] = 1\n\t\t\t}\n\t\t\tif best < 0 || explorationScoreGreater(current, score) {\n\t\t\t\tbest, score = i, current\n\t\t\t}\n\t\t}\n\t\tif best < 0 {\n\t\t\tbreak\n\t\t}\n\t\tref := &out[best]\n\t\tref.Selected = true\n\t\tref.SelectionReasons = append([]string{}, ref.SelectionReasons...)\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"LITERAL_METADATA_QUESTION_MATCH\")\n\t\t}\n\t\tqueryGain, ownerGain := score[0] > 0, score[1] > 0\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tqueryGain = score[1] > 0\n\t\t\townerGain = score[2] > 0\n\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n"
+            },
+            {
+              "start": 144,
+              "end": 144,
+              "text": "\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n"
+            },
+            {
+              "start": 84,
+              "end": 84,
+              "text": "\tout := append([]domain.InsightDiscoveredReference{}, candidates...)\n"
+            },
+            {
+              "start": 148,
+              "end": 148,
+              "text": "\treturn out\n"
+            },
+            {
+              "start": 85,
+              "end": 85,
+              "text": "\tqueries, owners := map[string]bool{}, map[string]bool{}\n"
+            }
+          ],
+          "additions": [],
+          "combined": [
+            {
+              "start": 86,
+              "end": 140,
+              "text": "\tfor count := 0; count < maximum; count++ {\n\t\tbest, score := -1, [5]int{}\n\t\tfor i, candidate := range out {\n\t\t\tif candidate.Selected {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tgain := 0\n\t\t\tfor _, q := range candidate.QueryIDs {\n\t\t\t\tif !queries[q] {\n\t\t\t\t\tgain++\n\t\t\t\t}\n\t\t\t}\n\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (len(question) == 0 || question[0] == \"\") && !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\tcurrent[1] = 1\n\t\t\t}\n\t\t\tif best < 0 || explorationScoreGreater(current, score) {\n\t\t\t\tbest, score = i, current\n\t\t\t}\n\t\t}\n\t\tif best < 0 {\n\t\t\tbreak\n\t\t}\n\t\tref := &out[best]\n\t\tref.Selected = true\n\t\tref.SelectionReasons = append([]string{}, ref.SelectionReasons...)\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"LITERAL_METADATA_QUESTION_MATCH\")\n\t\t}\n\t\tqueryGain, ownerGain := score[0] > 0, score[1] > 0\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tqueryGain = score[1] > 0\n\t\t\townerGain = score[2] > 0\n\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n"
+            },
+            {
+              "start": 144,
+              "end": 144,
+              "text": "\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n"
+            },
+            {
+              "start": 84,
+              "end": 84,
+              "text": "\tout := append([]domain.InsightDiscoveredReference{}, candidates...)\n"
+            },
+            {
+              "start": 148,
+              "end": 148,
+              "text": "\treturn out\n"
+            },
+            {
+              "start": 85,
+              "end": 85,
+              "text": "\tqueries, owners := map[string]bool{}, map[string]bool{}\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 83,
+              "end": 83
+            },
+            {
+              "start": 141,
+              "end": 143
+            },
+            {
+              "start": 145,
+              "end": 147
+            },
+            {
+              "start": 149,
+              "end": 149
+            }
+          ],
+          "additional_budget": 2048,
+          "additional_bytes": 0,
+          "remaining_additional_bytes": 2048,
+          "cumulative_bytes": 1970,
+          "source_bytes_examined_this_round": 5730,
+          "round_stop_reason": "ALREADY_SUFFICIENT",
+          "blocked_intervals": [],
+          "coverage_after": [
+            true
+          ],
+          "all_required_lines_covered": true
+        }
+      ],
+      "coverage_before": [
+        true
+      ]
+    },
+    {
+      "case": "comparison-state",
+      "path": "01_core/usecase/insight_comparison.go",
+      "question": "Does BOTH_DECLARED establish semantic equivalence or verified target effect in CompareInsightBaseline?",
+      "request": {
+        "case": "comparison-state",
+        "action": "read",
+        "direction": "before",
+        "anchor": "for _, kind := range kinds {",
+        "request": "Preserve the current excerpts. Read omitted context before the kind loop already shown, to check the report-level effect state and limitations initialized before BOTH_DECLARED updates the report status.",
+        "judgment": "Row-level gaps already signal unknowns, but the report initialization was not delivered."
+      },
+      "initial": {
+        "status": "PARTIAL",
+        "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+        "examined_bytes": 6096,
+        "excerpt_bytes": 2047,
+        "scope": [
+          {
+            "start": 18,
+            "end": 92
+          }
+        ],
+        "excerpts": [
+          {
+            "start": 51,
+            "end": 88,
+            "text": "\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n"
+          },
+          {
+            "start": 91,
+            "end": 91,
+            "text": "\treturn report, nil\n"
+          },
+          {
+            "start": 22,
+            "end": 22,
+            "text": "\tif err := ctx.Err(); err != nil {\n"
+          },
+          {
+            "start": 25,
+            "end": 25,
+            "text": "\traw, err := json.Marshal(request)\n"
+          },
+          {
+            "start": 23,
+            "end": 23,
+            "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+          },
+          {
+            "start": 31,
+            "end": 31,
+            "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+          },
+          {
+            "start": 35,
+            "end": 35,
+            "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+          },
+          {
+            "start": 20,
+            "end": 20,
+            "text": "\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n"
+          }
+        ],
+        "omitted": [
+          {
+            "start": 18,
+            "end": 19
+          },
+          {
+            "start": 21,
+            "end": 21
+          },
+          {
+            "start": 24,
+            "end": 24
+          },
+          {
+            "start": 26,
+            "end": 30
+          },
+          {
+            "start": 32,
+            "end": 34
+          },
+          {
+            "start": 36,
+            "end": 50
+          },
+          {
+            "start": 89,
+            "end": 90
+          },
+          {
+            "start": 92,
+            "end": 92
+          }
+        ],
+        "candidates": [
+          {
+            "start": 18,
+            "end": 92
+          }
+        ],
+        "required_ranges_covered": [
+          false,
+          true
+        ],
+        "all_required_ranges_covered": false
+      },
+      "initial_receipt": "a15384c06cbf67492ad9c303e7f9b886ca96bf5c55cc726cbacf73a878e95c6a",
+      "rounds": [
+        {
+          "status": "PARTIAL",
+          "anchor_status": "LOCATED_IN_RETAINED_CONTEXT",
+          "previous_receipt": "a15384c06cbf67492ad9c303e7f9b886ca96bf5c55cc726cbacf73a878e95c6a",
+          "scope": [
+            {
+              "start": 18,
+              "end": 92
+            }
+          ],
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "retained": [
+            {
+              "start": 51,
+              "end": 88,
+              "text": "\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n"
+            },
+            {
+              "start": 91,
+              "end": 91,
+              "text": "\treturn report, nil\n"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "text": "\tif err := ctx.Err(); err != nil {\n"
+            },
+            {
+              "start": 25,
+              "end": 25,
+              "text": "\traw, err := json.Marshal(request)\n"
+            },
+            {
+              "start": 23,
+              "end": 23,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 31,
+              "end": 31,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 35,
+              "end": 35,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 20,
+              "end": 20,
+              "text": "\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n"
+            }
+          ],
+          "additions": [
+            {
+              "start": 32,
+              "end": 34,
+              "text": "\t}\n\tbaseline, located, err := normalizeInsightBaseline(request.TargetBaseline, request.Investigation.MechanismClasses)\n\tif err != nil {\n"
+            },
+            {
+              "start": 26,
+              "end": 30,
+              "text": "\tif err != nil || len(raw) > 2<<20 {\n\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n\t}\n\tsource, err := InvestigateSourceInsights(ctx, request.Investigation)\n\tif err != nil {\n"
+            },
+            {
+              "start": 24,
+              "end": 24,
+              "text": "\t}\n"
+            },
+            {
+              "start": 21,
+              "end": 21,
+              "text": "\t}\n"
+            }
+          ],
+          "combined": [
+            {
+              "start": 51,
+              "end": 88,
+              "text": "\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n"
+            },
+            {
+              "start": 91,
+              "end": 91,
+              "text": "\treturn report, nil\n"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "text": "\tif err := ctx.Err(); err != nil {\n"
+            },
+            {
+              "start": 25,
+              "end": 25,
+              "text": "\traw, err := json.Marshal(request)\n"
+            },
+            {
+              "start": 23,
+              "end": 23,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 31,
+              "end": 31,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 35,
+              "end": 35,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 20,
+              "end": 20,
+              "text": "\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n"
+            },
+            {
+              "start": 32,
+              "end": 34,
+              "text": "\t}\n\tbaseline, located, err := normalizeInsightBaseline(request.TargetBaseline, request.Investigation.MechanismClasses)\n\tif err != nil {\n"
+            },
+            {
+              "start": 26,
+              "end": 30,
+              "text": "\tif err != nil || len(raw) > 2<<20 {\n\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n\t}\n\tsource, err := InvestigateSourceInsights(ctx, request.Investigation)\n\tif err != nil {\n"
+            },
+            {
+              "start": 24,
+              "end": 24,
+              "text": "\t}\n"
+            },
+            {
+              "start": 21,
+              "end": 21,
+              "text": "\t}\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 18,
+              "end": 19
+            },
+            {
+              "start": 36,
+              "end": 50
+            },
+            {
+              "start": 89,
+              "end": 90
+            },
+            {
+              "start": 92,
+              "end": 92
+            }
+          ],
+          "additional_budget": 512,
+          "additional_bytes": 338,
+          "remaining_additional_bytes": 174,
+          "cumulative_bytes": 2385,
+          "source_bytes_examined_this_round": 6096,
+          "round_stop_reason": "ROUND_ENDED_WITH_NEW_CONTEXT",
+          "blocked_intervals": [
+            {
+              "start": 36,
+              "end": 50,
+              "bytes": 1598,
+              "reason": "BUDGET"
+            }
+          ],
+          "coverage_after": [
+            false,
+            true
+          ],
+          "all_required_lines_covered": false
+        },
+        {
+          "status": "PARTIAL",
+          "anchor_status": "LOCATED_IN_RETAINED_CONTEXT",
+          "previous_receipt": "a15384c06cbf67492ad9c303e7f9b886ca96bf5c55cc726cbacf73a878e95c6a",
+          "scope": [
+            {
+              "start": 18,
+              "end": 92
+            }
+          ],
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "retained": [
+            {
+              "start": 51,
+              "end": 88,
+              "text": "\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n"
+            },
+            {
+              "start": 91,
+              "end": 91,
+              "text": "\treturn report, nil\n"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "text": "\tif err := ctx.Err(); err != nil {\n"
+            },
+            {
+              "start": 25,
+              "end": 25,
+              "text": "\traw, err := json.Marshal(request)\n"
+            },
+            {
+              "start": 23,
+              "end": 23,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 31,
+              "end": 31,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 35,
+              "end": 35,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 20,
+              "end": 20,
+              "text": "\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n"
+            }
+          ],
+          "additions": [
+            {
+              "start": 36,
+              "end": 50,
+              "text": "\t}\n\tidentity := insightHash(struct {\n\t\tContract, SourceInput, Catalog string\n\t\tBaseline                       *domain.InsightTargetBaseline\n\t}{insightComparisonContract, source.InputSHA256, source.CatalogSHA256, baseline})\n\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n\t}\n\tkinds := []domain.InsightObservationKind{domain.InsightStrategy, domain.InsightPrecondition, domain.InsightFailureMode, domain.InsightTradeoff, domain.InsightLimitation}\n\tfor _, provenance := range source.Provenance {\n\t\tfor _, class := range canonicalMechanismSet(request.Investigation.MechanismClasses) {\n"
+            },
+            {
+              "start": 32,
+              "end": 34,
+              "text": "\t}\n\tbaseline, located, err := normalizeInsightBaseline(request.TargetBaseline, request.Investigation.MechanismClasses)\n\tif err != nil {\n"
+            },
+            {
+              "start": 26,
+              "end": 30,
+              "text": "\tif err != nil || len(raw) > 2<<20 {\n\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n\t}\n\tsource, err := InvestigateSourceInsights(ctx, request.Investigation)\n\tif err != nil {\n"
+            },
+            {
+              "start": 24,
+              "end": 24,
+              "text": "\t}\n"
+            }
+          ],
+          "combined": [
+            {
+              "start": 51,
+              "end": 88,
+              "text": "\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n"
+            },
+            {
+              "start": 91,
+              "end": 91,
+              "text": "\treturn report, nil\n"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "text": "\tif err := ctx.Err(); err != nil {\n"
+            },
+            {
+              "start": 25,
+              "end": 25,
+              "text": "\traw, err := json.Marshal(request)\n"
+            },
+            {
+              "start": 23,
+              "end": 23,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 31,
+              "end": 31,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 35,
+              "end": 35,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 20,
+              "end": 20,
+              "text": "\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n"
+            },
+            {
+              "start": 36,
+              "end": 50,
+              "text": "\t}\n\tidentity := insightHash(struct {\n\t\tContract, SourceInput, Catalog string\n\t\tBaseline                       *domain.InsightTargetBaseline\n\t}{insightComparisonContract, source.InputSHA256, source.CatalogSHA256, baseline})\n\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n\t}\n\tkinds := []domain.InsightObservationKind{domain.InsightStrategy, domain.InsightPrecondition, domain.InsightFailureMode, domain.InsightTradeoff, domain.InsightLimitation}\n\tfor _, provenance := range source.Provenance {\n\t\tfor _, class := range canonicalMechanismSet(request.Investigation.MechanismClasses) {\n"
+            },
+            {
+              "start": 32,
+              "end": 34,
+              "text": "\t}\n\tbaseline, located, err := normalizeInsightBaseline(request.TargetBaseline, request.Investigation.MechanismClasses)\n\tif err != nil {\n"
+            },
+            {
+              "start": 26,
+              "end": 30,
+              "text": "\tif err != nil || len(raw) > 2<<20 {\n\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n\t}\n\tsource, err := InvestigateSourceInsights(ctx, request.Investigation)\n\tif err != nil {\n"
+            },
+            {
+              "start": 24,
+              "end": 24,
+              "text": "\t}\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 18,
+              "end": 19
+            },
+            {
+              "start": 21,
+              "end": 21
+            },
+            {
+              "start": 89,
+              "end": 90
+            },
+            {
+              "start": 92,
+              "end": 92
+            }
+          ],
+          "additional_budget": 2048,
+          "additional_bytes": 1933,
+          "remaining_additional_bytes": 115,
+          "cumulative_bytes": 3980,
+          "source_bytes_examined_this_round": 6096,
+          "round_stop_reason": "ROUND_ENDED_WITH_NEW_CONTEXT",
+          "blocked_intervals": [],
+          "coverage_after": [
+            true,
+            true
+          ],
+          "all_required_lines_covered": true
+        }
+      ],
+      "coverage_before": [
+        false,
+        true
+      ]
+    },
+    {
+      "case": "neighborhood-frontier",
+      "path": "01_core/usecase/insight_neighborhood.go",
+      "question": "How does ExpandInsightNeighborhood select the frontier before executing the followup queue and completing the report?",
+      "request": {
+        "case": "neighborhood-frontier",
+        "action": "stop",
+        "stop_reason": "ALREADY_SUFFICIENT",
+        "request": "Keep the complete function. It already shows frontier selection before the followup queue and completion; stop for this local ordering question.",
+        "judgment": "No conclusion about behavior inside delegated functions."
+      },
+      "initial": {
+        "status": "COMPLETE",
+        "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+        "examined_bytes": 1840,
+        "excerpt_bytes": 1639,
+        "scope": [
+          {
+            "start": 14,
+            "end": 54
+          }
+        ],
+        "excerpts": [
+          {
+            "start": 14,
+            "end": 54,
+            "text": "func ExpandInsightNeighborhood(ctx context.Context, request domain.InsightNeighborhoodRequest, bindings []domain.InsightSiteBinding) (domain.InsightSiteReport, error) {\n\tif ctx == nil {\n\t\treturn domain.InsightSiteReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tadmission, err := admitInsightNeighborhood(request)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\trequest = admission.Request\n\tplan, err := PlanInsightSites(neighborhoodSiteRequest(request), bindings)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tplan.SchedulingPolicy, plan.ID = \"memory-neighborhood-v1\", \"\"\n\tplan.ID = \"site_plan_\" + insightHash(plan)\n\tctx, stop, err := domain.ExecutionTimeout(ctx, plan.Request.Discovery.TotalTimeout)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n}\n"
+          }
+        ],
+        "omitted": [],
+        "candidates": [
+          {
+            "start": 14,
+            "end": 54
+          }
+        ],
+        "required_ranges_covered": [
+          true
+        ],
+        "all_required_ranges_covered": true
+      },
+      "initial_receipt": "ebfccfd4ddb955aaefaba3d3b4872a8450c8a067c46f5b1acd51cc540ec7ab27",
+      "rounds": [
+        {
+          "status": "COMPLETE",
+          "anchor_status": "NOT_REQUESTED",
+          "previous_receipt": "ebfccfd4ddb955aaefaba3d3b4872a8450c8a067c46f5b1acd51cc540ec7ab27",
+          "scope": [
+            {
+              "start": 14,
+              "end": 54
+            }
+          ],
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "retained": [
+            {
+              "start": 14,
+              "end": 54,
+              "text": "func ExpandInsightNeighborhood(ctx context.Context, request domain.InsightNeighborhoodRequest, bindings []domain.InsightSiteBinding) (domain.InsightSiteReport, error) {\n\tif ctx == nil {\n\t\treturn domain.InsightSiteReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tadmission, err := admitInsightNeighborhood(request)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\trequest = admission.Request\n\tplan, err := PlanInsightSites(neighborhoodSiteRequest(request), bindings)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tplan.SchedulingPolicy, plan.ID = \"memory-neighborhood-v1\", \"\"\n\tplan.ID = \"site_plan_\" + insightHash(plan)\n\tctx, stop, err := domain.ExecutionTimeout(ctx, plan.Request.Discovery.TotalTimeout)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n}\n"
+            }
+          ],
+          "additions": [],
+          "combined": [
+            {
+              "start": 14,
+              "end": 54,
+              "text": "func ExpandInsightNeighborhood(ctx context.Context, request domain.InsightNeighborhoodRequest, bindings []domain.InsightSiteBinding) (domain.InsightSiteReport, error) {\n\tif ctx == nil {\n\t\treturn domain.InsightSiteReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tadmission, err := admitInsightNeighborhood(request)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\trequest = admission.Request\n\tplan, err := PlanInsightSites(neighborhoodSiteRequest(request), bindings)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tplan.SchedulingPolicy, plan.ID = \"memory-neighborhood-v1\", \"\"\n\tplan.ID = \"site_plan_\" + insightHash(plan)\n\tctx, stop, err := domain.ExecutionTimeout(ctx, plan.Request.Discovery.TotalTimeout)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n}\n"
+            }
+          ],
+          "omitted": [],
+          "additional_budget": 2048,
+          "additional_bytes": 0,
+          "remaining_additional_bytes": 2048,
+          "cumulative_bytes": 1639,
+          "source_bytes_examined_this_round": 1840,
+          "round_stop_reason": "ALREADY_SUFFICIENT",
+          "blocked_intervals": [],
+          "coverage_after": [
+            true
+          ],
+          "all_required_lines_covered": true
+        }
+      ],
+      "coverage_before": [
+        true
+      ]
+    },
+    {
+      "case": "checkpoint-read-order",
+      "path": "01_core/usecase/evidence_checkpoint.go",
+      "question": "How does EvaluateEvidenceCheckpoint reject causal changes before reading only the required artifacts and returning the first impediment?",
+      "request": {
+        "case": "checkpoint-read-order",
+        "action": "read",
+        "direction": "before",
+        "anchor": "required := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}",
+        "request": "Preserve the current excerpts. Read omitted checks immediately before the required-artifact registry already shown, to establish which causal guards precede artifact reads. Report what remains unknown about read failures and first-impediment order.",
+        "judgment": "Local subquestion concerns guards before reads; the broader question also needs the subsequent read/error loop."
+      },
+      "initial": {
+        "status": "PARTIAL",
+        "sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+        "examined_bytes": 4875,
+        "excerpt_bytes": 485,
+        "scope": [
+          {
+            "start": 51,
+            "end": 106
+          }
+        ],
+        "excerpts": [
+          {
+            "start": 97,
+            "end": 97,
+            "text": "\t\t\trequired[artifact.Path] = true\n"
+          },
+          {
+            "start": 86,
+            "end": 86,
+            "text": "\t\t\texpected, ok := required[artifact.Path]\n"
+          },
+          {
+            "start": 83,
+            "end": 83,
+            "text": "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n"
+          },
+          {
+            "start": 101,
+            "end": 103,
+            "text": "\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n"
+          },
+          {
+            "start": 88,
+            "end": 88,
+            "text": "\t\t\t\tcontinue\n"
+          },
+          {
+            "start": 66,
+            "end": 66,
+            "text": "\tscreeningModelHash := criteria.ScreeningModelHash\n"
+          },
+          {
+            "start": 90,
+            "end": 90,
+            "text": "\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n"
+          },
+          {
+            "start": 81,
+            "end": 81,
+            "text": "\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n"
+          }
+        ],
+        "omitted": [
+          {
+            "start": 51,
+            "end": 65
+          },
+          {
+            "start": 67,
+            "end": 80
+          },
+          {
+            "start": 82,
+            "end": 82
+          },
+          {
+            "start": 84,
+            "end": 85
+          },
+          {
+            "start": 87,
+            "end": 87
+          },
+          {
+            "start": 89,
+            "end": 89
+          },
+          {
+            "start": 91,
+            "end": 96
+          },
+          {
+            "start": 98,
+            "end": 100
+          },
+          {
+            "start": 104,
+            "end": 106
+          }
+        ],
+        "candidates": [
+          {
+            "start": 51,
+            "end": 106
+          }
+        ]
+      },
+      "initial_receipt": "7928900e03199c2e77a49ed8b8bc59d90ecd327ea3790bf29158cc7f530202ad",
+      "rounds": [
+        {
+          "status": "PARTIAL",
+          "anchor_status": "LOCATED_IN_RETAINED_CONTEXT",
+          "previous_receipt": "7928900e03199c2e77a49ed8b8bc59d90ecd327ea3790bf29158cc7f530202ad",
+          "scope": [
+            {
+              "start": 51,
+              "end": 106
+            }
+          ],
+          "sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+          "retained": [
+            {
+              "start": 97,
+              "end": 97,
+              "text": "\t\t\trequired[artifact.Path] = true\n"
+            },
+            {
+              "start": 86,
+              "end": 86,
+              "text": "\t\t\texpected, ok := required[artifact.Path]\n"
+            },
+            {
+              "start": 83,
+              "end": 83,
+              "text": "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n"
+            },
+            {
+              "start": 101,
+              "end": 103,
+              "text": "\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n"
+            },
+            {
+              "start": 88,
+              "end": 88,
+              "text": "\t\t\t\tcontinue\n"
+            },
+            {
+              "start": 66,
+              "end": 66,
+              "text": "\tscreeningModelHash := criteria.ScreeningModelHash\n"
+            },
+            {
+              "start": 90,
+              "end": 90,
+              "text": "\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n"
+            },
+            {
+              "start": 81,
+              "end": 81,
+              "text": "\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n"
+            }
+          ],
+          "additions": [
+            {
+              "start": 82,
+              "end": 82,
+              "text": "\t}\n"
+            }
+          ],
+          "combined": [
+            {
+              "start": 97,
+              "end": 97,
+              "text": "\t\t\trequired[artifact.Path] = true\n"
+            },
+            {
+              "start": 86,
+              "end": 86,
+              "text": "\t\t\texpected, ok := required[artifact.Path]\n"
+            },
+            {
+              "start": 83,
+              "end": 83,
+              "text": "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n"
+            },
+            {
+              "start": 101,
+              "end": 103,
+              "text": "\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n"
+            },
+            {
+              "start": 88,
+              "end": 88,
+              "text": "\t\t\t\tcontinue\n"
+            },
+            {
+              "start": 66,
+              "end": 66,
+              "text": "\tscreeningModelHash := criteria.ScreeningModelHash\n"
+            },
+            {
+              "start": 90,
+              "end": 90,
+              "text": "\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n"
+            },
+            {
+              "start": 81,
+              "end": 81,
+              "text": "\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n"
+            },
+            {
+              "start": 82,
+              "end": 82,
+              "text": "\t}\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 51,
+              "end": 65
+            },
+            {
+              "start": 67,
+              "end": 80
+            },
+            {
+              "start": 84,
+              "end": 85
+            },
+            {
+              "start": 87,
+              "end": 87
+            },
+            {
+              "start": 89,
+              "end": 89
+            },
+            {
+              "start": 91,
+              "end": 96
+            },
+            {
+              "start": 98,
+              "end": 100
+            },
+            {
+              "start": 104,
+              "end": 106
+            }
+          ],
+          "additional_budget": 512,
+          "additional_bytes": 3,
+          "remaining_additional_bytes": 509,
+          "cumulative_bytes": 488,
+          "source_bytes_examined_this_round": 4875,
+          "round_stop_reason": "ROUND_ENDED_WITH_NEW_CONTEXT",
+          "blocked_intervals": [
+            {
+              "start": 67,
+              "end": 80,
+              "bytes": 800,
+              "reason": "BUDGET"
+            },
+            {
+              "start": 51,
+              "end": 65,
+              "bytes": 856,
+              "reason": "BUDGET"
+            }
+          ],
+          "coverage_after": [
+            false,
+            false,
+            false
+          ],
+          "all_required_lines_covered": false
+        },
+        {
+          "status": "PARTIAL",
+          "anchor_status": "LOCATED_IN_RETAINED_CONTEXT",
+          "previous_receipt": "7928900e03199c2e77a49ed8b8bc59d90ecd327ea3790bf29158cc7f530202ad",
+          "scope": [
+            {
+              "start": 51,
+              "end": 106
+            }
+          ],
+          "sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+          "retained": [
+            {
+              "start": 97,
+              "end": 97,
+              "text": "\t\t\trequired[artifact.Path] = true\n"
+            },
+            {
+              "start": 86,
+              "end": 86,
+              "text": "\t\t\texpected, ok := required[artifact.Path]\n"
+            },
+            {
+              "start": 83,
+              "end": 83,
+              "text": "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n"
+            },
+            {
+              "start": 101,
+              "end": 103,
+              "text": "\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n"
+            },
+            {
+              "start": 88,
+              "end": 88,
+              "text": "\t\t\t\tcontinue\n"
+            },
+            {
+              "start": 66,
+              "end": 66,
+              "text": "\tscreeningModelHash := criteria.ScreeningModelHash\n"
+            },
+            {
+              "start": 90,
+              "end": 90,
+              "text": "\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n"
+            },
+            {
+              "start": 81,
+              "end": 81,
+              "text": "\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n"
+            }
+          ],
+          "additions": [
+            {
+              "start": 82,
+              "end": 82,
+              "text": "\t}\n"
+            },
+            {
+              "start": 67,
+              "end": 80,
+              "text": "\tpreviousScreeningModelHash, previousHasScreeningModel := previous.InputHashes[\"screening_model\"]\n\tif screeningModelHash == \"\" {\n\t\tif previousHasScreeningModel {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t\t}\n\t} else if !previousHasScreeningModel || previousScreeningModelHash != screeningModelHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t}\n\tfor _, key := range []string{\"expansion\", \"screening\", \"evidence\", \"analyzer\", \"implementation_search\", \"discovery_query\", \"local_snapshot\", \"local_collection\"} {\n\t\tif previous.RuleVersions[key] != criteria.RuleVersions[key] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointVersionChanged, Subject: key}\n\t\t}\n\t}\n\tif reader == nil {\n"
+            },
+            {
+              "start": 51,
+              "end": 65,
+              "text": "func EvaluateEvidenceCheckpoint(previous domain.IdeaRunManifest, criteria EvidenceCheckpointCriteria, reader EvidenceCheckpointReader) EvidenceCheckpointAssessment {\n\tswitch previous.Status {\n\tcase domain.IdeaRunComplete, domain.IdeaRunPartial, domain.IdeaRunInconclusive:\n\tdefault:\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointStatusIneligible, Subject: \"status\"}\n\t}\n\tif previous.SchemaVersion != \"1\" {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointSchemaUnsupported, Subject: \"schema_version\"}\n\t}\n\tif previous.InputHashes[\"evidence\"] != criteria.EvidenceHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointEvidenceChanged, Subject: \"evidence\"}\n\t}\n\tif previous.InputHashes[\"evidence_rules\"] != criteria.EvidenceRulesHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointRulesChanged, Subject: \"evidence_rules\"}\n\t}\n"
+            }
+          ],
+          "combined": [
+            {
+              "start": 97,
+              "end": 97,
+              "text": "\t\t\trequired[artifact.Path] = true\n"
+            },
+            {
+              "start": 86,
+              "end": 86,
+              "text": "\t\t\texpected, ok := required[artifact.Path]\n"
+            },
+            {
+              "start": 83,
+              "end": 83,
+              "text": "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n"
+            },
+            {
+              "start": 101,
+              "end": 103,
+              "text": "\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n"
+            },
+            {
+              "start": 88,
+              "end": 88,
+              "text": "\t\t\t\tcontinue\n"
+            },
+            {
+              "start": 66,
+              "end": 66,
+              "text": "\tscreeningModelHash := criteria.ScreeningModelHash\n"
+            },
+            {
+              "start": 90,
+              "end": 90,
+              "text": "\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n"
+            },
+            {
+              "start": 81,
+              "end": 81,
+              "text": "\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n"
+            },
+            {
+              "start": 82,
+              "end": 82,
+              "text": "\t}\n"
+            },
+            {
+              "start": 67,
+              "end": 80,
+              "text": "\tpreviousScreeningModelHash, previousHasScreeningModel := previous.InputHashes[\"screening_model\"]\n\tif screeningModelHash == \"\" {\n\t\tif previousHasScreeningModel {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t\t}\n\t} else if !previousHasScreeningModel || previousScreeningModelHash != screeningModelHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t}\n\tfor _, key := range []string{\"expansion\", \"screening\", \"evidence\", \"analyzer\", \"implementation_search\", \"discovery_query\", \"local_snapshot\", \"local_collection\"} {\n\t\tif previous.RuleVersions[key] != criteria.RuleVersions[key] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointVersionChanged, Subject: key}\n\t\t}\n\t}\n\tif reader == nil {\n"
+            },
+            {
+              "start": 51,
+              "end": 65,
+              "text": "func EvaluateEvidenceCheckpoint(previous domain.IdeaRunManifest, criteria EvidenceCheckpointCriteria, reader EvidenceCheckpointReader) EvidenceCheckpointAssessment {\n\tswitch previous.Status {\n\tcase domain.IdeaRunComplete, domain.IdeaRunPartial, domain.IdeaRunInconclusive:\n\tdefault:\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointStatusIneligible, Subject: \"status\"}\n\t}\n\tif previous.SchemaVersion != \"1\" {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointSchemaUnsupported, Subject: \"schema_version\"}\n\t}\n\tif previous.InputHashes[\"evidence\"] != criteria.EvidenceHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointEvidenceChanged, Subject: \"evidence\"}\n\t}\n\tif previous.InputHashes[\"evidence_rules\"] != criteria.EvidenceRulesHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointRulesChanged, Subject: \"evidence_rules\"}\n\t}\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 84,
+              "end": 85
+            },
+            {
+              "start": 87,
+              "end": 87
+            },
+            {
+              "start": 89,
+              "end": 89
+            },
+            {
+              "start": 91,
+              "end": 96
+            },
+            {
+              "start": 98,
+              "end": 100
+            },
+            {
+              "start": 104,
+              "end": 106
+            }
+          ],
+          "additional_budget": 2048,
+          "additional_bytes": 1659,
+          "remaining_additional_bytes": 389,
+          "cumulative_bytes": 2144,
+          "source_bytes_examined_this_round": 4875,
+          "round_stop_reason": "ROUND_ENDED_WITH_NEW_CONTEXT",
+          "blocked_intervals": [],
+          "coverage_after": [
+            true,
+            true,
+            false
+          ],
+          "all_required_lines_covered": false
+        }
+      ],
+      "coverage_before": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "case": "queue-cancellation",
+      "path": "03_infra/runworker/local_queue.go",
+      "question": "Does LocalQueue Cancel immediately free queued capacity and guarantee that a running handler has stopped before returning?",
+      "request": {
+        "case": "queue-cancellation",
+        "action": "stop",
+        "stop_reason": "SCOPE_EXTENSION_REQUIRED",
+        "request": "Preserve Cancel. To answer the capacity and handler-completion question I need Reserve and worker in the same snapshot. They are outside this admitted symbol scope; stop and request a separately budgeted scope extension.",
+        "judgment": "A complete Cancel body does not establish when cancelled state is removed or how capacity counts it."
+      },
+      "initial": {
+        "status": "COMPLETE",
+        "sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+        "examined_bytes": 4524,
+        "excerpt_bytes": 326,
+        "scope": [
+          {
+            "start": 161,
+            "end": 176
+          }
+        ],
+        "excerpts": [
+          {
+            "start": 161,
+            "end": 176,
+            "text": "func (q *LocalQueue) Cancel(ctx context.Context, id domain.RunID) error {\n\tif err := ctx.Err(); err != nil {\n\t\treturn err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tswitch q.states[id] {\n\tcase jobQueued:\n\t\tq.states[id] = jobCancelled\n\tcase jobRunning:\n\t\tif cancel := q.cancels[id]; cancel != nil {\n\t\t\tcancel()\n\t\t}\n\t}\n\treturn nil\n}\n"
+          }
+        ],
+        "omitted": [],
+        "candidates": [
+          {
+            "start": 161,
+            "end": 176
+          }
+        ]
+      },
+      "initial_receipt": "a09772c37242fb0cf30681ad796d80d9e59fc8ed8372b7b78b39af771e53466b",
+      "rounds": [
+        {
+          "status": "COMPLETE",
+          "anchor_status": "NOT_REQUESTED",
+          "previous_receipt": "a09772c37242fb0cf30681ad796d80d9e59fc8ed8372b7b78b39af771e53466b",
+          "scope": [
+            {
+              "start": 161,
+              "end": 176
+            }
+          ],
+          "sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+          "retained": [
+            {
+              "start": 161,
+              "end": 176,
+              "text": "func (q *LocalQueue) Cancel(ctx context.Context, id domain.RunID) error {\n\tif err := ctx.Err(); err != nil {\n\t\treturn err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tswitch q.states[id] {\n\tcase jobQueued:\n\t\tq.states[id] = jobCancelled\n\tcase jobRunning:\n\t\tif cancel := q.cancels[id]; cancel != nil {\n\t\t\tcancel()\n\t\t}\n\t}\n\treturn nil\n}\n"
+            }
+          ],
+          "additions": [],
+          "combined": [
+            {
+              "start": 161,
+              "end": 176,
+              "text": "func (q *LocalQueue) Cancel(ctx context.Context, id domain.RunID) error {\n\tif err := ctx.Err(); err != nil {\n\t\treturn err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tswitch q.states[id] {\n\tcase jobQueued:\n\t\tq.states[id] = jobCancelled\n\tcase jobRunning:\n\t\tif cancel := q.cancels[id]; cancel != nil {\n\t\t\tcancel()\n\t\t}\n\t}\n\treturn nil\n}\n"
+            }
+          ],
+          "omitted": [],
+          "additional_budget": 2048,
+          "additional_bytes": 0,
+          "remaining_additional_bytes": 2048,
+          "cumulative_bytes": 326,
+          "source_bytes_examined_this_round": 4524,
+          "round_stop_reason": "SCOPE_EXTENSION_REQUIRED",
+          "blocked_intervals": [],
+          "coverage_after": [
+            true,
+            false,
+            false
+          ],
+          "all_required_lines_covered": false
+        }
+      ],
+      "coverage_before": [
+        true,
+        false,
+        false
+      ]
+    }
+  ],
+  "limits": "Known Bateia, same agent curated and judged; agent stop requests are declarations, not inferred semantic sufficiency. No cross-symbol extension or automatic budget escalation."
+}

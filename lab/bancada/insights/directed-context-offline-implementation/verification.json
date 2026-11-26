@@ -1,0 +1,133 @@
+{
+  "scope": "first offline slice only",
+  "canonical_gate": {
+    "lint": {
+      "command": [
+        "/usr/bin/python3",
+        "lab/ferramentas/crystalline-lint/run.py",
+        "--fail-on",
+        "warning",
+        "."
+      ],
+      "exit_code": 0
+    },
+    "architecture": {
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "./lab/bancada/arquitetura/0129/boundaries",
+        "./lab/bancada/arquitetura/0131/contracts",
+        "./lab/bancada/arquitetura/0145"
+      ],
+      "exit_code": 0
+    },
+    "test": {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/bateia-directed-offline-release-verification/bateia",
+        "./04_wiring"
+      ],
+      "exit_code": 0
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "logs": "/tmp/bateia-directed-offline-release-verification",
+  "new_test_functions": {
+    "01_core/domain/insight_directed_context_test.go": 6,
+    "01_core/parser/go_context_locator_test.go": 3,
+    "01_core/usecase/insight_directed_context_test.go": 15,
+    "02_shell/cli/insight_directed_context_test.go": 3,
+    "02_shell/cli/idea_insights_test.go (new dispatch test)": 1
+  },
+  "new_tests_total": 28,
+  "binary_sha256": "9e7173f976c0fa0e0e3063febdf0b49acfafe35d5543c233bcb08730f85bf54f",
+  "replay": {
+    "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969",
+    "source_origin": "git show immutable commit, not dirty workspace",
+    "initial_state": "PARTIAL",
+    "initial_new_bytes": 2546,
+    "continuation_state": "COMPLETED",
+    "additional_limit": 2048,
+    "additional_bytes": 1737,
+    "prior_rounds_preserved": true,
+    "assignment_delivered": true,
+    "branch_delivered": true,
+    "coverage": [
+      {
+        "scope_id": "dscope_79672e1523493364e1a69841d4c7526948d0fc34937e14d94329bc2f2d3f3d0b",
+        "state": "COMPLETE",
+        "missing": []
+      },
+      {
+        "scope_id": "dscope_75a67228a23b5293ac6a9ae94efdc7f6e309308de792a0a824faca4ea068f357",
+        "state": "PARTIAL",
+        "missing": [
+          {
+            "start_line": 20,
+            "end_line": 103
+          },
+          {
+            "start_line": 118,
+            "end_line": 135
+          }
+        ]
+      }
+    ],
+    "research_assessment": "Enough literal context for the narrow assignment-and-branch question; not proof of runtime behavior or broader review quality.",
+    "network_or_model_calls": 0
+  },
+  "preservation": {
+    "preexisting_files": 7170,
+    "head_unchanged": "fa5edcfaebd176aee8ce03eecff5244567c08969",
+    "authorized_modified_files": [
+      "00_nucleo/passos/README.md",
+      "00_nucleo/arquitetura/README.md",
+      "00_nucleo/contratos/README.md",
+      "00_nucleo/prompts/02_shell/cli/idea_insights.md",
+      "00_nucleo/prompts/02_shell/cli/idea_insights_test.md",
+      "02_shell/cli/idea_insights.go",
+      "02_shell/cli/idea_insights_test.go"
+    ],
+    "authorized_edits_reversed_in_memory_and_hash_verified": true,
+    "unexpected_changes": [],
+    "missing_files": [],
+    "historical_records_and_preexisting_local_changes_preserved": true
+  },
+  "local_links": {
+    "checked": 316,
+    "missing": []
+  },
+  "earlier_gate_failure": {
+    "logs": "/tmp/bateia-directed-offline-verification",
+    "cause": "forbidden io import in L1 domain",
+    "resolved": "strict JSON suffix checked with decoder offset; no gate exceptions"
+  },
+  "sealed_gates_promoted": false,
+  "network_or_model_features_added": false
+}

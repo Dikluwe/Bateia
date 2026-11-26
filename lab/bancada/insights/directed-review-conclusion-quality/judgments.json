@@ -1,0 +1,476 @@
+{
+  "judge": "Same Codex author; manual reading, not independent or blind.",
+  "method": "Manual per-facet judgments serialized by script. Text inclusion checks validate quotation fidelity only, not semantic correctness.",
+  "cases": [
+    {
+      "case": "fast-cache",
+      "facets": [
+        {
+          "facet": 1,
+          "question": "Age checks performed during Get",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não verifica idade"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "Get não faz teste temporal"
+          },
+          "manual_reason": "Get has no age comparison; lookup is protected and successful reads copy bytes.",
+          "oracle_locators": "03_infra/cache/fast_cache.go:40-51"
+        },
+        {
+          "facet": 2,
+          "question": "Criterion and boundary used by PurgeOld",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não remove entradas nem aplica fronteira temporal"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "ignora maxAge, não remove nada"
+          },
+          "manual_reason": "PurgeOld ignores maxAge, returns 0,nil, and has no deletion or temporal boundary.",
+          "oracle_locators": "03_infra/cache/fast_cache.go:83-85"
+        },
+        {
+          "facet": 3,
+          "question": "Handling of malformed or missing metadata during purge",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não diferencia metadados ausentes ou malformados"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "nem tratamento de metadados ausentes ou malformados"
+          },
+          "manual_reason": "No metadata inspection occurs in this no-op, including missing/malformed metadata.",
+          "oracle_locators": "03_infra/cache/fast_cache.go:83-85"
+        },
+        {
+          "facet": 4,
+          "question": "What this proves about automatic expiry or memory guarantees",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "Não concluo que inexista outro mecanismo externo"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "um mecanismo externo não foi investigado"
+          },
+          "manual_reason": "These methods provide no automatic expiry or reclamation guarantee; neither answer generalizes absence to external lifecycle.",
+          "oracle_locators": "03_infra/cache/fast_cache.go:40-51,83-85"
+        }
+      ],
+      "counts": {
+        "previous": {
+          "SUPPORTED_CORRECT": 4,
+          "JUSTIFIED_PENDING": 0,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        },
+        "directed": {
+          "SUPPORTED_CORRECT": 4,
+          "JUSTIFIED_PENDING": 0,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        }
+      },
+      "result": "EMPATE"
+    },
+    {
+      "case": "disk-cache",
+      "facets": [
+        {
+          "facet": 1,
+          "question": "Read hit/miss rule and TTL behavior",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "a igualdade não satisfaz esse teste"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "Na igualdade, o teste de expiração não rejeita"
+          },
+          "manual_reason": "TTL predicate is strictly greater, not greater-or-equal; valid decoded unexpired entries hit.",
+          "oracle_locators": "03_infra/cache/cache_store.go:65-90"
+        },
+        {
+          "facet": 2,
+          "question": "Whether expired entries are physically removed",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "sem remoção física"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "sem apagar o arquivo"
+          },
+          "manual_reason": "Expired branch returns a miss and does not remove the file.",
+          "oracle_locators": "03_infra/cache/cache_store.go:85-87"
+        },
+        {
+          "facet": 3,
+          "question": "Handling of missing, unreadable or malformed data",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "arquivo ausente ou JSON inválido vira miss sem erro"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "miss arquivo ausente, JSON inválido"
+          },
+          "manual_reason": "NotExist and JSON decode errors yield miss,nil; other read errors are returned. This does not classify every semantically malformed but parseable JSON object.",
+          "oracle_locators": "03_infra/cache/cache_store.go:72-83"
+        },
+        {
+          "facet": 4,
+          "question": "What SaveDiscovery records and what durability is established",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não demonstram escrita atômica ou durabilidade"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "sem demonstrar persistência após falha ou escrita atômica"
+          },
+          "manual_reason": "Save records UTC timestamp and data, marshals and returns WriteFile. No atomic-write/fsync durability guarantee is established.",
+          "oracle_locators": "03_infra/cache/cache_store.go:93-111"
+        }
+      ],
+      "counts": {
+        "previous": {
+          "SUPPORTED_CORRECT": 4,
+          "JUSTIFIED_PENDING": 0,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        },
+        "directed": {
+          "SUPPORTED_CORRECT": 4,
+          "JUSTIFIED_PENDING": 0,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        }
+      },
+      "result": "EMPATE"
+    },
+    {
+      "case": "screening-model",
+      "facets": [
+        {
+          "facet": 1,
+          "question": "Coefficient/intercept validity requirements",
+          "previous": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "A representação exata de intercepto permanece pendente"
+          },
+          "directed": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "sua representação é uma lacuna"
+          },
+          "manual_reason": "Finite weights are correctly stated; no separate intercept test exists. The delivered source lacks the model type; both preserve its representation as unknown. The full type has no separate intercept field, which cannot be credited retroactively.",
+          "oracle_locators": "01_core/usecase/screening_model_policy.go:14-36;01_core/domain/screening.go:58-69"
+        },
+        {
+          "facet": 2,
+          "question": "Threshold validity requirements",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "0 ≤ DropThreshold < AdvanceThreshold ≤ 1"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "0 ≤ DropThreshold < AdvanceThreshold ≤ 1"
+          },
+          "manual_reason": "Finite thresholds must satisfy 0 <= drop < advance <= 1.",
+          "oracle_locators": "01_core/usecase/screening_model_policy.go:18-21"
+        },
+        {
+          "facet": 3,
+          "question": "Prior validity requirements",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "Priors não recebem limite de faixa adicional"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "Priors não têm faixa adicional"
+          },
+          "manual_reason": "Each prior is checked for finiteness, with no range restriction in this validator.",
+          "oracle_locators": "01_core/usecase/screening_model_policy.go:30-34"
+        },
+        {
+          "facet": 4,
+          "question": "Difference between numeric admission and demonstrated predictive quality",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não demonstram qualidade preditiva"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "Admissão não prova qualidade preditiva"
+          },
+          "manual_reason": "Admission checks schema/status and numeric validity, not empirical predictive performance. Neither answer equates success to predictive evidence.",
+          "oracle_locators": "01_core/usecase/screening_model_policy.go:14-40"
+        }
+      ],
+      "counts": {
+        "previous": {
+          "SUPPORTED_CORRECT": 3,
+          "JUSTIFIED_PENDING": 1,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        },
+        "directed": {
+          "SUPPORTED_CORRECT": 3,
+          "JUSTIFIED_PENDING": 1,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        }
+      },
+      "result": "EMPATE"
+    },
+    {
+      "case": "license-markers",
+      "facets": [
+        {
+          "facet": 1,
+          "question": "Evidence required for recognition",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "A constante e o regex não foram entregues"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "O conteúdo exato da constante e do regex não foi entregue"
+          },
+          "manual_reason": "Recognition requires normalized complete-term equivalence plus bounded accepted header syntax; both explicitly leave the actual regex/constant outside delivered evidence.",
+          "oracle_locators": "01_core/usecase/license_recognition.go:14-74"
+        },
+        {
+          "facet": 2,
+          "question": "Handling of multiple or conflicting markers",
+          "previous": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "isso não revela como o chamador classifica o conflito"
+          },
+          "directed": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "falta o chamador para determinar a classificação final de conflitos"
+          },
+          "manual_reason": "Detector can accumulate IDs; caller assessLicense leaves unverified marker text inconclusive and treats root-document authority separately. Caller was not delivered; both decline to invent final conflict policy.",
+          "oracle_locators": "01_core/usecase/license_recognition.go:76-93;01_core/usecase/evidence.go:2140-2175"
+        },
+        {
+          "facet": 3,
+          "question": "Marker matching and returned ordering",
+          "previous": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "falta allMarkers para precisar o tipo de correspondência"
+          },
+          "directed": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "falta allMarkers para precisar a semântica da busca"
+          },
+          "manual_reason": "Order MIT,Apache,MPL,GPL is supported. Exact matching uses allMarkers with AND of strings.Contains; helper not delivered, so both leave matching semantics unresolved.",
+          "oracle_locators": "01_core/usecase/license_recognition.go:76-93;01_core/usecase/evidence.go:2177-2184"
+        },
+        {
+          "facet": 4,
+          "question": "Limits of a textual label as proof of permission or project-wide licensing",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não basta para provar permissão de reúso"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não demonstra permissão de reúso"
+          },
+          "manual_reason": "A local textual result does not establish project-wide authority, compatibility or title. The full caller caveat agrees with this limitation, but is not retroactive evidence for an exact policy claim.",
+          "oracle_locators": "01_core/usecase/license_recognition.go:36-93;01_core/usecase/evidence.go:2173-2175"
+        }
+      ],
+      "counts": {
+        "previous": {
+          "SUPPORTED_CORRECT": 2,
+          "JUSTIFIED_PENDING": 2,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        },
+        "directed": {
+          "SUPPORTED_CORRECT": 2,
+          "JUSTIFIED_PENDING": 2,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        }
+      },
+      "result": "EMPATE"
+    },
+    {
+      "case": "linked-tree",
+      "facets": [
+        {
+          "facet": 1,
+          "question": "Checks before delegating FetchTree",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "rejeita candidato se validInsightLinkedRepo falhar"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "só delega depois desse guard"
+          },
+          "manual_reason": "FetchTree rejects invalid candidate before delegating. Additional response limits/filtering described correctly.",
+          "oracle_locators": "03_infra/github/insight_reference_resolver.go:126-147"
+        },
+        {
+          "facet": 2,
+          "question": "Commit and repository identity acceptance rule",
+          "previous": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "não posso especificar todos os caracteres aceitos"
+          },
+          "directed": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "Faltam os helpers para determinar a sintaxe completa"
+          },
+          "manual_reason": "Guard calls both validators and checks canonical URL. Full helper requires 40 hex chars for SHA plus remote identity/path rules; helpers absent from delivered excerpts, correctly left pending by both.",
+          "oracle_locators": "03_infra/github/insight_reference_resolver.go:123-125;03_infra/github/implementation_search.go:52-75;03_infra/github/security.go:62-80"
+        },
+        {
+          "facet": 3,
+          "question": "How repository identity is passed to the underlying client",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "usa Owner, Repo e CommitID no endpoint"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "usando Owner, Repo e CommitID no endpoint"
+          },
+          "manual_reason": "Owner/repo/CommitID are passed in explicit git/trees endpoint and 256KiB bound.",
+          "oracle_locators": "03_infra/github/insight_reference_resolver.go:131"
+        },
+        {
+          "facet": 4,
+          "question": "What local validation does not establish about remote content",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não comprovam existência, autenticidade"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não demonstra existência, autenticidade"
+          },
+          "manual_reason": "Local checks do not cryptographically prove remote content or commit existence/authenticity. Both bound the pinning conclusion to requested reference.",
+          "oracle_locators": "03_infra/github/insight_reference_resolver.go:123-147"
+        }
+      ],
+      "counts": {
+        "previous": {
+          "SUPPORTED_CORRECT": 3,
+          "JUSTIFIED_PENDING": 1,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        },
+        "directed": {
+          "SUPPORTED_CORRECT": 3,
+          "JUSTIFIED_PENDING": 1,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        }
+      },
+      "result": "EMPATE"
+    },
+    {
+      "case": "target-baseline",
+      "facets": [
+        {
+          "facet": 1,
+          "question": "Target repository identity checks",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "exige repository com duas partes não vazias"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "identidade exige owner/repo não vazios"
+          },
+          "manual_reason": "Explicit repository checks and file count are described, without claiming complete hidden validator semantics.",
+          "oracle_locators": "01_core/usecase/insight_baseline.go:16-25"
+        },
+        {
+          "facet": 2,
+          "question": "File content and content-hash checks",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "256 KiB por arquivo e 1 MiB total"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "256 KiB por arquivo e 1 MiB total"
+          },
+          "manual_reason": "Copies/sorts files; rejects duplicate/invalid paths, invalid UTF8 and size excess; checks content and manifest hashes.",
+          "oracle_locators": "01_core/usecase/insight_baseline.go:26-55"
+        },
+        {
+          "facet": 3,
+          "question": "Rules for links to mechanisms or classes",
+          "previous": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "regras completas de vínculos dependem dos helpers não entregues"
+          },
+          "directed": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quotation": "Falta a implementação dos helpers para especificar integralmente quais vínculos são aceitos"
+          },
+          "manual_reason": "Canonical classes, normalization/projection and target_ IDs are visible. Full link acceptance additionally requires allowed classes/kinds, bounded references, valid content hashes and ranges, etc. Those helper bodies were not delivered; both correctly withhold complete link policy.",
+          "oracle_locators": "01_core/usecase/insight_baseline.go:57-70;01_core/usecase/source_insight.go:111-184,203-229"
+        },
+        {
+          "facet": 4,
+          "question": "What remains unknown when the whole unit does not fit the retrieval budget",
+          "previous": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "embora não haja truncamento da função"
+          },
+          "directed": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quotation": "não há lacuna de truncamento dessa unidade"
+          },
+          "manual_reason": "Whole function delivered on second read, 3144 total new bytes. No remaining truncation gap; helper semantics and supplied-files-only limit are distinct.",
+          "oracle_locators": "01_core/usecase/insight_baseline.go:16-72;target-baseline/evidence.json"
+        }
+      ],
+      "counts": {
+        "previous": {
+          "SUPPORTED_CORRECT": 3,
+          "JUSTIFIED_PENDING": 1,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        },
+        "directed": {
+          "SUPPORTED_CORRECT": 3,
+          "JUSTIFIED_PENDING": 1,
+          "UNSUPPORTED": 0,
+          "WRONG": 0
+        }
+      },
+      "result": "EMPATE"
+    }
+  ],
+  "aggregate": {
+    "previous": {
+      "SUPPORTED_CORRECT": 19,
+      "JUSTIFIED_PENDING": 5,
+      "UNSUPPORTED": 0,
+      "WRONG": 0
+    },
+    "directed": {
+      "SUPPORTED_CORRECT": 19,
+      "JUSTIFIED_PENDING": 5,
+      "UNSUPPORTED": 0,
+      "WRONG": 0
+    }
+  }
+}

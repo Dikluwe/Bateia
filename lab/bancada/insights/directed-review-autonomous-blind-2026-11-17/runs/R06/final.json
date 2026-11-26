@@ -1,0 +1,11 @@
+{
+  "answer": "1. Supplied memory is JSON-copied, size/schema/generation/entry-count checked, and canonically resealed against its ID. Entries require unique identity-derived IDs, bounded metadata, valid states, observations and leads; EXAMINED needs a read and DISCARDED needs a reason. Helper internals were not retrieved. [E1]\n2. Advance rejects generation >= generationLimit-1. Site-option validation applies this guard and checks next-generation size, sources, follow-links and MaxCalls. Terminal-state and neighborhood-iteration guards remain unseen, so bypass or guaranteed prevention cannot be established. [E2,E5]\n3. Feedback validates memory and advance first, accepts only PENDING/DISCARDED with a nonblank bounded reason for an existing target, changes state/reason, increments generation and reseals. Thus reopening an entry does not bypass the observed generation guard; actual resumed investigation is unverified. [E3]\n4. JSON copying separates supplied memory. Feedback retains other fields, including read history, while replacing reason/state; no append-only feedback log is shown. Neighborhood admission copies/checks report integrity, validates original/replacement memory, disallows generation regression and requires all original identities, without proving every historical field unchanged. Initialization increments copied memory. Receipt-helper behavior and remaining admission logic are unknown. [E1,E3,E4,E7]\nStopped: retrieval calls exhausted; observations are static, with no experimental execution.",
+  "stop_reason": "Four retrieval calls exhausted; incomplete neighborhood admission prevents conclusive terminal/iteration claim.",
+  "remaining_unknowns": "Terminal and neighborhood iteration/limit guards in remaining admission; helper internals; history preservation beyond observed fields; executed behavior.",
+  "local_sufficient": false,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "fcdb6c2960f168ababbc79be4ab17bcc817c44799f3722f3e826943a97350162",
+  "context_id": "dctx_f3bc479e6d103c37595868673d80d2b0d6ec4793bca2586b3b24d39456d55ad6",
+  "calls": 4,
+  "new_bytes": 7260
+}

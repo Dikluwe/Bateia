@@ -1,0 +1,2525 @@
+{
+  "controls": [
+    "exact small function bounds",
+    "CRLF Unicode",
+    "missing symbol",
+    "ambiguous methods",
+    "invalid Go",
+    "unsupported language",
+    "tampered hash",
+    "zero budget",
+    "invalid range",
+    "oracle exceeds budget",
+    "raw invalid UTF8",
+    "large symbol with lexically mismatched evidence remains omitted",
+    "oversized line never sliced",
+    "validator rejects false literal",
+    "validator rejects false counter",
+    "validator rejects false complete",
+    "validator rejects false omission"
+  ],
+  "controls_passed": 17,
+  "summary": {
+    "2048": {
+      "current": {
+        "covered": 0,
+        "cases": 4,
+        "complete_units": 0,
+        "excerpt_bytes": 3749
+      },
+      "file": {
+        "covered": 2,
+        "cases": 4,
+        "complete_units": 1,
+        "excerpt_bytes": 7309
+      },
+      "symbol": {
+        "covered": 2,
+        "cases": 4,
+        "complete_units": 1,
+        "excerpt_bytes": 7115
+      },
+      "range": {
+        "covered": 4,
+        "cases": 4,
+        "complete_units": 4,
+        "excerpt_bytes": 2710
+      }
+    },
+    "4096": {
+      "current": {
+        "covered": 0,
+        "cases": 4,
+        "complete_units": 0,
+        "excerpt_bytes": 3749
+      },
+      "file": {
+        "covered": 3,
+        "cases": 4,
+        "complete_units": 1,
+        "excerpt_bytes": 12460
+      },
+      "symbol": {
+        "covered": 3,
+        "cases": 4,
+        "complete_units": 2,
+        "excerpt_bytes": 10564
+      },
+      "range": {
+        "covered": 4,
+        "cases": 4,
+        "complete_units": 4,
+        "excerpt_bytes": 2710
+      }
+    },
+    "12288": {
+      "current": {
+        "covered": 0,
+        "cases": 4,
+        "complete_units": 0,
+        "excerpt_bytes": 3749
+      },
+      "file": {
+        "covered": 4,
+        "cases": 4,
+        "complete_units": 4,
+        "excerpt_bytes": 23423
+      },
+      "symbol": {
+        "covered": 4,
+        "cases": 4,
+        "complete_units": 4,
+        "excerpt_bytes": 16375
+      },
+      "range": {
+        "covered": 4,
+        "cases": 4,
+        "complete_units": 4,
+        "excerpt_bytes": 2710
+      }
+    }
+  },
+  "rows": [
+    {
+      "case": "review-known",
+      "question": "How does ReviewAlternatives preserve initial cards when MaxPassages is full?",
+      "path": "01_core/usecase/insight_passages.go",
+      "budget": 2048,
+      "question_terms": [
+        "does",
+        "reviewalternatives",
+        "preserve",
+        "initial",
+        "cards",
+        "maxpassages",
+        "full"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 606,
+          "scope": [
+            {
+              "start": 1,
+              "end": 268
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 153,
+              "end": 168,
+              "text": "\t\t}\n\t\trepositories[strings.ToLower(card.Source.Repository)], kinds[card.Kind], excerpts[contentHash(card.Reference.Excerpt)] = true, true, true\n\t\tout = append(out, card)\n\t}\n\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 152
+            },
+            {
+              "start": 169,
+              "end": 268
+            }
+          ],
+          "required_ranges_covered": [
+            false,
+            true,
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "PARTIAL",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 1454,
+          "scope": [
+            {
+              "start": 1,
+              "end": 268
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 237,
+              "end": 237,
+              "text": "\t\t\tout = out[:request.MaxPassages]\n"
+            },
+            {
+              "start": 116,
+              "end": 116,
+              "text": "\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n"
+            },
+            {
+              "start": 119,
+              "end": 156,
+              "text": "\tfor len(out) < request.MaxPassages {\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn nil, diagnostics, err\n\t\t}\n\t\tbestIndex, bestScore := -1, [5]int{}\n\t\tfor i, card := range candidates {\n\t\t\tif excerpts[contentHash(card.Reference.Excerpt)] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tscore := [5]int{0, 0, len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}\n\t\t\tif !repositories[strings.ToLower(card.Source.Repository)] {\n\t\t\t\tscore[0] = 1\n\t\t\t}\n\t\t\tif !kinds[card.Kind] {\n\t\t\t\tscore[1] = 1\n\t\t\t}\n\t\t\tif bestIndex < 0 || explorationScoreGreater(score, bestScore) {\n\t\t\t\tbestIndex, bestScore = i, score\n\t\t\t}\n\t\t}\n\t\tif bestIndex < 0 {\n\t\t\tbreak\n\t\t}\n\t\tcard := candidates[bestIndex]\n\t\tif bestScore[0] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_REPOSITORY\")\n\t\t}\n\t\tif bestScore[1] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_EVIDENCE_KIND\")\n\t\t}\n\t\tif len(card.MatchedQuestionTerms) == 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NO_QUESTION_TERM_MATCH\")\n\t\t} else {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"LITERAL_QUESTION_TERM_MATCH\")\n\t\t}\n\t\trepositories[strings.ToLower(card.Source.Repository)], kinds[card.Kind], excerpts[contentHash(card.Reference.Excerpt)] = true, true, true\n\t\tout = append(out, card)\n\t}\n"
+            },
+            {
+              "start": 27,
+              "end": 27,
+              "text": "\t\t\tbreak\n"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "text": "\t\t\tcontinue\n"
+            },
+            {
+              "start": 30,
+              "end": 30,
+              "text": "\treturn out\n"
+            },
+            {
+              "start": 61,
+              "end": 61,
+              "text": "\t\t\t\t\tleft++\n"
+            },
+            {
+              "start": 217,
+              "end": 217,
+              "text": "\t\t\t\t\t\tbreak\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 21
+            },
+            {
+              "start": 23,
+              "end": 26
+            },
+            {
+              "start": 28,
+              "end": 29
+            },
+            {
+              "start": 31,
+              "end": 60
+            },
+            {
+              "start": 62,
+              "end": 115
+            },
+            {
+              "start": 117,
+              "end": 118
+            },
+            {
+              "start": 157,
+              "end": 216
+            },
+            {
+              "start": 218,
+              "end": 236
+            },
+            {
+              "start": 238,
+              "end": 268
+            }
+          ],
+          "required_ranges_covered": [
+            true,
+            false,
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "symbol": {
+          "status": "PARTIAL",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 1459,
+          "scope": [
+            {
+              "start": 37,
+              "end": 242
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 237,
+              "end": 237,
+              "text": "\t\t\tout = out[:request.MaxPassages]\n"
+            },
+            {
+              "start": 116,
+              "end": 116,
+              "text": "\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n"
+            },
+            {
+              "start": 119,
+              "end": 156,
+              "text": "\tfor len(out) < request.MaxPassages {\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn nil, diagnostics, err\n\t\t}\n\t\tbestIndex, bestScore := -1, [5]int{}\n\t\tfor i, card := range candidates {\n\t\t\tif excerpts[contentHash(card.Reference.Excerpt)] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tscore := [5]int{0, 0, len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}\n\t\t\tif !repositories[strings.ToLower(card.Source.Repository)] {\n\t\t\t\tscore[0] = 1\n\t\t\t}\n\t\t\tif !kinds[card.Kind] {\n\t\t\t\tscore[1] = 1\n\t\t\t}\n\t\t\tif bestIndex < 0 || explorationScoreGreater(score, bestScore) {\n\t\t\t\tbestIndex, bestScore = i, score\n\t\t\t}\n\t\t}\n\t\tif bestIndex < 0 {\n\t\t\tbreak\n\t\t}\n\t\tcard := candidates[bestIndex]\n\t\tif bestScore[0] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_REPOSITORY\")\n\t\t}\n\t\tif bestScore[1] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_EVIDENCE_KIND\")\n\t\t}\n\t\tif len(card.MatchedQuestionTerms) == 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NO_QUESTION_TERM_MATCH\")\n\t\t} else {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"LITERAL_QUESTION_TERM_MATCH\")\n\t\t}\n\t\trepositories[strings.ToLower(card.Source.Repository)], kinds[card.Kind], excerpts[contentHash(card.Reference.Excerpt)] = true, true, true\n\t\tout = append(out, card)\n\t}\n"
+            },
+            {
+              "start": 61,
+              "end": 61,
+              "text": "\t\t\t\t\tleft++\n"
+            },
+            {
+              "start": 217,
+              "end": 217,
+              "text": "\t\t\t\t\t\tbreak\n"
+            },
+            {
+              "start": 228,
+              "end": 228,
+              "text": "\t\t\t\t\t\tbreak\n"
+            },
+            {
+              "start": 50,
+              "end": 50,
+              "text": "\t\t\t\tcontinue\n"
+            },
+            {
+              "start": 64,
+              "end": 64,
+              "text": "\t\t\t\t\tright--\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 37,
+              "end": 49
+            },
+            {
+              "start": 51,
+              "end": 60
+            },
+            {
+              "start": 62,
+              "end": 63
+            },
+            {
+              "start": 65,
+              "end": 115
+            },
+            {
+              "start": 117,
+              "end": 118
+            },
+            {
+              "start": 157,
+              "end": 216
+            },
+            {
+              "start": 218,
+              "end": 227
+            },
+            {
+              "start": 229,
+              "end": 236
+            },
+            {
+              "start": 238,
+              "end": 242
+            }
+          ],
+          "candidates": [
+            {
+              "start": 37,
+              "end": 242
+            }
+          ],
+          "required_ranges_covered": [
+            true,
+            false,
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 601,
+          "scope": [
+            {
+              "start": 119,
+              "end": 119
+            },
+            {
+              "start": 157,
+              "end": 157
+            },
+            {
+              "start": 219,
+              "end": 238
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 119,
+              "end": 119,
+              "text": "\tfor len(out) < request.MaxPassages {\n"
+            },
+            {
+              "start": 157,
+              "end": 157,
+              "text": "\tif request.ReviewAlternatives {\n"
+            },
+            {
+              "start": 219,
+              "end": 238,
+              "text": "\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true,
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "review-known",
+      "question": "How does ReviewAlternatives preserve initial cards when MaxPassages is full?",
+      "path": "01_core/usecase/insight_passages.go",
+      "budget": 4096,
+      "question_terms": [
+        "does",
+        "reviewalternatives",
+        "preserve",
+        "initial",
+        "cards",
+        "maxpassages",
+        "full"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 606,
+          "scope": [
+            {
+              "start": 1,
+              "end": 268
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 153,
+              "end": 168,
+              "text": "\t\t}\n\t\trepositories[strings.ToLower(card.Source.Repository)], kinds[card.Kind], excerpts[contentHash(card.Reference.Excerpt)] = true, true, true\n\t\tout = append(out, card)\n\t}\n\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 152
+            },
+            {
+              "start": 169,
+              "end": 268
+            }
+          ],
+          "required_ranges_covered": [
+            false,
+            true,
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "PARTIAL",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 3496,
+          "scope": [
+            {
+              "start": 1,
+              "end": 268
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 157,
+              "end": 239,
+              "text": "\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\t\t\treturn nil, diagnostics, err\n\t\t\t\t\t\t}\n\t\t\t\t\t\tend := min(start+16, len(lines))\n\t\t\t\t\t\toverlap := false\n\t\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\t\tif used.Source.Repository == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo && used.Source.Commit == bundle.Repository.Commit && used.Reference.Path == item.Path && start+1 <= used.Reference.EndLine && end >= used.Reference.StartLine {\n\t\t\t\t\t\t\t\toverlap = true\n\t\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif overlap {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\texcerpt := strings.Join(lines[start:end], \"\\n\")\n\t\t\t\t\t\tif strings.TrimSpace(excerpt) == \"\" || len(excerpt) > 2048 || excerpts[contentHash(excerpt)] {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\", Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: start + 1, EndLine: end}, Excerpt: excerpt}, MatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{\"ADDITIONAL_FILE_PASSAGE\"}}\n\t\t\t\t\t\twords := map[string]bool{}\n\t\t\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\t\t\twords[word] = true\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor word := range words {\n\t\t\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, term := range terms {\n\t\t\t\t\t\t\tif words[term] {\n\t\t\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\t\t\tif strings.Contains(strings.ToLower(strings.Join(strings.Fields(excerpt), \" \")), strings.ToLower(familiar)) {\n\t\t\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif best.ID != \"\" && !explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\t\tbest = card\n\t\t\t\t\t}\n\t\t\t\t\tif best.ID == \"\" {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n\t}\n"
+            },
+            {
+              "start": 116,
+              "end": 116,
+              "text": "\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n"
+            },
+            {
+              "start": 27,
+              "end": 27,
+              "text": "\t\t\tbreak\n"
+            },
+            {
+              "start": 140,
+              "end": 140,
+              "text": "\t\t\tbreak\n"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "text": "\t\t\tcontinue\n"
+            },
+            {
+              "start": 30,
+              "end": 30,
+              "text": "\treturn out\n"
+            },
+            {
+              "start": 61,
+              "end": 61,
+              "text": "\t\t\t\t\tleft++\n"
+            },
+            {
+              "start": 50,
+              "end": 50,
+              "text": "\t\t\t\tcontinue\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 21
+            },
+            {
+              "start": 23,
+              "end": 26
+            },
+            {
+              "start": 28,
+              "end": 29
+            },
+            {
+              "start": 31,
+              "end": 49
+            },
+            {
+              "start": 51,
+              "end": 60
+            },
+            {
+              "start": 62,
+              "end": 115
+            },
+            {
+              "start": 117,
+              "end": 139
+            },
+            {
+              "start": 141,
+              "end": 156
+            },
+            {
+              "start": 240,
+              "end": 268
+            }
+          ],
+          "required_ranges_covered": [
+            false,
+            true,
+            true
+          ],
+          "all_required_ranges_covered": false
+        },
+        "symbol": {
+          "status": "PARTIAL",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 3503,
+          "scope": [
+            {
+              "start": 37,
+              "end": 242
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 157,
+              "end": 239,
+              "text": "\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\t\t\treturn nil, diagnostics, err\n\t\t\t\t\t\t}\n\t\t\t\t\t\tend := min(start+16, len(lines))\n\t\t\t\t\t\toverlap := false\n\t\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\t\tif used.Source.Repository == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo && used.Source.Commit == bundle.Repository.Commit && used.Reference.Path == item.Path && start+1 <= used.Reference.EndLine && end >= used.Reference.StartLine {\n\t\t\t\t\t\t\t\toverlap = true\n\t\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif overlap {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\texcerpt := strings.Join(lines[start:end], \"\\n\")\n\t\t\t\t\t\tif strings.TrimSpace(excerpt) == \"\" || len(excerpt) > 2048 || excerpts[contentHash(excerpt)] {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\", Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: start + 1, EndLine: end}, Excerpt: excerpt}, MatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{\"ADDITIONAL_FILE_PASSAGE\"}}\n\t\t\t\t\t\twords := map[string]bool{}\n\t\t\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\t\t\twords[word] = true\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor word := range words {\n\t\t\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, term := range terms {\n\t\t\t\t\t\t\tif words[term] {\n\t\t\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\t\t\tif strings.Contains(strings.ToLower(strings.Join(strings.Fields(excerpt), \" \")), strings.ToLower(familiar)) {\n\t\t\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif best.ID != \"\" && !explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\t\tbest = card\n\t\t\t\t\t}\n\t\t\t\t\tif best.ID == \"\" {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n\t}\n"
+            },
+            {
+              "start": 116,
+              "end": 116,
+              "text": "\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n"
+            },
+            {
+              "start": 140,
+              "end": 140,
+              "text": "\t\t\tbreak\n"
+            },
+            {
+              "start": 61,
+              "end": 61,
+              "text": "\t\t\t\t\tleft++\n"
+            },
+            {
+              "start": 50,
+              "end": 50,
+              "text": "\t\t\t\tcontinue\n"
+            },
+            {
+              "start": 64,
+              "end": 64,
+              "text": "\t\t\t\t\tright--\n"
+            },
+            {
+              "start": 126,
+              "end": 126,
+              "text": "\t\t\t\tcontinue\n"
+            },
+            {
+              "start": 67,
+              "end": 67,
+              "text": "\t\t\t\t\tcontinue\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 37,
+              "end": 49
+            },
+            {
+              "start": 51,
+              "end": 60
+            },
+            {
+              "start": 62,
+              "end": 63
+            },
+            {
+              "start": 65,
+              "end": 66
+            },
+            {
+              "start": 68,
+              "end": 115
+            },
+            {
+              "start": 117,
+              "end": 125
+            },
+            {
+              "start": 127,
+              "end": 139
+            },
+            {
+              "start": 141,
+              "end": 156
+            },
+            {
+              "start": 240,
+              "end": 242
+            }
+          ],
+          "candidates": [
+            {
+              "start": 37,
+              "end": 242
+            }
+          ],
+          "required_ranges_covered": [
+            false,
+            true,
+            true
+          ],
+          "all_required_ranges_covered": false
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 601,
+          "scope": [
+            {
+              "start": 119,
+              "end": 119
+            },
+            {
+              "start": 157,
+              "end": 157
+            },
+            {
+              "start": 219,
+              "end": 238
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 119,
+              "end": 119,
+              "text": "\tfor len(out) < request.MaxPassages {\n"
+            },
+            {
+              "start": 157,
+              "end": 157,
+              "text": "\tif request.ReviewAlternatives {\n"
+            },
+            {
+              "start": 219,
+              "end": 238,
+              "text": "\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true,
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "review-known",
+      "question": "How does ReviewAlternatives preserve initial cards when MaxPassages is full?",
+      "path": "01_core/usecase/insight_passages.go",
+      "budget": 12288,
+      "question_terms": [
+        "does",
+        "reviewalternatives",
+        "preserve",
+        "initial",
+        "cards",
+        "maxpassages",
+        "full"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 606,
+          "scope": [
+            {
+              "start": 1,
+              "end": 268
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 153,
+              "end": 168,
+              "text": "\t\t}\n\t\trepositories[strings.ToLower(card.Source.Repository)], kinds[card.Kind], excerpts[contentHash(card.Reference.Excerpt)] = true, true, true\n\t\tout = append(out, card)\n\t}\n\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 152
+            },
+            {
+              "start": 169,
+              "end": 268
+            }
+          ],
+          "required_ranges_covered": [
+            false,
+            true,
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "COMPLETE",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 9757,
+          "scope": [
+            {
+              "start": 1,
+              "end": 268
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 1,
+              "end": 268,
+              "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_passages.md\n * @layer L1\n * @updated 2026-10-28\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"context\"\n\t\"strings\"\n\t\"unicode\"\n\t\"unicode/utf8\"\n)\n\nfunc explorationTerms(question string) []string {\n\tstop := \" a an and are as at be by can com como could da das de do dos em for from how in is it no nos of on or os para por que se sem should the to um uma what when with would \"\n\tout, seen := []string{}, map[string]bool{}\n\tfor _, term := range explorationWords(question) {\n\t\tif utf8.RuneCountInString(term) < 3 || strings.Contains(stop, \" \"+term+\" \") || seen[term] {\n\t\t\tcontinue\n\t\t}\n\t\tseen[term] = true\n\t\tout = append(out, term)\n\t\tif len(out) == 24 {\n\t\t\tbreak\n\t\t}\n\t}\n\treturn out\n}\n\nfunc explorationWords(value string) []string {\n\treturn strings.FieldsFunc(strings.ToLower(value), func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })\n}\n\nfunc selectInsightPassages(ctx context.Context, request domain.InsightExplorationRequest, terms []string) ([]domain.InsightReadingCard, domain.InsightExplorationDiagnostics, error) {\n\tdiagnostics := domain.InsightExplorationDiagnostics{SuppliedSources: len(request.Bundles)}\n\tcandidates := []domain.InsightReadingCard{}\n\tfor _, bundle := range request.Bundles {\n\t\tif !bundle.Complete || len(bundle.Failures) > 0 {\n\t\t\tdiagnostics.IncompleteBundles++\n\t\t}\n\t\tfor _, item := range bundle.Items {\n\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\treturn nil, diagnostics, err\n\t\t\t}\n\t\t\tif !explorationReadable(item) {\n\t\t\t\tdiagnostics.IgnoredItems++\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tlines := observationLines(item.Content)\n\t\t\tif len(lines) > 1024 {\n\t\t\t\tdiagnostics.PrefixLimitedFiles++\n\t\t\t\tlines = lines[:1024]\n\t\t\t}\n\t\t\tbest := domain.InsightReadingCard{}\n\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\tleft, right := start, min(start+16, len(lines))\n\t\t\t\tfor left < right && strings.TrimSpace(lines[left]) == \"\" {\n\t\t\t\t\tleft++\n\t\t\t\t}\n\t\t\t\tfor right > left && (strings.TrimSpace(lines[right-1]) == \"\" || len(strings.Join(lines[left:right], \"\\n\")) > 2048) {\n\t\t\t\t\tright--\n\t\t\t\t}\n\t\t\t\tif left == right {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\texcerpt := strings.Join(lines[left:right], \"\\n\")\n\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\",\n\t\t\t\t\tReference:            domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: left + 1, EndLine: right}, Excerpt: excerpt},\n\t\t\t\t\tMatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{},\n\t\t\t\t}\n\t\t\t\twords := map[string]bool{}\n\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\twords[word] = true\n\t\t\t\t}\n\t\t\t\tfor word := range words {\n\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tfor _, term := range terms {\n\t\t\t\t\tif words[term] {\n\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tfolded := strings.ToLower(strings.Join(strings.Fields(excerpt), \" \"))\n\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\tif strings.Contains(folded, strings.ToLower(familiar)) {\n\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif best.ID == \"\" || explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\tbest = card\n\t\t\t\t}\n\t\t\t}\n\t\t\tif best.ID == \"\" {\n\t\t\t\tdiagnostics.IgnoredItems++\n\t\t\t} else {\n\t\t\t\tcandidates = append(candidates, best)\n\t\t\t}\n\t\t}\n\t}\n\tdiagnostics.EligibleFiles = len(candidates)\n\tunique := map[string]bool{}\n\tfor _, card := range candidates {\n\t\tunique[contentHash(card.Reference.Excerpt)] = true\n\t}\n\tdiagnostics.DuplicatePassages = len(candidates) - len(unique)\n\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n\tout := []domain.InsightReadingCard{}\n\trepositories, kinds, excerpts := map[string]bool{}, map[domain.EvidenceKind]bool{}, map[string]bool{}\n\tfor len(out) < request.MaxPassages {\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn nil, diagnostics, err\n\t\t}\n\t\tbestIndex, bestScore := -1, [5]int{}\n\t\tfor i, card := range candidates {\n\t\t\tif excerpts[contentHash(card.Reference.Excerpt)] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tscore := [5]int{0, 0, len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}\n\t\t\tif !repositories[strings.ToLower(card.Source.Repository)] {\n\t\t\t\tscore[0] = 1\n\t\t\t}\n\t\t\tif !kinds[card.Kind] {\n\t\t\t\tscore[1] = 1\n\t\t\t}\n\t\t\tif bestIndex < 0 || explorationScoreGreater(score, bestScore) {\n\t\t\t\tbestIndex, bestScore = i, score\n\t\t\t}\n\t\t}\n\t\tif bestIndex < 0 {\n\t\t\tbreak\n\t\t}\n\t\tcard := candidates[bestIndex]\n\t\tif bestScore[0] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_REPOSITORY\")\n\t\t}\n\t\tif bestScore[1] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_EVIDENCE_KIND\")\n\t\t}\n\t\tif len(card.MatchedQuestionTerms) == 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NO_QUESTION_TERM_MATCH\")\n\t\t} else {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"LITERAL_QUESTION_TERM_MATCH\")\n\t\t}\n\t\trepositories[strings.ToLower(card.Source.Repository)], kinds[card.Kind], excerpts[contentHash(card.Reference.Excerpt)] = true, true, true\n\t\tout = append(out, card)\n\t}\n\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\t\t\treturn nil, diagnostics, err\n\t\t\t\t\t\t}\n\t\t\t\t\t\tend := min(start+16, len(lines))\n\t\t\t\t\t\toverlap := false\n\t\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\t\tif used.Source.Repository == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo && used.Source.Commit == bundle.Repository.Commit && used.Reference.Path == item.Path && start+1 <= used.Reference.EndLine && end >= used.Reference.StartLine {\n\t\t\t\t\t\t\t\toverlap = true\n\t\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif overlap {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\texcerpt := strings.Join(lines[start:end], \"\\n\")\n\t\t\t\t\t\tif strings.TrimSpace(excerpt) == \"\" || len(excerpt) > 2048 || excerpts[contentHash(excerpt)] {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\", Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: start + 1, EndLine: end}, Excerpt: excerpt}, MatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{\"ADDITIONAL_FILE_PASSAGE\"}}\n\t\t\t\t\t\twords := map[string]bool{}\n\t\t\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\t\t\twords[word] = true\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor word := range words {\n\t\t\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, term := range terms {\n\t\t\t\t\t\t\tif words[term] {\n\t\t\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\t\t\tif strings.Contains(strings.ToLower(strings.Join(strings.Fields(excerpt), \" \")), strings.ToLower(familiar)) {\n\t\t\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif best.ID != \"\" && !explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\t\tbest = card\n\t\t\t\t\t}\n\t\t\t\t\tif best.ID == \"\" {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n\t}\n\tdiagnostics.SelectedSources = len(repositories)\n\treturn out, diagnostics, nil\n}\n\nfunc explorationScoreGreater(left, right [5]int) bool {\n\tfor i := range left {\n\t\tif left[i] != right[i] {\n\t\t\treturn left[i] > right[i]\n\t\t}\n\t}\n\treturn false\n}\n\nfunc explorationReadable(item domain.CollectedEvidence) bool {\n\tswitch item.Kind {\n\tcase domain.EvidenceFile, domain.EvidenceSymbol, domain.EvidenceDocumentation, domain.EvidenceTest, domain.EvidenceTestImplementation, domain.EvidenceExample:\n\tdefault:\n\t\treturn false\n\t}\n\tif !utf8.ValidString(item.Content) {\n\t\treturn false\n\t}\n\tfor _, r := range item.Content {\n\t\tif unicode.IsControl(r) && r != '\\n' && r != '\\r' && r != '\\t' {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true,
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "symbol": {
+          "status": "COMPLETE",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 8187,
+          "scope": [
+            {
+              "start": 37,
+              "end": 242
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 37,
+              "end": 242,
+              "text": "func selectInsightPassages(ctx context.Context, request domain.InsightExplorationRequest, terms []string) ([]domain.InsightReadingCard, domain.InsightExplorationDiagnostics, error) {\n\tdiagnostics := domain.InsightExplorationDiagnostics{SuppliedSources: len(request.Bundles)}\n\tcandidates := []domain.InsightReadingCard{}\n\tfor _, bundle := range request.Bundles {\n\t\tif !bundle.Complete || len(bundle.Failures) > 0 {\n\t\t\tdiagnostics.IncompleteBundles++\n\t\t}\n\t\tfor _, item := range bundle.Items {\n\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\treturn nil, diagnostics, err\n\t\t\t}\n\t\t\tif !explorationReadable(item) {\n\t\t\t\tdiagnostics.IgnoredItems++\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tlines := observationLines(item.Content)\n\t\t\tif len(lines) > 1024 {\n\t\t\t\tdiagnostics.PrefixLimitedFiles++\n\t\t\t\tlines = lines[:1024]\n\t\t\t}\n\t\t\tbest := domain.InsightReadingCard{}\n\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\tleft, right := start, min(start+16, len(lines))\n\t\t\t\tfor left < right && strings.TrimSpace(lines[left]) == \"\" {\n\t\t\t\t\tleft++\n\t\t\t\t}\n\t\t\t\tfor right > left && (strings.TrimSpace(lines[right-1]) == \"\" || len(strings.Join(lines[left:right], \"\\n\")) > 2048) {\n\t\t\t\t\tright--\n\t\t\t\t}\n\t\t\t\tif left == right {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\texcerpt := strings.Join(lines[left:right], \"\\n\")\n\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\",\n\t\t\t\t\tReference:            domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: left + 1, EndLine: right}, Excerpt: excerpt},\n\t\t\t\t\tMatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{},\n\t\t\t\t}\n\t\t\t\twords := map[string]bool{}\n\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\twords[word] = true\n\t\t\t\t}\n\t\t\t\tfor word := range words {\n\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tfor _, term := range terms {\n\t\t\t\t\tif words[term] {\n\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tfolded := strings.ToLower(strings.Join(strings.Fields(excerpt), \" \"))\n\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\tif strings.Contains(folded, strings.ToLower(familiar)) {\n\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif best.ID == \"\" || explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\tbest = card\n\t\t\t\t}\n\t\t\t}\n\t\t\tif best.ID == \"\" {\n\t\t\t\tdiagnostics.IgnoredItems++\n\t\t\t} else {\n\t\t\t\tcandidates = append(candidates, best)\n\t\t\t}\n\t\t}\n\t}\n\tdiagnostics.EligibleFiles = len(candidates)\n\tunique := map[string]bool{}\n\tfor _, card := range candidates {\n\t\tunique[contentHash(card.Reference.Excerpt)] = true\n\t}\n\tdiagnostics.DuplicatePassages = len(candidates) - len(unique)\n\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n\tout := []domain.InsightReadingCard{}\n\trepositories, kinds, excerpts := map[string]bool{}, map[domain.EvidenceKind]bool{}, map[string]bool{}\n\tfor len(out) < request.MaxPassages {\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn nil, diagnostics, err\n\t\t}\n\t\tbestIndex, bestScore := -1, [5]int{}\n\t\tfor i, card := range candidates {\n\t\t\tif excerpts[contentHash(card.Reference.Excerpt)] {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tscore := [5]int{0, 0, len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}\n\t\t\tif !repositories[strings.ToLower(card.Source.Repository)] {\n\t\t\t\tscore[0] = 1\n\t\t\t}\n\t\t\tif !kinds[card.Kind] {\n\t\t\t\tscore[1] = 1\n\t\t\t}\n\t\t\tif bestIndex < 0 || explorationScoreGreater(score, bestScore) {\n\t\t\t\tbestIndex, bestScore = i, score\n\t\t\t}\n\t\t}\n\t\tif bestIndex < 0 {\n\t\t\tbreak\n\t\t}\n\t\tcard := candidates[bestIndex]\n\t\tif bestScore[0] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_REPOSITORY\")\n\t\t}\n\t\tif bestScore[1] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_EVIDENCE_KIND\")\n\t\t}\n\t\tif len(card.MatchedQuestionTerms) == 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NO_QUESTION_TERM_MATCH\")\n\t\t} else {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"LITERAL_QUESTION_TERM_MATCH\")\n\t\t}\n\t\trepositories[strings.ToLower(card.Source.Repository)], kinds[card.Kind], excerpts[contentHash(card.Reference.Excerpt)] = true, true, true\n\t\tout = append(out, card)\n\t}\n\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\t\t\treturn nil, diagnostics, err\n\t\t\t\t\t\t}\n\t\t\t\t\t\tend := min(start+16, len(lines))\n\t\t\t\t\t\toverlap := false\n\t\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\t\tif used.Source.Repository == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo && used.Source.Commit == bundle.Repository.Commit && used.Reference.Path == item.Path && start+1 <= used.Reference.EndLine && end >= used.Reference.StartLine {\n\t\t\t\t\t\t\t\toverlap = true\n\t\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif overlap {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\texcerpt := strings.Join(lines[start:end], \"\\n\")\n\t\t\t\t\t\tif strings.TrimSpace(excerpt) == \"\" || len(excerpt) > 2048 || excerpts[contentHash(excerpt)] {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\", Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: start + 1, EndLine: end}, Excerpt: excerpt}, MatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{\"ADDITIONAL_FILE_PASSAGE\"}}\n\t\t\t\t\t\twords := map[string]bool{}\n\t\t\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\t\t\twords[word] = true\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor word := range words {\n\t\t\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, term := range terms {\n\t\t\t\t\t\t\tif words[term] {\n\t\t\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\t\t\tif strings.Contains(strings.ToLower(strings.Join(strings.Fields(excerpt), \" \")), strings.ToLower(familiar)) {\n\t\t\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif best.ID != \"\" && !explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\t\tbest = card\n\t\t\t\t\t}\n\t\t\t\t\tif best.ID == \"\" {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n\t}\n\tdiagnostics.SelectedSources = len(repositories)\n\treturn out, diagnostics, nil\n}\n"
+            }
+          ],
+          "omitted": [],
+          "candidates": [
+            {
+              "start": 37,
+              "end": 242
+            }
+          ],
+          "required_ranges_covered": [
+            true,
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+          "examined_bytes": 9757,
+          "excerpt_bytes": 601,
+          "scope": [
+            {
+              "start": 119,
+              "end": 119
+            },
+            {
+              "start": 157,
+              "end": 157
+            },
+            {
+              "start": 219,
+              "end": 238
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 119,
+              "end": 119,
+              "text": "\tfor len(out) < request.MaxPassages {\n"
+            },
+            {
+              "start": 157,
+              "end": 157,
+              "text": "\tif request.ReviewAlternatives {\n"
+            },
+            {
+              "start": 219,
+              "end": 238,
+              "text": "\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true,
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "metadata-selection",
+      "question": "How does contextual metadata matching reject candidates without question matches before query coverage and owner variety?",
+      "path": "01_core/usecase/insight_discovery_selection.go",
+      "budget": 2048,
+      "question_terms": [
+        "does",
+        "contextual",
+        "metadata",
+        "matching",
+        "reject",
+        "candidates",
+        "without",
+        "question",
+        "matches",
+        "before",
+        "query",
+        "coverage",
+        "owner",
+        "variety"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 659,
+          "scope": [
+            {
+              "start": 1,
+              "end": 163
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 129,
+              "end": 144,
+              "text": "\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n\tif len(question) > 0 && question[0] != \"\" {\n\t\tfor i := range out {\n\t\t\tif !out[i].Selected && insightMetadataMatchCount(question[0], out[i].Repository.Repo+\" \"+out[i].Repository.Description+\" \"+strings.Join(out[i].Topics, \" \")) == 0 {\n\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 128
+            },
+            {
+              "start": 145,
+              "end": 163
+            }
+          ],
+          "required_ranges_covered": [
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "PARTIAL",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 2047,
+          "scope": [
+            {
+              "start": 1,
+              "end": 163
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 86,
+              "end": 140,
+              "text": "\tfor count := 0; count < maximum; count++ {\n\t\tbest, score := -1, [5]int{}\n\t\tfor i, candidate := range out {\n\t\t\tif candidate.Selected {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tgain := 0\n\t\t\tfor _, q := range candidate.QueryIDs {\n\t\t\t\tif !queries[q] {\n\t\t\t\t\tgain++\n\t\t\t\t}\n\t\t\t}\n\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (len(question) == 0 || question[0] == \"\") && !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\tcurrent[1] = 1\n\t\t\t}\n\t\t\tif best < 0 || explorationScoreGreater(current, score) {\n\t\t\t\tbest, score = i, current\n\t\t\t}\n\t\t}\n\t\tif best < 0 {\n\t\t\tbreak\n\t\t}\n\t\tref := &out[best]\n\t\tref.Selected = true\n\t\tref.SelectionReasons = append([]string{}, ref.SelectionReasons...)\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"LITERAL_METADATA_QUESTION_MATCH\")\n\t\t}\n\t\tqueryGain, ownerGain := score[0] > 0, score[1] > 0\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tqueryGain = score[1] > 0\n\t\t\townerGain = score[2] > 0\n\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n"
+            },
+            {
+              "start": 144,
+              "end": 144,
+              "text": "\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n"
+            },
+            {
+              "start": 16,
+              "end": 18,
+              "text": "\tif len(candidates) > limit {\n\t\treturn false\n\t}\n"
+            },
+            {
+              "start": 84,
+              "end": 84,
+              "text": "\tout := append([]domain.InsightDiscoveredReference{}, candidates...)\n"
+            },
+            {
+              "start": 153,
+              "end": 155,
+              "text": "\tfor _, word := range explorationWords(metadata) {\n\t\twords[word] = true\n\t}\n"
+            },
+            {
+              "start": 159,
+              "end": 159,
+              "text": "\t\t\tcount++\n"
+            },
+            {
+              "start": 80,
+              "end": 80,
+              "text": "\treturn out\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 15
+            },
+            {
+              "start": 19,
+              "end": 79
+            },
+            {
+              "start": 81,
+              "end": 83
+            },
+            {
+              "start": 85,
+              "end": 85
+            },
+            {
+              "start": 141,
+              "end": 143
+            },
+            {
+              "start": 145,
+              "end": 152
+            },
+            {
+              "start": 156,
+              "end": 158
+            },
+            {
+              "start": 160,
+              "end": 163
+            }
+          ],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "symbol": {
+          "status": "PARTIAL",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 1970,
+          "scope": [
+            {
+              "start": 83,
+              "end": 149
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 86,
+              "end": 140,
+              "text": "\tfor count := 0; count < maximum; count++ {\n\t\tbest, score := -1, [5]int{}\n\t\tfor i, candidate := range out {\n\t\t\tif candidate.Selected {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tgain := 0\n\t\t\tfor _, q := range candidate.QueryIDs {\n\t\t\t\tif !queries[q] {\n\t\t\t\t\tgain++\n\t\t\t\t}\n\t\t\t}\n\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (len(question) == 0 || question[0] == \"\") && !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\tcurrent[1] = 1\n\t\t\t}\n\t\t\tif best < 0 || explorationScoreGreater(current, score) {\n\t\t\t\tbest, score = i, current\n\t\t\t}\n\t\t}\n\t\tif best < 0 {\n\t\t\tbreak\n\t\t}\n\t\tref := &out[best]\n\t\tref.Selected = true\n\t\tref.SelectionReasons = append([]string{}, ref.SelectionReasons...)\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"LITERAL_METADATA_QUESTION_MATCH\")\n\t\t}\n\t\tqueryGain, ownerGain := score[0] > 0, score[1] > 0\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tqueryGain = score[1] > 0\n\t\t\townerGain = score[2] > 0\n\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n"
+            },
+            {
+              "start": 144,
+              "end": 144,
+              "text": "\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n"
+            },
+            {
+              "start": 84,
+              "end": 84,
+              "text": "\tout := append([]domain.InsightDiscoveredReference{}, candidates...)\n"
+            },
+            {
+              "start": 148,
+              "end": 148,
+              "text": "\treturn out\n"
+            },
+            {
+              "start": 85,
+              "end": 85,
+              "text": "\tqueries, owners := map[string]bool{}, map[string]bool{}\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 83,
+              "end": 83
+            },
+            {
+              "start": 141,
+              "end": 143
+            },
+            {
+              "start": 145,
+              "end": 147
+            },
+            {
+              "start": 149,
+              "end": 149
+            }
+          ],
+          "candidates": [
+            {
+              "start": 83,
+              "end": 149
+            }
+          ],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 488,
+          "scope": [
+            {
+              "start": 98,
+              "end": 107
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 98,
+              "end": 107,
+              "text": "\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "metadata-selection",
+      "question": "How does contextual metadata matching reject candidates without question matches before query coverage and owner variety?",
+      "path": "01_core/usecase/insight_discovery_selection.go",
+      "budget": 4096,
+      "question_terms": [
+        "does",
+        "contextual",
+        "metadata",
+        "matching",
+        "reject",
+        "candidates",
+        "without",
+        "question",
+        "matches",
+        "before",
+        "query",
+        "coverage",
+        "owner",
+        "variety"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 659,
+          "scope": [
+            {
+              "start": 1,
+              "end": 163
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 129,
+              "end": 144,
+              "text": "\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n\tif len(question) > 0 && question[0] != \"\" {\n\t\tfor i := range out {\n\t\t\tif !out[i].Selected && insightMetadataMatchCount(question[0], out[i].Repository.Repo+\" \"+out[i].Repository.Description+\" \"+strings.Join(out[i].Topics, \" \")) == 0 {\n\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 128
+            },
+            {
+              "start": 145,
+              "end": 163
+            }
+          ],
+          "required_ranges_covered": [
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "PARTIAL",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 3460,
+          "scope": [
+            {
+              "start": 1,
+              "end": 163
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 83,
+              "end": 149,
+              "text": "func selectInsightDiscoveryReferences(candidates []domain.InsightDiscoveredReference, maximum int, question ...string) []domain.InsightDiscoveredReference {\n\tout := append([]domain.InsightDiscoveredReference{}, candidates...)\n\tqueries, owners := map[string]bool{}, map[string]bool{}\n\tfor count := 0; count < maximum; count++ {\n\t\tbest, score := -1, [5]int{}\n\t\tfor i, candidate := range out {\n\t\t\tif candidate.Selected {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tgain := 0\n\t\t\tfor _, q := range candidate.QueryIDs {\n\t\t\t\tif !queries[q] {\n\t\t\t\t\tgain++\n\t\t\t\t}\n\t\t\t}\n\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (len(question) == 0 || question[0] == \"\") && !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\tcurrent[1] = 1\n\t\t\t}\n\t\t\tif best < 0 || explorationScoreGreater(current, score) {\n\t\t\t\tbest, score = i, current\n\t\t\t}\n\t\t}\n\t\tif best < 0 {\n\t\t\tbreak\n\t\t}\n\t\tref := &out[best]\n\t\tref.Selected = true\n\t\tref.SelectionReasons = append([]string{}, ref.SelectionReasons...)\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"LITERAL_METADATA_QUESTION_MATCH\")\n\t\t}\n\t\tqueryGain, ownerGain := score[0] > 0, score[1] > 0\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tqueryGain = score[1] > 0\n\t\t\townerGain = score[2] > 0\n\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n\tif len(question) > 0 && question[0] != \"\" {\n\t\tfor i := range out {\n\t\t\tif !out[i].Selected && insightMetadataMatchCount(question[0], out[i].Repository.Repo+\" \"+out[i].Repository.Description+\" \"+strings.Join(out[i].Topics, \" \")) == 0 {\n\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n\t\t\t}\n\t\t}\n\t}\n\treturn out\n}\n"
+            },
+            {
+              "start": 151,
+              "end": 163,
+              "text": "func insightMetadataMatchCount(question, metadata string) int {\n\twords := map[string]bool{}\n\tfor _, word := range explorationWords(metadata) {\n\t\twords[word] = true\n\t}\n\tcount := 0\n\tfor _, term := range explorationTerms(question) {\n\t\tif words[term] {\n\t\t\tcount++\n\t\t}\n\t}\n\treturn count\n}\n"
+            },
+            {
+              "start": 19,
+              "end": 32,
+              "text": "\tfor _, candidate := range candidates {\n\t\tr := candidate.Repository\n\t\tif !validSynthesisText(r.Owner, 100) || !validSynthesisText(r.Repo, 100) || r.Owner != normalizeMechanismText(r.Owner) || r.Repo != normalizeMechanismText(r.Repo) || strings.ContainsAny(r.Owner+r.Repo, \"/\\\\@ :?#\") || r.Owner == \".\" || r.Owner == \"..\" || r.Repo == \".\" || r.Repo == \"..\" || len(r.Description) > 4000 || len(r.URL) > 2048 || len(candidate.Topics) > 32 {\n\t\t\treturn false\n\t\t}\n\t\tfor _, topic := range candidate.Topics {\n\t\t\tif !validSynthesisText(topic, 128) {\n\t\t\t\treturn false\n\t\t\t}\n\t\t}\n\t\tif r.CommitID != \"\" && r.CommitID != \"HEAD\" && !immutableCommitPattern.MatchString(r.CommitID) {\n\t\t\treturn false\n\t\t}\n\t}\n"
+            },
+            {
+              "start": 16,
+              "end": 18,
+              "text": "\tif len(candidates) > limit {\n\t\treturn false\n\t}\n"
+            },
+            {
+              "start": 80,
+              "end": 80,
+              "text": "\treturn out\n"
+            },
+            {
+              "start": 33,
+              "end": 33,
+              "text": "\treturn true\n"
+            },
+            {
+              "start": 61,
+              "end": 61,
+              "text": "\t\tbyKey[key] = ref\n"
+            },
+            {
+              "start": 67,
+              "end": 67,
+              "text": "\tsort.Strings(keys)\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 15
+            },
+            {
+              "start": 34,
+              "end": 60
+            },
+            {
+              "start": 62,
+              "end": 66
+            },
+            {
+              "start": 68,
+              "end": 79
+            },
+            {
+              "start": 81,
+              "end": 82
+            },
+            {
+              "start": 150,
+              "end": 150
+            }
+          ],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "symbol": {
+          "status": "COMPLETE",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 2376,
+          "scope": [
+            {
+              "start": 83,
+              "end": 149
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 83,
+              "end": 149,
+              "text": "func selectInsightDiscoveryReferences(candidates []domain.InsightDiscoveredReference, maximum int, question ...string) []domain.InsightDiscoveredReference {\n\tout := append([]domain.InsightDiscoveredReference{}, candidates...)\n\tqueries, owners := map[string]bool{}, map[string]bool{}\n\tfor count := 0; count < maximum; count++ {\n\t\tbest, score := -1, [5]int{}\n\t\tfor i, candidate := range out {\n\t\t\tif candidate.Selected {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tgain := 0\n\t\t\tfor _, q := range candidate.QueryIDs {\n\t\t\t\tif !queries[q] {\n\t\t\t\t\tgain++\n\t\t\t\t}\n\t\t\t}\n\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (len(question) == 0 || question[0] == \"\") && !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\tcurrent[1] = 1\n\t\t\t}\n\t\t\tif best < 0 || explorationScoreGreater(current, score) {\n\t\t\t\tbest, score = i, current\n\t\t\t}\n\t\t}\n\t\tif best < 0 {\n\t\t\tbreak\n\t\t}\n\t\tref := &out[best]\n\t\tref.Selected = true\n\t\tref.SelectionReasons = append([]string{}, ref.SelectionReasons...)\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"LITERAL_METADATA_QUESTION_MATCH\")\n\t\t}\n\t\tqueryGain, ownerGain := score[0] > 0, score[1] > 0\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tqueryGain = score[1] > 0\n\t\t\townerGain = score[2] > 0\n\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n\tif len(question) > 0 && question[0] != \"\" {\n\t\tfor i := range out {\n\t\t\tif !out[i].Selected && insightMetadataMatchCount(question[0], out[i].Repository.Repo+\" \"+out[i].Repository.Description+\" \"+strings.Join(out[i].Topics, \" \")) == 0 {\n\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n\t\t\t}\n\t\t}\n\t}\n\treturn out\n}\n"
+            }
+          ],
+          "omitted": [],
+          "candidates": [
+            {
+              "start": 83,
+              "end": 149
+            }
+          ],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 488,
+          "scope": [
+            {
+              "start": 98,
+              "end": 107
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 98,
+              "end": 107,
+              "text": "\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "metadata-selection",
+      "question": "How does contextual metadata matching reject candidates without question matches before query coverage and owner variety?",
+      "path": "01_core/usecase/insight_discovery_selection.go",
+      "budget": 12288,
+      "question_terms": [
+        "does",
+        "contextual",
+        "metadata",
+        "matching",
+        "reject",
+        "candidates",
+        "without",
+        "question",
+        "matches",
+        "before",
+        "query",
+        "coverage",
+        "owner",
+        "variety"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 659,
+          "scope": [
+            {
+              "start": 1,
+              "end": 163
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 129,
+              "end": 144,
+              "text": "\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n\tif len(question) > 0 && question[0] != \"\" {\n\t\tfor i := range out {\n\t\t\tif !out[i].Selected && insightMetadataMatchCount(question[0], out[i].Repository.Repo+\" \"+out[i].Repository.Description+\" \"+strings.Join(out[i].Topics, \" \")) == 0 {\n\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 128
+            },
+            {
+              "start": 145,
+              "end": 163
+            }
+          ],
+          "required_ranges_covered": [
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "COMPLETE",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 5730,
+          "scope": [
+            {
+              "start": 1,
+              "end": 163
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 1,
+              "end": 163,
+              "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_discovery_selection.md\n * @layer L1\n * @updated 2026-11-08\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"sort\"\n\t\"strings\"\n)\n\nfunc validInsightCatalogCandidates(candidates []domain.CatalogCandidate, limit int) bool {\n\tif len(candidates) > limit {\n\t\treturn false\n\t}\n\tfor _, candidate := range candidates {\n\t\tr := candidate.Repository\n\t\tif !validSynthesisText(r.Owner, 100) || !validSynthesisText(r.Repo, 100) || r.Owner != normalizeMechanismText(r.Owner) || r.Repo != normalizeMechanismText(r.Repo) || strings.ContainsAny(r.Owner+r.Repo, \"/\\\\@ :?#\") || r.Owner == \".\" || r.Owner == \"..\" || r.Repo == \".\" || r.Repo == \"..\" || len(r.Description) > 4000 || len(r.URL) > 2048 || len(candidate.Topics) > 32 {\n\t\t\treturn false\n\t\t}\n\t\tfor _, topic := range candidate.Topics {\n\t\t\tif !validSynthesisText(topic, 128) {\n\t\t\t\treturn false\n\t\t\t}\n\t\t}\n\t\tif r.CommitID != \"\" && r.CommitID != \"HEAD\" && !immutableCommitPattern.MatchString(r.CommitID) {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\n\nfunc mergeInsightCatalogCandidates(existing []domain.InsightDiscoveredReference, candidates []domain.CatalogCandidate, queryID string, familiar []string) []domain.InsightDiscoveredReference {\n\tbyKey := map[string]domain.InsightDiscoveredReference{}\n\tfor _, ref := range existing {\n\t\tbyKey[repositoryKey(ref.Repository)] = ref\n\t}\n\tfor _, candidate := range candidates {\n\t\trepo := candidate.Repository\n\t\trepo.SearchAttempts = nil\n\t\tkey := repositoryKey(repo)\n\t\tref, found := byKey[key]\n\t\tif !found {\n\t\t\tref = domain.InsightDiscoveredReference{ID: \"reference_\" + insightHash(key), Repository: repo, Topics: []string{}, QueryIDs: []string{}, FamiliarSubstringMatches: []string{}, ObservedCommits: []string{}, SelectionReasons: []string{}}\n\t\t}\n\t\tif immutableCommitPattern.MatchString(repo.CommitID) {\n\t\t\tref.ObservedCommits = canonicalMechanismSet(append(append([]string{}, ref.ObservedCommits...), repo.CommitID))\n\t\t}\n\t\tref.RevisionConflict = len(ref.ObservedCommits) > 1\n\t\tif string(canonicalJSON(repo)) < string(canonicalJSON(ref.Repository)) {\n\t\t\tref.Repository = repo\n\t\t}\n\t\tif len(ref.ObservedCommits) == 1 {\n\t\t\tref.Repository.CommitID = ref.ObservedCommits[0]\n\t\t}\n\t\tref.Topics = canonicalMechanismSet(append(append([]string{}, ref.Topics...), candidate.Topics...))\n\t\tref.QueryIDs = canonicalMechanismSet(append(append([]string{}, ref.QueryIDs...), queryID))\n\t\tbyKey[key] = ref\n\t}\n\tkeys := make([]string, 0, len(byKey))\n\tfor key := range byKey {\n\t\tkeys = append(keys, key)\n\t}\n\tsort.Strings(keys)\n\tout := []domain.InsightDiscoveredReference{}\n\tfor _, key := range keys {\n\t\tref := byKey[key]\n\t\thaystack := strings.ToLower(strings.Join(strings.Fields(ref.Repository.Repo+\" \"+ref.Repository.Description+\" \"+strings.Join(ref.Topics, \" \")), \" \"))\n\t\tref.FamiliarSubstringMatches = []string{}\n\t\tfor _, label := range familiar {\n\t\t\tif strings.Contains(haystack, strings.ToLower(label)) {\n\t\t\t\tref.FamiliarSubstringMatches = append(ref.FamiliarSubstringMatches, label)\n\t\t\t}\n\t\t}\n\t\tout = append(out, ref)\n\t}\n\treturn out\n}\n\nfunc selectInsightDiscoveryReferences(candidates []domain.InsightDiscoveredReference, maximum int, question ...string) []domain.InsightDiscoveredReference {\n\tout := append([]domain.InsightDiscoveredReference{}, candidates...)\n\tqueries, owners := map[string]bool{}, map[string]bool{}\n\tfor count := 0; count < maximum; count++ {\n\t\tbest, score := -1, [5]int{}\n\t\tfor i, candidate := range out {\n\t\t\tif candidate.Selected {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tgain := 0\n\t\t\tfor _, q := range candidate.QueryIDs {\n\t\t\t\tif !queries[q] {\n\t\t\t\t\tgain++\n\t\t\t\t}\n\t\t\t}\n\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (len(question) == 0 || question[0] == \"\") && !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\tcurrent[1] = 1\n\t\t\t}\n\t\t\tif best < 0 || explorationScoreGreater(current, score) {\n\t\t\t\tbest, score = i, current\n\t\t\t}\n\t\t}\n\t\tif best < 0 {\n\t\t\tbreak\n\t\t}\n\t\tref := &out[best]\n\t\tref.Selected = true\n\t\tref.SelectionReasons = append([]string{}, ref.SelectionReasons...)\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"LITERAL_METADATA_QUESTION_MATCH\")\n\t\t}\n\t\tqueryGain, ownerGain := score[0] > 0, score[1] > 0\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tqueryGain = score[1] > 0\n\t\t\townerGain = score[2] > 0\n\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n\tif len(question) > 0 && question[0] != \"\" {\n\t\tfor i := range out {\n\t\t\tif !out[i].Selected && insightMetadataMatchCount(question[0], out[i].Repository.Repo+\" \"+out[i].Repository.Description+\" \"+strings.Join(out[i].Topics, \" \")) == 0 {\n\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n\t\t\t}\n\t\t}\n\t}\n\treturn out\n}\n\nfunc insightMetadataMatchCount(question, metadata string) int {\n\twords := map[string]bool{}\n\tfor _, word := range explorationWords(metadata) {\n\t\twords[word] = true\n\t}\n\tcount := 0\n\tfor _, term := range explorationTerms(question) {\n\t\tif words[term] {\n\t\t\tcount++\n\t\t}\n\t}\n\treturn count\n}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "symbol": {
+          "status": "COMPLETE",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 2376,
+          "scope": [
+            {
+              "start": 83,
+              "end": 149
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 83,
+              "end": 149,
+              "text": "func selectInsightDiscoveryReferences(candidates []domain.InsightDiscoveredReference, maximum int, question ...string) []domain.InsightDiscoveredReference {\n\tout := append([]domain.InsightDiscoveredReference{}, candidates...)\n\tqueries, owners := map[string]bool{}, map[string]bool{}\n\tfor count := 0; count < maximum; count++ {\n\t\tbest, score := -1, [5]int{}\n\t\tfor i, candidate := range out {\n\t\t\tif candidate.Selected {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tgain := 0\n\t\t\tfor _, q := range candidate.QueryIDs {\n\t\t\t\tif !queries[q] {\n\t\t\t\t\tgain++\n\t\t\t\t}\n\t\t\t}\n\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n\t\t\t}\n\t\t\tif (len(question) == 0 || question[0] == \"\") && !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\tcurrent[1] = 1\n\t\t\t}\n\t\t\tif best < 0 || explorationScoreGreater(current, score) {\n\t\t\t\tbest, score = i, current\n\t\t\t}\n\t\t}\n\t\tif best < 0 {\n\t\t\tbreak\n\t\t}\n\t\tref := &out[best]\n\t\tref.Selected = true\n\t\tref.SelectionReasons = append([]string{}, ref.SelectionReasons...)\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"LITERAL_METADATA_QUESTION_MATCH\")\n\t\t}\n\t\tqueryGain, ownerGain := score[0] > 0, score[1] > 0\n\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\tqueryGain = score[1] > 0\n\t\t\townerGain = score[2] > 0\n\t\t}\n\t\tif queryGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_QUERY_COVERAGE\")\n\t\t}\n\t\tif ownerGain {\n\t\t\tref.SelectionReasons = append(ref.SelectionReasons, \"NEW_OWNER\")\n\t\t}\n\t\tfor _, q := range ref.QueryIDs {\n\t\t\tqueries[q] = true\n\t\t}\n\t\towners[strings.ToLower(ref.Repository.Owner)] = true\n\t}\n\tif len(question) > 0 && question[0] != \"\" {\n\t\tfor i := range out {\n\t\t\tif !out[i].Selected && insightMetadataMatchCount(question[0], out[i].Repository.Repo+\" \"+out[i].Repository.Description+\" \"+strings.Join(out[i].Topics, \" \")) == 0 {\n\t\t\t\tout[i].SelectionReasons = append(append([]string{}, out[i].SelectionReasons...), \"NO_METADATA_QUESTION_MATCH\")\n\t\t\t}\n\t\t}\n\t}\n\treturn out\n}\n"
+            }
+          ],
+          "omitted": [],
+          "candidates": [
+            {
+              "start": 83,
+              "end": 149
+            }
+          ],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+          "examined_bytes": 5730,
+          "excerpt_bytes": 488,
+          "scope": [
+            {
+              "start": 98,
+              "end": 107
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 98,
+              "end": 107,
+              "text": "\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "comparison-state",
+      "question": "Does BOTH_DECLARED establish semantic equivalence or verified target effect in CompareInsightBaseline?",
+      "path": "01_core/usecase/insight_comparison.go",
+      "budget": 2048,
+      "question_terms": [
+        "does",
+        "both",
+        "declared",
+        "establish",
+        "semantic",
+        "equivalence",
+        "verified",
+        "target",
+        "effect",
+        "compareinsightbaseline"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 1807,
+          "scope": [
+            {
+              "start": 1,
+              "end": 120
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 41,
+              "end": 56,
+              "text": "\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n\t}\n\tkinds := []domain.InsightObservationKind{domain.InsightStrategy, domain.InsightPrecondition, domain.InsightFailureMode, domain.InsightTradeoff, domain.InsightLimitation}\n\tfor _, provenance := range source.Provenance {\n\t\tfor _, class := range canonicalMechanismSet(request.Investigation.MechanismClasses) {\n\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 40
+            },
+            {
+              "start": 57,
+              "end": 120
+            }
+          ],
+          "required_ranges_covered": [
+            true,
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "PARTIAL",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 1968,
+          "scope": [
+            {
+              "start": 1,
+              "end": 120
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 51,
+              "end": 88,
+              "text": "\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n"
+            },
+            {
+              "start": 95,
+              "end": 97,
+              "text": "\tif source > 0 && target > 0 {\n\t\treturn \"BOTH_DECLARED\"\n\t}\n"
+            },
+            {
+              "start": 102,
+              "end": 102,
+              "text": "\t\treturn \"TARGET_ONLY\"\n"
+            },
+            {
+              "start": 91,
+              "end": 91,
+              "text": "\treturn report, nil\n"
+            },
+            {
+              "start": 99,
+              "end": 99,
+              "text": "\t\treturn \"SOURCE_ONLY\"\n"
+            },
+            {
+              "start": 104,
+              "end": 104,
+              "text": "\treturn \"NO_DECLARATIONS\"\n"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "text": "\tif err := ctx.Err(); err != nil {\n"
+            },
+            {
+              "start": 25,
+              "end": 25,
+              "text": "\traw, err := json.Marshal(request)\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 21
+            },
+            {
+              "start": 23,
+              "end": 24
+            },
+            {
+              "start": 26,
+              "end": 50
+            },
+            {
+              "start": 89,
+              "end": 90
+            },
+            {
+              "start": 92,
+              "end": 94
+            },
+            {
+              "start": 98,
+              "end": 98
+            },
+            {
+              "start": 100,
+              "end": 101
+            },
+            {
+              "start": 103,
+              "end": 103
+            },
+            {
+              "start": 105,
+              "end": 120
+            }
+          ],
+          "required_ranges_covered": [
+            false,
+            true
+          ],
+          "all_required_ranges_covered": false
+        },
+        "symbol": {
+          "status": "PARTIAL",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 2047,
+          "scope": [
+            {
+              "start": 18,
+              "end": 92
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 51,
+              "end": 88,
+              "text": "\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n"
+            },
+            {
+              "start": 91,
+              "end": 91,
+              "text": "\treturn report, nil\n"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "text": "\tif err := ctx.Err(); err != nil {\n"
+            },
+            {
+              "start": 25,
+              "end": 25,
+              "text": "\traw, err := json.Marshal(request)\n"
+            },
+            {
+              "start": 23,
+              "end": 23,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 31,
+              "end": 31,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 35,
+              "end": 35,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 20,
+              "end": 20,
+              "text": "\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 18,
+              "end": 19
+            },
+            {
+              "start": 21,
+              "end": 21
+            },
+            {
+              "start": 24,
+              "end": 24
+            },
+            {
+              "start": 26,
+              "end": 30
+            },
+            {
+              "start": 32,
+              "end": 34
+            },
+            {
+              "start": 36,
+              "end": 50
+            },
+            {
+              "start": 89,
+              "end": 90
+            },
+            {
+              "start": 92,
+              "end": 92
+            }
+          ],
+          "candidates": [
+            {
+              "start": 18,
+              "end": 92
+            }
+          ],
+          "required_ranges_covered": [
+            false,
+            true
+          ],
+          "all_required_ranges_covered": false
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 1288,
+          "scope": [
+            {
+              "start": 41,
+              "end": 46
+            },
+            {
+              "start": 72,
+              "end": 75
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 41,
+              "end": 46,
+              "text": "\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n"
+            },
+            {
+              "start": 72,
+              "end": 75,
+              "text": "\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "comparison-state",
+      "question": "Does BOTH_DECLARED establish semantic equivalence or verified target effect in CompareInsightBaseline?",
+      "path": "01_core/usecase/insight_comparison.go",
+      "budget": 4096,
+      "question_terms": [
+        "does",
+        "both",
+        "declared",
+        "establish",
+        "semantic",
+        "equivalence",
+        "verified",
+        "target",
+        "effect",
+        "compareinsightbaseline"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 1807,
+          "scope": [
+            {
+              "start": 1,
+              "end": 120
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 41,
+              "end": 56,
+              "text": "\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n\t}\n\tkinds := []domain.InsightObservationKind{domain.InsightStrategy, domain.InsightPrecondition, domain.InsightFailureMode, domain.InsightTradeoff, domain.InsightLimitation}\n\tfor _, provenance := range source.Provenance {\n\t\tfor _, class := range canonicalMechanismSet(request.Investigation.MechanismClasses) {\n\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 40
+            },
+            {
+              "start": 57,
+              "end": 120
+            }
+          ],
+          "required_ranges_covered": [
+            true,
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "PARTIAL",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 3664,
+          "scope": [
+            {
+              "start": 1,
+              "end": 120
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 51,
+              "end": 88,
+              "text": "\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n"
+            },
+            {
+              "start": 95,
+              "end": 97,
+              "text": "\tif source > 0 && target > 0 {\n\t\treturn \"BOTH_DECLARED\"\n\t}\n"
+            },
+            {
+              "start": 102,
+              "end": 102,
+              "text": "\t\treturn \"TARGET_ONLY\"\n"
+            },
+            {
+              "start": 119,
+              "end": 119,
+              "text": "\treturn domain.ValidationStep{Question: question + \" entre \" + source + \" e \" + target + \"?\", Observable: string(kind), SafeProcedure: \"Conferir os trechos referenciados e a política já declarada no alvo antes de propor alteração; registrar uma diferença concreta e planejar sua medição separadamente.\", PassCriterion: \"Diferença concreta e relevante à pergunta documentada com referências e plano de baseline/experimento.\", RejectCriterion: \"Declarações insuficientes, diferença irrelevante ou capacidade já atendida sem benefício adicional demonstrado.\", RelativeCost: \"LOW\", MissingEvidence: \"Interpretação comparativa, aplicabilidade e efeito no alvo ainda não verificados.\"}\n"
+            },
+            {
+              "start": 41,
+              "end": 47,
+              "text": "\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n\t}\n"
+            },
+            {
+              "start": 91,
+              "end": 91,
+              "text": "\treturn report, nil\n"
+            },
+            {
+              "start": 99,
+              "end": 99,
+              "text": "\t\treturn \"SOURCE_ONLY\"\n"
+            },
+            {
+              "start": 104,
+              "end": 104,
+              "text": "\treturn \"NO_DECLARATIONS\"\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 40
+            },
+            {
+              "start": 48,
+              "end": 50
+            },
+            {
+              "start": 89,
+              "end": 90
+            },
+            {
+              "start": 92,
+              "end": 94
+            },
+            {
+              "start": 98,
+              "end": 98
+            },
+            {
+              "start": 100,
+              "end": 101
+            },
+            {
+              "start": 103,
+              "end": 103
+            },
+            {
+              "start": 105,
+              "end": 118
+            },
+            {
+              "start": 120,
+              "end": 120
+            }
+          ],
+          "required_ranges_covered": [
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "symbol": {
+          "status": "PARTIAL",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 3046,
+          "scope": [
+            {
+              "start": 18,
+              "end": 92
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 51,
+              "end": 88,
+              "text": "\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n"
+            },
+            {
+              "start": 41,
+              "end": 47,
+              "text": "\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n\t}\n"
+            },
+            {
+              "start": 91,
+              "end": 91,
+              "text": "\treturn report, nil\n"
+            },
+            {
+              "start": 22,
+              "end": 22,
+              "text": "\tif err := ctx.Err(); err != nil {\n"
+            },
+            {
+              "start": 25,
+              "end": 25,
+              "text": "\traw, err := json.Marshal(request)\n"
+            },
+            {
+              "start": 23,
+              "end": 23,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 31,
+              "end": 31,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            },
+            {
+              "start": 35,
+              "end": 35,
+              "text": "\t\treturn domain.InsightComparisonReport{}, err\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 18,
+              "end": 21
+            },
+            {
+              "start": 24,
+              "end": 24
+            },
+            {
+              "start": 26,
+              "end": 30
+            },
+            {
+              "start": 32,
+              "end": 34
+            },
+            {
+              "start": 36,
+              "end": 40
+            },
+            {
+              "start": 48,
+              "end": 50
+            },
+            {
+              "start": 89,
+              "end": 90
+            },
+            {
+              "start": 92,
+              "end": 92
+            }
+          ],
+          "candidates": [
+            {
+              "start": 18,
+              "end": 92
+            }
+          ],
+          "required_ranges_covered": [
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 1288,
+          "scope": [
+            {
+              "start": 41,
+              "end": 46
+            },
+            {
+              "start": 72,
+              "end": 75
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 41,
+              "end": 46,
+              "text": "\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n"
+            },
+            {
+              "start": 72,
+              "end": 75,
+              "text": "\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "comparison-state",
+      "question": "Does BOTH_DECLARED establish semantic equivalence or verified target effect in CompareInsightBaseline?",
+      "path": "01_core/usecase/insight_comparison.go",
+      "budget": 12288,
+      "question_terms": [
+        "does",
+        "both",
+        "declared",
+        "establish",
+        "semantic",
+        "equivalence",
+        "verified",
+        "target",
+        "effect",
+        "compareinsightbaseline"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 1807,
+          "scope": [
+            {
+              "start": 1,
+              "end": 120
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 41,
+              "end": 56,
+              "text": "\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n\t}\n\tkinds := []domain.InsightObservationKind{domain.InsightStrategy, domain.InsightPrecondition, domain.InsightFailureMode, domain.InsightTradeoff, domain.InsightLimitation}\n\tfor _, provenance := range source.Provenance {\n\t\tfor _, class := range canonicalMechanismSet(request.Investigation.MechanismClasses) {\n\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 40
+            },
+            {
+              "start": 57,
+              "end": 120
+            }
+          ],
+          "required_ranges_covered": [
+            true,
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "COMPLETE",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 6096,
+          "scope": [
+            {
+              "start": 1,
+              "end": 120
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 1,
+              "end": 120,
+              "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_comparison.md\n * @layer L1\n * @updated 2026-10-28\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"context\"\n\t\"encoding/json\"\n)\n\nconst insightComparisonContract = \"insight-baseline-comparison-v1\"\n\n// CompareInsightBaseline groups supplied observations without inferring a semantic difference.\nfunc CompareInsightBaseline(ctx context.Context, request domain.InsightComparisonRequest) (domain.InsightComparisonReport, error) {\n\tif ctx == nil || request.SchemaVersion != \"1\" {\n\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightComparisonReport{}, err\n\t}\n\traw, err := json.Marshal(request)\n\tif err != nil || len(raw) > 2<<20 {\n\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n\t}\n\tsource, err := InvestigateSourceInsights(ctx, request.Investigation)\n\tif err != nil {\n\t\treturn domain.InsightComparisonReport{}, err\n\t}\n\tbaseline, located, err := normalizeInsightBaseline(request.TargetBaseline, request.Investigation.MechanismClasses)\n\tif err != nil {\n\t\treturn domain.InsightComparisonReport{}, err\n\t}\n\tidentity := insightHash(struct {\n\t\tContract, SourceInput, Catalog string\n\t\tBaseline                       *domain.InsightTargetBaseline\n\t}{insightComparisonContract, source.InputSHA256, source.CatalogSHA256, baseline})\n\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n\t}\n\tkinds := []domain.InsightObservationKind{domain.InsightStrategy, domain.InsightPrecondition, domain.InsightFailureMode, domain.InsightTradeoff, domain.InsightLimitation}\n\tfor _, provenance := range source.Provenance {\n\t\tfor _, class := range canonicalMechanismSet(request.Investigation.MechanismClasses) {\n\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n\t\t}\n\t}\n\treturn report, nil\n}\n\nfunc comparisonDeclarationStatus(source, target int) string {\n\tif source > 0 && target > 0 {\n\t\treturn \"BOTH_DECLARED\"\n\t}\n\tif source > 0 {\n\t\treturn \"SOURCE_ONLY\"\n\t}\n\tif target > 0 {\n\t\treturn \"TARGET_ONLY\"\n\t}\n\treturn \"NO_DECLARATIONS\"\n}\n\nfunc insightComparisonStep(kind domain.InsightObservationKind, source, target string) domain.ValidationStep {\n\tquestion := \"Como as estratégias declaradas se relacionam\"\n\tswitch kind {\n\tcase domain.InsightPrecondition:\n\t\tquestion = \"Quais condições operacionais precisam ser comparadas\"\n\tcase domain.InsightFailureMode:\n\t\tquestion = \"Como falhas, saturação e cancelamento são tratados\"\n\tcase domain.InsightTradeoff:\n\t\tquestion = \"Quais custos e compromissos precisam ser comparados\"\n\tcase domain.InsightLimitation:\n\t\tquestion = \"Quais limites das abordagens e evidências precisam ser conferidos\"\n\t}\n\treturn domain.ValidationStep{Question: question + \" entre \" + source + \" e \" + target + \"?\", Observable: string(kind), SafeProcedure: \"Conferir os trechos referenciados e a política já declarada no alvo antes de propor alteração; registrar uma diferença concreta e planejar sua medição separadamente.\", PassCriterion: \"Diferença concreta e relevante à pergunta documentada com referências e plano de baseline/experimento.\", RejectCriterion: \"Declarações insuficientes, diferença irrelevante ou capacidade já atendida sem benefício adicional demonstrado.\", RelativeCost: \"LOW\", MissingEvidence: \"Interpretação comparativa, aplicabilidade e efeito no alvo ainda não verificados.\"}\n}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "symbol": {
+          "status": "COMPLETE",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 4173,
+          "scope": [
+            {
+              "start": 18,
+              "end": 92
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 18,
+              "end": 92,
+              "text": "func CompareInsightBaseline(ctx context.Context, request domain.InsightComparisonRequest) (domain.InsightComparisonReport, error) {\n\tif ctx == nil || request.SchemaVersion != \"1\" {\n\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightComparisonReport{}, err\n\t}\n\traw, err := json.Marshal(request)\n\tif err != nil || len(raw) > 2<<20 {\n\t\treturn domain.InsightComparisonReport{}, domain.ErrInvalidRunInput\n\t}\n\tsource, err := InvestigateSourceInsights(ctx, request.Investigation)\n\tif err != nil {\n\t\treturn domain.InsightComparisonReport{}, err\n\t}\n\tbaseline, located, err := normalizeInsightBaseline(request.TargetBaseline, request.Investigation.MechanismClasses)\n\tif err != nil {\n\t\treturn domain.InsightComparisonReport{}, err\n\t}\n\tidentity := insightHash(struct {\n\t\tContract, SourceInput, Catalog string\n\t\tBaseline                       *domain.InsightTargetBaseline\n\t}{insightComparisonContract, source.InputSHA256, source.CatalogSHA256, baseline})\n\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n\t}\n\tkinds := []domain.InsightObservationKind{domain.InsightStrategy, domain.InsightPrecondition, domain.InsightFailureMode, domain.InsightTradeoff, domain.InsightLimitation}\n\tfor _, provenance := range source.Provenance {\n\t\tfor _, class := range canonicalMechanismSet(request.Investigation.MechanismClasses) {\n\t\t\tfor _, kind := range kinds {\n\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\treturn domain.InsightComparisonReport{}, err\n\t\t\t\t}\n\t\t\t\trow := domain.InsightComparisonRow{Source: provenance.Source, MechanismClass: class, Kind: kind, SourceObservationRefs: []string{}, TargetObservationRefs: []string{}, Gaps: []string{\"SEMANTIC_DIFFERENCE_NOT_ASSESSED\", \"TARGET_EFFECT_NOT_VERIFIED\"}}\n\t\t\t\tfor _, analysis := range source.SourceAnalyses {\n\t\t\t\t\tif analysis.Source == provenance.Source && analysis.CatalogDefinition.MechanismClass == class {\n\t\t\t\t\t\tfor _, observation := range analysis.Observations {\n\t\t\t\t\t\t\tif observation.Kind == kind {\n\t\t\t\t\t\t\t\trow.SourceObservationRefs = append(row.SourceObservationRefs, observation.ID)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tif located != nil {\n\t\t\t\t\tfor _, observation := range located.Observations {\n\t\t\t\t\t\tif observation.MechanismClass == class && observation.Kind == kind {\n\t\t\t\t\t\t\trow.TargetObservationRefs = append(row.TargetObservationRefs, observation.ID)\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n\t\t\t\tif len(row.SourceObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"SOURCE_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\tif len(row.TargetObservationRefs) == 0 {\n\t\t\t\t\trow.Gaps = append(row.Gaps, \"TARGET_OBSERVATION_NOT_DECLARED\")\n\t\t\t\t}\n\t\t\t\trow.NextStep = insightComparisonStep(kind, provenance.Source.Repository, source.Target.Name)\n\t\t\t\trow.ID = \"cmp_\" + insightHash(struct {\n\t\t\t\t\tInput string\n\t\t\t\t\tRow   domain.InsightComparisonRow\n\t\t\t\t}{identity, row})\n\t\t\t\treport.Comparisons = append(report.Comparisons, row)\n\t\t\t}\n\t\t}\n\t}\n\treturn report, nil\n}\n"
+            }
+          ],
+          "omitted": [],
+          "candidates": [
+            {
+              "start": 18,
+              "end": 92
+            }
+          ],
+          "required_ranges_covered": [
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+          "examined_bytes": 6096,
+          "excerpt_bytes": 1288,
+          "scope": [
+            {
+              "start": 41,
+              "end": 46
+            },
+            {
+              "start": 72,
+              "end": 75
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 41,
+              "end": 46,
+              "text": "\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),\n"
+            },
+            {
+              "start": 72,
+              "end": 75,
+              "text": "\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true,
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "neighborhood-frontier",
+      "question": "How does ExpandInsightNeighborhood select the frontier before executing the followup queue and completing the report?",
+      "path": "01_core/usecase/insight_neighborhood.go",
+      "budget": 2048,
+      "question_terms": [
+        "does",
+        "expandinsightneighborhood",
+        "select",
+        "frontier",
+        "before",
+        "executing",
+        "followup",
+        "queue",
+        "completing",
+        "report"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 677,
+          "scope": [
+            {
+              "start": 1,
+              "end": 54
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 33,
+              "end": 48,
+              "text": "\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 32
+            },
+            {
+              "start": 49,
+              "end": 54
+            }
+          ],
+          "required_ranges_covered": [
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "COMPLETE",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 1840,
+          "scope": [
+            {
+              "start": 1,
+              "end": 54
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 1,
+              "end": 54,
+              "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_neighborhood.md\n * @layer L1\n * @updated 2026-10-29\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"context\"\n)\n\nfunc ExpandInsightNeighborhood(ctx context.Context, request domain.InsightNeighborhoodRequest, bindings []domain.InsightSiteBinding) (domain.InsightSiteReport, error) {\n\tif ctx == nil {\n\t\treturn domain.InsightSiteReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tadmission, err := admitInsightNeighborhood(request)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\trequest = admission.Request\n\tplan, err := PlanInsightSites(neighborhoodSiteRequest(request), bindings)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tplan.SchedulingPolicy, plan.ID = \"memory-neighborhood-v1\", \"\"\n\tplan.ID = \"site_plan_\" + insightHash(plan)\n\tctx, stop, err := domain.ExecutionTimeout(ctx, plan.Request.Discovery.TotalTimeout)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "symbol": {
+          "status": "COMPLETE",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 1639,
+          "scope": [
+            {
+              "start": 14,
+              "end": 54
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 14,
+              "end": 54,
+              "text": "func ExpandInsightNeighborhood(ctx context.Context, request domain.InsightNeighborhoodRequest, bindings []domain.InsightSiteBinding) (domain.InsightSiteReport, error) {\n\tif ctx == nil {\n\t\treturn domain.InsightSiteReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tadmission, err := admitInsightNeighborhood(request)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\trequest = admission.Request\n\tplan, err := PlanInsightSites(neighborhoodSiteRequest(request), bindings)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tplan.SchedulingPolicy, plan.ID = \"memory-neighborhood-v1\", \"\"\n\tplan.ID = \"site_plan_\" + insightHash(plan)\n\tctx, stop, err := domain.ExecutionTimeout(ctx, plan.Request.Discovery.TotalTimeout)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n}\n"
+            }
+          ],
+          "omitted": [],
+          "candidates": [
+            {
+              "start": 14,
+              "end": 54
+            }
+          ],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 333,
+          "scope": [
+            {
+              "start": 47,
+              "end": 53
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 47,
+              "end": 53,
+              "text": "\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "neighborhood-frontier",
+      "question": "How does ExpandInsightNeighborhood select the frontier before executing the followup queue and completing the report?",
+      "path": "01_core/usecase/insight_neighborhood.go",
+      "budget": 4096,
+      "question_terms": [
+        "does",
+        "expandinsightneighborhood",
+        "select",
+        "frontier",
+        "before",
+        "executing",
+        "followup",
+        "queue",
+        "completing",
+        "report"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 677,
+          "scope": [
+            {
+              "start": 1,
+              "end": 54
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 33,
+              "end": 48,
+              "text": "\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 32
+            },
+            {
+              "start": 49,
+              "end": 54
+            }
+          ],
+          "required_ranges_covered": [
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "COMPLETE",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 1840,
+          "scope": [
+            {
+              "start": 1,
+              "end": 54
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 1,
+              "end": 54,
+              "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_neighborhood.md\n * @layer L1\n * @updated 2026-10-29\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"context\"\n)\n\nfunc ExpandInsightNeighborhood(ctx context.Context, request domain.InsightNeighborhoodRequest, bindings []domain.InsightSiteBinding) (domain.InsightSiteReport, error) {\n\tif ctx == nil {\n\t\treturn domain.InsightSiteReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tadmission, err := admitInsightNeighborhood(request)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\trequest = admission.Request\n\tplan, err := PlanInsightSites(neighborhoodSiteRequest(request), bindings)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tplan.SchedulingPolicy, plan.ID = \"memory-neighborhood-v1\", \"\"\n\tplan.ID = \"site_plan_\" + insightHash(plan)\n\tctx, stop, err := domain.ExecutionTimeout(ctx, plan.Request.Discovery.TotalTimeout)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "symbol": {
+          "status": "COMPLETE",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 1639,
+          "scope": [
+            {
+              "start": 14,
+              "end": 54
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 14,
+              "end": 54,
+              "text": "func ExpandInsightNeighborhood(ctx context.Context, request domain.InsightNeighborhoodRequest, bindings []domain.InsightSiteBinding) (domain.InsightSiteReport, error) {\n\tif ctx == nil {\n\t\treturn domain.InsightSiteReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tadmission, err := admitInsightNeighborhood(request)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\trequest = admission.Request\n\tplan, err := PlanInsightSites(neighborhoodSiteRequest(request), bindings)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tplan.SchedulingPolicy, plan.ID = \"memory-neighborhood-v1\", \"\"\n\tplan.ID = \"site_plan_\" + insightHash(plan)\n\tctx, stop, err := domain.ExecutionTimeout(ctx, plan.Request.Discovery.TotalTimeout)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n}\n"
+            }
+          ],
+          "omitted": [],
+          "candidates": [
+            {
+              "start": 14,
+              "end": 54
+            }
+          ],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 333,
+          "scope": [
+            {
+              "start": 47,
+              "end": 53
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 47,
+              "end": 53,
+              "text": "\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    },
+    {
+      "case": "neighborhood-frontier",
+      "question": "How does ExpandInsightNeighborhood select the frontier before executing the followup queue and completing the report?",
+      "path": "01_core/usecase/insight_neighborhood.go",
+      "budget": 12288,
+      "question_terms": [
+        "does",
+        "expandinsightneighborhood",
+        "select",
+        "frontier",
+        "before",
+        "executing",
+        "followup",
+        "queue",
+        "completing",
+        "report"
+      ],
+      "arms": {
+        "current": {
+          "status": "PARTIAL",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 677,
+          "scope": [
+            {
+              "start": 1,
+              "end": 54
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 33,
+              "end": 48,
+              "text": "\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n"
+            }
+          ],
+          "omitted": [
+            {
+              "start": 1,
+              "end": 32
+            },
+            {
+              "start": 49,
+              "end": 54
+            }
+          ],
+          "required_ranges_covered": [
+            false
+          ],
+          "all_required_ranges_covered": false
+        },
+        "file": {
+          "status": "COMPLETE",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 1840,
+          "scope": [
+            {
+              "start": 1,
+              "end": 54
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 1,
+              "end": 54,
+              "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_neighborhood.md\n * @layer L1\n * @updated 2026-10-29\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"context\"\n)\n\nfunc ExpandInsightNeighborhood(ctx context.Context, request domain.InsightNeighborhoodRequest, bindings []domain.InsightSiteBinding) (domain.InsightSiteReport, error) {\n\tif ctx == nil {\n\t\treturn domain.InsightSiteReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tadmission, err := admitInsightNeighborhood(request)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\trequest = admission.Request\n\tplan, err := PlanInsightSites(neighborhoodSiteRequest(request), bindings)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tplan.SchedulingPolicy, plan.ID = \"memory-neighborhood-v1\", \"\"\n\tplan.ID = \"site_plan_\" + insightHash(plan)\n\tctx, stop, err := domain.ExecutionTimeout(ctx, plan.Request.Discovery.TotalTimeout)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n}\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "symbol": {
+          "status": "COMPLETE",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 1639,
+          "scope": [
+            {
+              "start": 14,
+              "end": 54
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 14,
+              "end": 54,
+              "text": "func ExpandInsightNeighborhood(ctx context.Context, request domain.InsightNeighborhoodRequest, bindings []domain.InsightSiteBinding) (domain.InsightSiteReport, error) {\n\tif ctx == nil {\n\t\treturn domain.InsightSiteReport{}, domain.ErrInvalidRunInput\n\t}\n\tif err := ctx.Err(); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tadmission, err := admitInsightNeighborhood(request)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\trequest = admission.Request\n\tplan, err := PlanInsightSites(neighborhoodSiteRequest(request), bindings)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tplan.SchedulingPolicy, plan.ID = \"memory-neighborhood-v1\", \"\"\n\tplan.ID = \"site_plan_\" + insightHash(plan)\n\tctx, stop, err := domain.ExecutionTimeout(ctx, plan.Request.Discovery.TotalTimeout)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\tdefer stop()\n\treport := newInsightNeighborhoodReport(plan, request.Input.ID)\n\tbeginInsightExplorationMemory(&report)\n\tif err := prepareInsightNeighborhoodContext(&report); err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\torder := prepareInsightNeighborhoodLeads(&report, admission.Origins)\n\tbyID := map[string]domain.InsightSiteBinding{}\n\tfor _, binding := range bindings {\n\t\tbyID[binding.Connector.Capabilities().ID] = binding\n\t}\n\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n}\n"
+            }
+          ],
+          "omitted": [],
+          "candidates": [
+            {
+              "start": 14,
+              "end": 54
+            }
+          ],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        },
+        "range": {
+          "status": "COMPLETE",
+          "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+          "examined_bytes": 1840,
+          "excerpt_bytes": 333,
+          "scope": [
+            {
+              "start": 47,
+              "end": 53
+            }
+          ],
+          "excerpts": [
+            {
+              "start": 47,
+              "end": 53,
+              "text": "\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err\n"
+            }
+          ],
+          "omitted": [],
+          "required_ranges_covered": [
+            true
+          ],
+          "all_required_ranges_covered": true
+        }
+      }
+    }
+  ],
+  "scope": "Four hand-labelled cases in known Bateia, no holdout or independent judgment. Range is privileged oracle. Complete means scope covered, never semantic sufficiency."
+}

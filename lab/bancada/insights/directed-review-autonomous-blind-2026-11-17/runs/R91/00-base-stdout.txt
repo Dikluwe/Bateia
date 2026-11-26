@@ -1,0 +1,144 @@
+{
+  "schema_version": "insight-directed-report-v1",
+  "request_sha256": "e900c397dbd1c00fd7824139180745f2546c92c36ce4506a39c7f657c9d07eb0",
+  "previous_context_id": null,
+  "round_index": 1,
+  "execution_state": "COMPLETED",
+  "stop_reason": "TARGETS_PROCESSED",
+  "context": {
+    "schema_version": "insight-directed-context-v1",
+    "header": {
+      "policy_id": "offline-go-whole-gaps-v1",
+      "repository": {
+        "owner": "Dikluwe",
+        "repo": "Bateia",
+        "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+      },
+      "source_manifest": [
+        {
+          "path": "03_infra/vfs/memory_vfs.go",
+          "content_sha256": "c336d9d467dc0444cf3c9baf63d19b645f9b8d50ac0fdced3b83afa0bfff5151",
+          "size_bytes": 1425
+        }
+      ],
+      "source_id": "dsource_2bb4d7c10c4334237ff27b63ecf578ab7ae0e431a11ef19cd91670771c94c47c",
+      "root_question": "Does the in-memory VFS isolate stored data from caller mutation on write and read, what does listing expose, and which persistence or concurrency guarantees are actually visible?",
+      "session_limits": {
+        "total_bytes": 16384,
+        "total_excerpts": 64,
+        "total_scopes": 32,
+        "rounds": 6
+      },
+      "seed": null
+    },
+    "rounds": [
+      {
+        "index": 1,
+        "parent_context_id": null,
+        "request_sha256": "e900c397dbd1c00fd7824139180745f2546c92c36ce4506a39c7f657c9d07eb0",
+        "operation": "start",
+        "intent": {
+          "question": "Does the in-memory VFS isolate stored data from caller mutation on write and read, what does listing expose, and which persistence or concurrency guarantees are actually visible?",
+          "focus_question": "Initial shared file prefix only.",
+          "gap": "Question implementation is not delivered.",
+          "completion_condition": "Retain prefix, do not infer behavior."
+        },
+        "targets": [
+          {
+            "end_line": 6,
+            "kind": "range",
+            "path": "03_infra/vfs/memory_vfs.go",
+            "start_line": 1
+          }
+        ],
+        "budget": {
+          "additional_bytes": 2048,
+          "new_excerpts": 8,
+          "parse_bytes": 262144,
+          "ast_nodes": 30000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_ccb34dd24910e7bed4bfcdf5265ee0822bc70fbd3ad915191445538c5198a73e",
+            "kind": "RANGE",
+            "path": "03_infra/vfs/memory_vfs.go",
+            "content_sha256": "c336d9d467dc0444cf3c9baf63d19b645f9b8d50ac0fdced3b83afa0bfff5151",
+            "start_line": 1,
+            "end_line": 6,
+            "name": null,
+            "receiver": null,
+            "method": "EXPLICIT_RANGE"
+          }
+        ],
+        "excerpts_added": [
+          {
+            "id": "dex_3df4efea06d2994a4e1458e7d2184e1372d13395eeaa32b2b6869d2a0ef4435c",
+            "path": "03_infra/vfs/memory_vfs.go",
+            "content_sha256": "c336d9d467dc0444cf3c9baf63d19b645f9b8d50ac0fdced3b83afa0bfff5151",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/vfs/memory_vfs.md\n * @layer L3\n * @updated 2026-08-08\n */\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 123,
+          "total_excerpt_bytes": 123,
+          "new_excerpts": 1,
+          "total_excerpts": 1,
+          "new_scopes": 1,
+          "total_scopes": 1
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_ccb34dd24910e7bed4bfcdf5265ee0822bc70fbd3ad915191445538c5198a73e",
+            "excerpt_ids": [
+              "dex_3df4efea06d2994a4e1458e7d2184e1372d13395eeaa32b2b6869d2a0ef4435c"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      }
+    ],
+    "id": "dctx_3be15eaac94c5ad5fd25536047bbafa9761a2a23ae85491a693bb52936d7fb59"
+  },
+  "scope_coverage": [
+    {
+      "scope_id": "dscope_ccb34dd24910e7bed4bfcdf5265ee0822bc70fbd3ad915191445538c5198a73e",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ],
+  "target_results": [
+    {
+      "target_index": 0,
+      "status": "COMPLETE",
+      "scope_id": "dscope_ccb34dd24910e7bed4bfcdf5265ee0822bc70fbd3ad915191445538c5198a73e",
+      "excerpt_ids": [
+        "dex_3df4efea06d2994a4e1458e7d2184e1372d13395eeaa32b2b6869d2a0ef4435c"
+      ],
+      "candidates": [],
+      "candidates_truncated": false,
+      "reason": "TARGETS_PROCESSED"
+    }
+  ],
+  "costs": {
+    "new_excerpt_bytes": 123,
+    "total_excerpt_bytes": 123,
+    "new_excerpts": 1,
+    "total_excerpts": 1,
+    "new_scopes": 1,
+    "total_scopes": 1,
+    "source_bytes_validated": 1425,
+    "parse_bytes": 0,
+    "ast_nodes": 0
+  },
+  "semantic_state": "NOT_ASSESSED",
+  "effect_state": "UNVERIFIED"
+}

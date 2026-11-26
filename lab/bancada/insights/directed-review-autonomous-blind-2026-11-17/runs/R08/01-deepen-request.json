@@ -1,0 +1,167 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "extend",
+  "source": {
+    "repository": {
+      "owner": "Dikluwe",
+      "repo": "Bateia",
+      "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+    },
+    "files": [
+      {
+        "path": "01_core/usecase/insight_neighborhood_sources.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_neighborhood_sources.md\n * @layer L1\n * @updated 2026-11-08\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n)\n\nfunc insightNeighborhoodOrigins(input domain.InsightSiteReport) ([]insightLeadOrigin, error) {\n\torigins := []insightLeadOrigin{}\n\tseen, total := map[string]bool{}, 0\n\tadd := func(identity domain.ProductIdentity, id string, bundle domain.EvidenceBundle, receipt *domain.InsightReadmeReceipt) error {\n\t\tentry := insightMemoryFind(input.ExplorationMemory, identity)\n\t\tif entry == nil || entry.LastRead == nil || !validInsightMemoryIdentity(identity) || seen[entry.ID] || len(bundle.Items) != 1 || validateEvidenceBundle(bundle) != nil || receipt == nil {\n\t\t\treturn domain.ErrIntegrity\n\t\t}\n\t\titem := bundle.Items[0]\n\t\tobservation := domain.InsightReadObservation{Source: bundle.Repository, Path: item.Path, ContentHash: item.ContentHash}\n\t\tif !validInsightMemoryObservation(identity, observation) || *entry.LastRead != observation || item.Kind != domain.EvidenceDocumentation || len(item.Content) > 32<<10 || int(bundle.BytesRead) != len(item.Content) || receipt.Status != \"COLLECTED\" || receipt.Source != bundle.Repository || receipt.Path != item.Path || receipt.Bytes != len(item.Content) || receipt.ReferenceID != id || receipt.Scope != \"ROOT_README_ONLY\" {\n\t\t\treturn domain.ErrIntegrity\n\t\t}\n\t\ttotal += len(item.Content)\n\t\tif len(origins) >= 8 || total > 128<<10 {\n\t\t\treturn domain.ErrInvalidRunInput\n\t\t}\n\t\tseen[entry.ID] = true\n\t\torigins = append(origins, insightLeadOrigin{candidate: domain.InsightSiteCandidate{ID: id, Product: domain.ProductCandidate{Identity: identity}}, bundle: bundle})\n\t\treturn nil\n\t}\n\treceiptFor := func(id, connector string) *domain.InsightReadmeReceipt {\n\t\tfor _, r := range input.Readmes {\n\t\t\tif r.CandidateID == id && r.ConnectorID == connector && r.Status == \"COLLECTED\" {\n\t\t\t\treturn r.Receipt\n\t\t\t}\n\t\t}\n\t\treturn nil\n\t}\n\tfor _, bundle := range input.Bundles {\n\t\tvar candidate *domain.InsightSiteCandidate\n\t\tfor i := range input.Candidates {\n\t\t\tc := &input.Candidates[i]\n\t\t\tif c.Selected && c.Product.Identity.ConnectorID == domain.ConnectorGitHubCatalog && c.Product.Identity.ExternalID == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo {\n\t\t\t\tcandidate = c\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif candidate == nil || add(candidate.Product.Identity, candidate.ID, bundle, receiptFor(candidate.ID, domain.ConnectorGitHubCatalog)) != nil {\n\t\t\treturn nil, domain.ErrIntegrity\n\t\t}\n\t}\n\tfor _, scoped := range input.SiteContexts {\n\t\tif err := add(scoped.Identity, scoped.CandidateID, scoped.Bundle, receiptFor(scoped.CandidateID, scoped.Identity.ConnectorID)); err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t}\n\tfor _, follow := range input.Followups {\n\t\tif follow.Bundle == nil {\n\t\t\tif follow.Status == \"COLLECTED\" {\n\t\t\t\treturn nil, domain.ErrIntegrity\n\t\t\t}\n\t\t\tcontinue\n\t\t}\n\t\tif follow.Status != \"COLLECTED\" || follow.EntryID != insightMemoryEntryID(follow.Identity) {\n\t\t\treturn nil, domain.ErrIntegrity\n\t\t}\n\t\tif err := add(follow.Identity, follow.EntryID, *follow.Bundle, follow.Receipt); err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t}\n\treturn origins, nil\n}\n\n// validateInsightNeighborhoodReceipts closes the reverse edge of the historical\n// origin validator: every primary collected receipt must own exactly one bundle.\nfunc validateInsightNeighborhoodReceipts(input domain.InsightSiteReport) error {\n\tvalidText := func(bundle domain.EvidenceBundle) bool {\n\t\tfor _, item := range bundle.Items {\n\t\t\tif !validInsightReadmeText(item.Content) {\n\t\t\t\treturn false\n\t\t\t}\n\t\t}\n\t\treturn true\n\t}\n\tfor _, bundle := range input.Bundles {\n\t\tif !validText(bundle) {\n\t\t\treturn domain.ErrIntegrity\n\t\t}\n\t}\n\tfor _, scoped := range input.SiteContexts {\n\t\tif !validText(scoped.Bundle) {\n\t\t\treturn domain.ErrIntegrity\n\t\t}\n\t}\n\tfor _, follow := range input.Followups {\n\t\tif follow.Bundle != nil && !validText(*follow.Bundle) {\n\t\t\treturn domain.ErrIntegrity\n\t\t}\n\t}\n\ttype receiptKey struct{ connector, candidate string }\n\tseen := map[receiptKey]bool{}\n\tfor _, r := range input.Readmes {\n\t\tinnerCollected := r.Receipt != nil && r.Receipt.Status == \"COLLECTED\"\n\t\tif r.Status != \"COLLECTED\" && !innerCollected {\n\t\t\tcontinue\n\t\t}\n\t\tkey := receiptKey{r.ConnectorID, r.CandidateID}\n\t\tif r.Status != \"COLLECTED\" || !innerCollected || seen[key] {\n\t\t\treturn domain.ErrIntegrity\n\t\t}\n\t\tseen[key] = true\n\t\tmatches := 0\n\t\tif r.ConnectorID == domain.ConnectorGitHubCatalog {\n\t\t\tfor _, bundle := range input.Bundles {\n\t\t\t\tfor _, candidate := range input.Candidates {\n\t\t\t\t\tif candidate.Selected && candidate.ID == r.CandidateID && candidate.Product.Identity.ConnectorID == r.ConnectorID && candidate.Product.Identity.ExternalID == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo {\n\t\t\t\t\t\tmatches++\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tfor _, scoped := range input.SiteContexts {\n\t\t\tif scoped.CandidateID == r.CandidateID && scoped.Identity.ConnectorID == r.ConnectorID {\n\t\t\t\tmatches++\n\t\t\t}\n\t\t}\n\t\tif matches != 1 {\n\t\t\treturn domain.ErrIntegrity\n\t\t}\n\t}\n\treturn nil\n}\n",
+        "content_sha256": "acd3ebe4065052bce5e99fb498a022411d46b6d6929616d15260c068ec1cccba"
+      },
+      {
+        "path": "01_core/usecase/insight_neighborhood_plan.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_neighborhood_plan.md\n * @layer L1\n * @updated 2026-11-08\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"encoding/json\"\n)\n\ntype insightNeighborhoodAdmission struct {\n\tRequest domain.InsightNeighborhoodRequest\n\tOrigins []insightLeadOrigin\n}\n\n// ValidateInsightNeighborhood admits declared history, without authenticating it.\nfunc ValidateInsightNeighborhood(request domain.InsightNeighborhoodRequest) (domain.InsightNeighborhoodRequest, error) {\n\tadmission, err := admitInsightNeighborhood(request)\n\treturn admission.Request, err\n}\n\nfunc admitInsightNeighborhood(request domain.InsightNeighborhoodRequest) (insightNeighborhoodAdmission, error) {\n\traw, err := json.Marshal(request.Input)\n\tif err != nil || len(raw) > 4<<20 {\n\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t}\n\tvar input domain.InsightSiteReport\n\tif json.Unmarshal(raw, &input) != nil || input.SchemaVersion != \"insight-site-discovery-v1\" || input.ExplorationMemory == nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t}\n\tid := input.ID\n\tinput.ID = \"\"\n\tif id != \"site_discovery_\"+insightHash(input) {\n\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrIntegrity\n\t}\n\tinput.ID = id\n\toriginal, err := ValidateInsightExplorationMemory(input.ExplorationMemory)\n\tif err != nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t}\n\tinput.ExplorationMemory = &original\n\tif err := validateInsightNeighborhoodReceipts(input); err != nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t}\n\torigins, err := insightNeighborhoodOrigins(input)\n\tif err != nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t}\n\tmemory := original\n\tif request.Memory != nil {\n\t\tmemory, err = ValidateInsightExplorationMemory(request.Memory)\n\t\tif err != nil {\n\t\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t\t}\n\t\tif memory.Generation < original.Generation {\n\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t}\n\t\tfor _, entry := range original.Entries {\n\t\t\tif insightMemoryFind(&memory, entry.Identity) == nil {\n\t\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t\t}\n\t\t}\n\t}\n\tif request.AllTrails && request.Focus != \"\" {\n\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t}\n\tif request.Focus == \"\" && !request.AllTrails && input.Neighborhood != nil && input.Neighborhood.Focus != nil {\n\t\trequest.Focus = input.Neighborhood.Focus.CanonicalURL\n\t}\n\tif request.Focus != \"\" {\n\t\tfound := false\n\t\tidentity, _ := insightLeadTarget(request.Focus)\n\t\tfor _, entry := range memory.Entries {\n\t\t\tif entry.ID == request.Focus || entry.Identity == identity {\n\t\t\t\tif entry.State == \"DISCARDED\" {\n\t\t\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t\t\t}\n\t\t\t\ttarget := insightNeighborhoodAliasTarget(&memory, entry.Identity)\n\t\t\t\tif canonical := insightMemoryFind(&memory, target); canonical != nil && canonical.State == \"DISCARDED\" {\n\t\t\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t\t\t}\n\t\t\t\trequest.Focus, found = target.CanonicalURL, true\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif !found {\n\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t}\n\t}\n\tif err := validateInsightMemoryAdvance(memory); err != nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t}\n\trequest.Input, request.Memory = input, &memory\n\toptions := neighborhoodSiteRequest(request)\n\toptions, err = ValidateInsightSiteOptions(options)\n\tif err != nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t}\n\trequest.Memory, request.FollowLinks = options.Memory, options.FollowLinks\n\trequest.MaxPassages = options.Discovery.MaxPassages\n\trequest.TotalTimeout, request.AttemptTimeout = options.Discovery.TotalTimeout, options.Discovery.AttemptTimeout\n\treturn insightNeighborhoodAdmission{Request: request, Origins: origins}, nil\n}\n\nfunc neighborhoodSiteRequest(request domain.InsightNeighborhoodRequest) domain.InsightSiteRequest {\n\toptions := request.Input.Plan.Request\n\toptions.Memory = request.Memory\n\tif request.FollowLinks != nil {\n\t\toptions.FollowLinks = request.FollowLinks\n\t}\n\tif request.MaxPassages != 0 {\n\t\toptions.Discovery.MaxPassages = request.MaxPassages\n\t}\n\tif request.TotalTimeout != 0 {\n\t\toptions.Discovery.TotalTimeout = request.TotalTimeout\n\t}\n\tif request.AttemptTimeout != 0 {\n\t\toptions.Discovery.AttemptTimeout = request.AttemptTimeout\n\t}\n\treturn options\n}\n",
+        "content_sha256": "856ddfae805959eebf1feb4e4b9ffafeaa8d4897afb4f47952ed9f76f10d93f3"
+      },
+      {
+        "path": "01_core/usecase/insight_neighborhood_frontier.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_neighborhood_frontier.md\n * @layer L1\n * @updated 2026-10-29\n */\npackage usecase\n\nimport \"bateia/01_core/domain\"\n\nfunc insightNeighborhoodDistances(report *domain.InsightSiteReport, focus string) map[string]int {\n\tif focus == \"\" {\n\t\treturn nil\n\t}\n\tchildren := map[string][]domain.ProductIdentity{}\n\tadd := func(lead domain.InsightReferenceLead) {\n\t\tsource := insightNeighborhoodAliasTarget(report.ExplorationMemory, lead.SourceIdentity)\n\t\ttarget := insightNeighborhoodAliasTarget(report.ExplorationMemory, lead.Target)\n\t\tkey := insightMemoryKey(source)\n\t\tchildren[key] = append(children[key], target)\n\t}\n\tvar root domain.ProductIdentity\n\tfor _, entry := range report.ExplorationMemory.Entries {\n\t\tif entry.Lead != nil {\n\t\t\tadd(*entry.Lead)\n\t\t}\n\t\tif entry.Identity.CanonicalURL == focus {\n\t\t\troot = entry.Identity\n\t\t}\n\t}\n\treport.Neighborhood.Focus = &root\n\tfor _, lead := range report.ReferenceLeads {\n\t\tadd(lead)\n\t}\n\treachable := map[string]int{insightMemoryKey(root): 0}\n\tqueue := []domain.ProductIdentity{root}\n\tfor len(queue) > 0 {\n\t\tparent := queue[0]\n\t\tqueue = queue[1:]\n\t\tentry := insightMemoryFind(report.ExplorationMemory, parent)\n\t\tif entry == nil || entry.State == \"DISCARDED\" {\n\t\t\tcontinue\n\t\t}\n\t\tstatus, _ := insightNeighborhoodAliasDisposition(report.ExplorationMemory, *entry)\n\t\tif status == \"ALIAS_STATE_CONFLICT\" {\n\t\t\tcontinue\n\t\t}\n\t\tfor _, child := range children[insightMemoryKey(parent)] {\n\t\t\tkey := insightMemoryKey(child)\n\t\t\tif _, seen := reachable[key]; !seen && insightMemoryFind(report.ExplorationMemory, child) != nil {\n\t\t\t\treachable[key] = reachable[insightMemoryKey(parent)] + 1\n\t\t\t\tqueue = append(queue, child)\n\t\t\t}\n\t\t}\n\t}\n\treturn reachable\n}\n\nfunc insightNeighborhoodFrontier(report *domain.InsightSiteReport, focus string, bindings map[string]domain.InsightSiteBinding, order map[string]int) ([]domain.InsightMemoryEntry, map[string]int) {\n\treachable := insightNeighborhoodDistances(report, focus)\n\tall := []domain.InsightMemoryEntry{}\n\tvar distances map[string]int\n\tif focus != \"\" {\n\t\tdistances = map[string]int{}\n\t}\n\tfor _, entry := range report.ExplorationMemory.Entries {\n\t\tif entry.State != \"PENDING\" {\n\t\t\tcontinue\n\t\t}\n\t\ttarget := insightNeighborhoodAliasTarget(report.ExplorationMemory, entry.Identity)\n\t\tdistance, known := reachable[insightMemoryKey(target)]\n\t\tif focus != \"\" && !known {\n\t\t\tcontinue\n\t\t}\n\t\tall = append(all, entry)\n\t\tif distances != nil {\n\t\t\tdistances[entry.ID] = distance\n\t\t}\n\t}\n\treturn selectInsightNeighborhoodNeighbors(report, bindings, all, order, distances), distances\n}\n\nfunc prepareInsightNeighborhoodLeads(report *domain.InsightSiteReport, origins []insightLeadOrigin) map[string]int {\n\tactiveOrigins := []insightLeadOrigin{}\n\tfor _, origin := range origins {\n\t\tif entry := insightMemoryFind(report.ExplorationMemory, origin.candidate.Product.Identity); entry != nil && entry.State != \"DISCARDED\" {\n\t\t\tactiveOrigins = append(activeOrigins, origin)\n\t\t}\n\t}\n\tknown := map[string]bool{}\n\tfor _, entry := range report.ExplorationMemory.Entries {\n\t\tif entry.State == \"EXAMINED\" || entry.State == \"DISCARDED\" {\n\t\t\tknown[insightMemoryKey(entry.Identity)] = true\n\t\t}\n\t}\n\tfor _, origin := range origins {\n\t\tknown[insightMemoryKey(origin.candidate.Product.Identity)] = true\n\t}\n\tderiveInsightReferenceLeads(report, activeOrigins, known)\n\treturn rememberInsightReferenceLeads(report)\n}\n",
+        "content_sha256": "8b408d1792be26b73b6c3d5d2d1421ac41ec70caa2299c4cc6fc601d8e372848"
+      }
+    ]
+  },
+  "seed": null,
+  "previous": {
+    "schema_version": "insight-directed-context-v1",
+    "header": {
+      "policy_id": "offline-go-whole-gaps-v1",
+      "repository": {
+        "owner": "Dikluwe",
+        "repo": "Bateia",
+        "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+      },
+      "source_manifest": [
+        {
+          "path": "01_core/usecase/insight_neighborhood_frontier.go",
+          "content_sha256": "8b408d1792be26b73b6c3d5d2d1421ac41ec70caa2299c4cc6fc601d8e372848",
+          "size_bytes": 3413
+        },
+        {
+          "path": "01_core/usecase/insight_neighborhood_plan.go",
+          "content_sha256": "856ddfae805959eebf1feb4e4b9ffafeaa8d4897afb4f47952ed9f76f10d93f3",
+          "size_bytes": 4610
+        },
+        {
+          "path": "01_core/usecase/insight_neighborhood_sources.go",
+          "content_sha256": "acd3ebe4065052bce5e99fb498a022411d46b6d6929616d15260c068ec1cccba",
+          "size_bytes": 5016
+        }
+      ],
+      "source_id": "dsource_5dc9453bece1a8e03c4a84ea4143a144942eba19d5237e9f81d7886f86bcac54",
+      "root_question": "What makes neighborhood source origins and read receipts admissible, how do inconsistent receipts fail, and do accepted receipts establish authenticity or complete source coverage?",
+      "session_limits": {
+        "total_bytes": 16384,
+        "total_excerpts": 64,
+        "total_scopes": 32,
+        "rounds": 6
+      },
+      "seed": null
+    },
+    "rounds": [
+      {
+        "index": 1,
+        "parent_context_id": null,
+        "request_sha256": "984ce4ebdf319582927c277e5af543c2d8b79b6c3b3ae2c414475b6ae3150705",
+        "operation": "start",
+        "intent": {
+          "question": "What makes neighborhood source origins and read receipts admissible, how do inconsistent receipts fail, and do accepted receipts establish authenticity or complete source coverage?",
+          "focus_question": "Initial shared file prefix only.",
+          "gap": "Question implementation is not delivered.",
+          "completion_condition": "Retain prefix, do not infer behavior."
+        },
+        "targets": [
+          {
+            "end_line": 6,
+            "kind": "range",
+            "path": "01_core/usecase/insight_neighborhood_sources.go",
+            "start_line": 1
+          }
+        ],
+        "budget": {
+          "additional_bytes": 2048,
+          "new_excerpts": 8,
+          "parse_bytes": 262144,
+          "ast_nodes": 30000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_41b3ccb2d07683dc6c31c370c70db02adaf414a113d3e38e22ad6beb38d0f41b",
+            "kind": "RANGE",
+            "path": "01_core/usecase/insight_neighborhood_sources.go",
+            "content_sha256": "acd3ebe4065052bce5e99fb498a022411d46b6d6929616d15260c068ec1cccba",
+            "start_line": 1,
+            "end_line": 6,
+            "name": null,
+            "receiver": null,
+            "method": "EXPLICIT_RANGE"
+          }
+        ],
+        "excerpts_added": [
+          {
+            "id": "dex_ecf8e05c5537f4ba0b52a02774a8ab561cfc4783f7561cc286f3050f6869b17e",
+            "path": "01_core/usecase/insight_neighborhood_sources.go",
+            "content_sha256": "acd3ebe4065052bce5e99fb498a022411d46b6d6929616d15260c068ec1cccba",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_neighborhood_sources.md\n * @layer L1\n * @updated 2026-11-08\n */\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 144,
+          "total_excerpt_bytes": 144,
+          "new_excerpts": 1,
+          "total_excerpts": 1,
+          "new_scopes": 1,
+          "total_scopes": 1
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_41b3ccb2d07683dc6c31c370c70db02adaf414a113d3e38e22ad6beb38d0f41b",
+            "excerpt_ids": [
+              "dex_ecf8e05c5537f4ba0b52a02774a8ab561cfc4783f7561cc286f3050f6869b17e"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      }
+    ],
+    "id": "dctx_82a3d14ffbbc213d9e2782bc8ebfd2caa4d20fe2dd49788e426b576f1b575c54"
+  },
+  "session_limits": {
+    "total_bytes": 16384,
+    "total_excerpts": 64,
+    "total_scopes": 32,
+    "rounds": 6
+  },
+  "targets": [
+    {
+      "kind": "file",
+      "path": "01_core/usecase/insight_neighborhood_sources.go"
+    }
+  ],
+  "intent": {
+    "question": "What makes neighborhood source origins and read receipts admissible, how do inconsistent receipts fail, and do accepted receipts establish authenticity or complete source coverage?",
+    "focus_question": "Inspect origin admission and receipt validation directly for all requested consistency checks.",
+    "gap": "The answer is not yet fully supported.",
+    "completion_condition": "Support the question facets or explicitly state unresolved limits."
+  },
+  "budget": {
+    "additional_bytes": 5100,
+    "new_excerpts": 8,
+    "parse_bytes": 262144,
+    "ast_nodes": 30000
+  }
+}

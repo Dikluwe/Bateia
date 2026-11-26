@@ -1,0 +1,47 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "start",
+  "source": {
+    "repository": {
+      "owner": "Dikluwe",
+      "repo": "Bateia",
+      "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+    },
+    "files": [
+      {
+        "path": "01_core/parser/ast_analyzer.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/parser/ast_analyzer.md\n * @layer L1\n * @updated 2026-08-04\n */\n\npackage parser\n\nimport (\n\t\"fmt\"\n\t\"go/ast\"\n\t\"go/parser\"\n\t\"go/token\"\n\t\"strings\"\n)\n\n// ASTSymbol representa um símbolo extraído de um arquivo fonte Go via AST nativa.\ntype ASTSymbol struct {\n\tName string `json:\"name\"`\n\tKind string `json:\"kind\"` // \"struct\", \"interface\", \"function\", \"method\"\n\tLine int    `json:\"line\"`\n\tDoc  string `json:\"doc,omitempty\"`\n}\n\n// ExtractGoSymbols analisa o conteúdo de código fonte Go em memória (Zero I/O) e retorna símbolos declarados.\nfunc ExtractGoSymbols(filename string, code string) ([]ASTSymbol, error) {\n\tif strings.TrimSpace(code) == \"\" {\n\t\treturn nil, nil\n\t}\n\n\tfset := token.NewFileSet()\n\tnode, err := parser.ParseFile(fset, filename, code, parser.ParseComments)\n\tif err != nil {\n\t\treturn nil, fmt.Errorf(\"falha no parse da AST Go para %s: %w\", filename, err)\n\t}\n\n\tvar symbols []ASTSymbol\n\n\tfor _, decl := range node.Decls {\n\t\tswitch d := decl.(type) {\n\t\tcase *ast.GenDecl:\n\t\t\tif d.Tok == token.TYPE {\n\t\t\t\tfor _, spec := range d.Specs {\n\t\t\t\t\ttypeSpec, ok := spec.(*ast.TypeSpec)\n\t\t\t\t\tif !ok {\n\t\t\t\t\t\tcontinue\n\t\t\t\t\t}\n\n\t\t\t\t\tvar kind string\n\t\t\t\t\tswitch typeSpec.Type.(type) {\n\t\t\t\t\tcase *ast.StructType:\n\t\t\t\t\t\tkind = \"struct\"\n\t\t\t\t\tcase *ast.InterfaceType:\n\t\t\t\t\t\tkind = \"interface\"\n\t\t\t\t\tdefault:\n\t\t\t\t\t\tkind = \"type\"\n\t\t\t\t\t}\n\n\t\t\t\t\tpos := fset.Position(typeSpec.Pos())\n\t\t\t\t\tdoc := \"\"\n\t\t\t\t\tif d.Doc != nil {\n\t\t\t\t\t\tdoc = strings.TrimSpace(d.Doc.Text())\n\t\t\t\t\t}\n\n\t\t\t\t\tsymbols = append(symbols, ASTSymbol{\n\t\t\t\t\t\tName: typeSpec.Name.Name,\n\t\t\t\t\t\tKind: kind,\n\t\t\t\t\t\tLine: pos.Line,\n\t\t\t\t\t\tDoc:  doc,\n\t\t\t\t\t})\n\t\t\t\t}\n\t\t\t}\n\t\tcase *ast.FuncDecl:\n\t\t\tkind := \"function\"\n\t\t\tif d.Recv != nil && len(d.Recv.List) > 0 {\n\t\t\t\tkind = \"method\"\n\t\t\t}\n\n\t\t\tpos := fset.Position(d.Pos())\n\t\t\tdoc := \"\"\n\t\t\tif d.Doc != nil {\n\t\t\t\tdoc = strings.TrimSpace(d.Doc.Text())\n\t\t\t}\n\n\t\t\tsymbols = append(symbols, ASTSymbol{\n\t\t\t\tName: d.Name.Name,\n\t\t\t\tKind: kind,\n\t\t\t\tLine: pos.Line,\n\t\t\t\tDoc:  doc,\n\t\t\t})\n\t\t}\n\t}\n\n\treturn symbols, nil\n}\n",
+        "content_sha256": "75bc6fc032c39c67f80ef5ce9cbb466f41802c188d2270ce2e2151ea672224d3"
+      }
+    ]
+  },
+  "seed": null,
+  "previous": null,
+  "intent": {
+    "question": "What syntactic Go declarations does ExtractGoSymbols capture?",
+    "focus_question": "Retain a bounded initial file prefix.",
+    "gap": "The named implementation has not been delivered.",
+    "completion_condition": "Keep the prefix without claiming the function is known."
+  },
+  "session_limits": {
+    "total_bytes": 32768,
+    "total_excerpts": 64,
+    "total_scopes": 16,
+    "rounds": 16
+  },
+  "targets": [
+    {
+      "kind": "range",
+      "path": "01_core/parser/ast_analyzer.go",
+      "start_line": 1,
+      "end_line": 6
+    }
+  ],
+  "budget": {
+    "additional_bytes": 2048,
+    "new_excerpts": 4,
+    "parse_bytes": 65536,
+    "ast_nodes": 10000
+  }
+}

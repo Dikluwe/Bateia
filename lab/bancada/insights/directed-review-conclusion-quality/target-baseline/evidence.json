@@ -1,0 +1,51 @@
+{
+  "case": "target-baseline",
+  "question": "Which identity and file checks does normalizeInsightBaseline apply before producing links, and can this context establish them?",
+  "facets": [
+    "Target repository identity checks",
+    "File content and content-hash checks",
+    "Rules for links to mechanisms or classes",
+    "What remains unknown when the whole unit does not fit the retrieval budget"
+  ],
+  "initial_context_id": "dctx_7df28790bfb67e190bbc7c3c984cf19d21531e2a266ffb2bf3940d8370911ce2",
+  "context_id": "dctx_f5545266ee36e37c1b751b1ebd8c5f6753921bafa3cd3462a678c235cdd64ad4",
+  "budget": {
+    "calls_used_per_arm": 2,
+    "max_calls_per_arm": 2,
+    "new_bytes_per_arm": 3144,
+    "max_new_bytes_per_arm": 4096
+  },
+  "excerpts": [
+    {
+      "id": "dex_2695518ada3c884399f497b7dd00f88dded69f3c20fe0ee1071cb377c39e6940",
+      "path": "01_core/usecase/insight_baseline.go",
+      "content_sha256": "a677aec2ab2dcd2a59811826f415a3b2d0c19642313f6bc8d3684781ad63d9c8",
+      "start_line": 1,
+      "end_line": 6,
+      "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_baseline.md\n * @layer L1\n * @updated 2026-10-28\n */\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_e8e496b50bb7d95ee27a320eff08b5a88005b56cef8086435882f5bcdab03c46",
+      "path": "01_core/usecase/insight_baseline.go",
+      "content_sha256": "a677aec2ab2dcd2a59811826f415a3b2d0c19642313f6bc8d3684781ad63d9c8",
+      "start_line": 16,
+      "end_line": 72,
+      "text": "func normalizeInsightBaseline(input *domain.InsightTargetBaseline, classes []string) (*domain.InsightTargetBaseline, *domain.LocatedInsightBaseline, error) {\n\tif input == nil {\n\t\treturn nil, nil, nil\n\t}\n\tbaseline := *input\n\tparts := strings.Split(baseline.Repository, \"/\")\n\tif len(parts) != 2 || parts[0] == \"\" || parts[1] == \"\" || !validSynthesisText(baseline.Repository, 200) || strings.ContainsAny(baseline.Repository, \" \\\\@:#?\\t\\r\\n\") || baseline.Repository != normalizeMechanismText(baseline.Repository) || len(baseline.Files) < 1 || len(baseline.Files) > 64 {\n\t\treturn nil, nil, domain.ErrInvalidRunInput\n\t}\n\tbaseline.Files = append([]domain.InsightBaselineFile(nil), baseline.Files...)\n\tsort.Slice(baseline.Files, func(i, j int) bool { return baseline.Files[i].Path < baseline.Files[j].Path })\n\tmanifest := []struct {\n\t\tPath        string `json:\"path\"`\n\t\tContentHash string `json:\"content_hash\"`\n\t}{}\n\titems, size := []domain.CollectedEvidence{}, 0\n\tfor i := range baseline.Files {\n\t\tfile := &baseline.Files[i]\n\t\tsize += len(file.Content)\n\t\tif !validMechanismPath(file.Path) || (i > 0 && file.Path == baseline.Files[i-1].Path) || !utf8.ValidString(file.Content) || len(file.Content) > 256<<10 || size > 1<<20 {\n\t\t\treturn nil, nil, domain.ErrInvalidRunInput\n\t\t}\n\t\tdigest := contentHash(file.Content)\n\t\tif strings.TrimPrefix(file.ContentHash, \"sha256:\") != digest {\n\t\t\treturn nil, nil, domain.ErrIntegrity\n\t\t}\n\t\tfile.ContentHash = \"sha256:\" + digest\n\t\tmanifest = append(manifest, struct {\n\t\t\tPath        string `json:\"path\"`\n\t\t\tContentHash string `json:\"content_hash\"`\n\t\t}{file.Path, file.ContentHash})\n\t\titems = append(items, domain.CollectedEvidence{Path: file.Path, Content: file.Content, ContentHash: file.ContentHash})\n\t}\n\tdigest := insightHash(manifest)\n\tif strings.TrimPrefix(baseline.SnapshotSHA256, \"sha256:\") != digest {\n\t\treturn nil, nil, domain.ErrIntegrity\n\t}\n\tbaseline.SnapshotSHA256 = \"sha256:\" + digest\n\t// The observation adapter uses the snapshot digest only as an internal identity key.\n\t// It does not classify the target or expose a snapshot as a Git commit.\n\tadapter := domain.InsightInvestigationRequest{MechanismClasses: classes, Sources: []domain.InsightEvidenceInput{{\n\t\tBundle: domain.EvidenceBundle{Repository: domain.CommitRef{Owner: parts[0], Repo: parts[1], Commit: digest}, Items: items}, Observations: baseline.Observations,\n\t}}}\n\tnormalized, err := normalizeSourceObservations(adapter)\n\tif err != nil {\n\t\treturn nil, nil, err\n\t}\n\tbaseline.Observations = normalized.Sources[0].Observations\n\tlocated := &domain.LocatedInsightBaseline{Repository: baseline.Repository, SnapshotSHA256: baseline.SnapshotSHA256, Scope: \"SUPPLIED_FILES_ONLY\", Origin: \"DECLARED_NOT_REASSESSED\", Observations: []domain.TargetInsightObservation{}}\n\tfor _, class := range canonicalMechanismSet(classes) {\n\t\tfor _, observation := range projectSourceObservations(normalized.Sources[0], class) {\n\t\t\tobservation.ID = \"target_\" + observation.ID\n\t\t\tlocated.Observations = append(located.Observations, domain.TargetInsightObservation{MechanismClass: class, LocatedInsightObservation: observation})\n\t\t}\n\t}\n\treturn &baseline, located, nil\n}\n",
+      "origin_id": null
+    }
+  ],
+  "coverage": [
+    {
+      "scope_id": "dscope_75d640414845d9fc45177db3e79c403071c70afd89a3c81229ee28664fa36310",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_eda2ff4b60336facae7eccfb2416066f8ef48a7095fc285592c2be2c555114cf",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ],
+  "notes": "Only these excerpts and locators may support the conclusions; raw request source is not delivered evidence."
+}

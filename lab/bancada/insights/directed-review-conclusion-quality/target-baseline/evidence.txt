@@ -1,0 +1,78 @@
+QUESTION: Which identity and file checks does normalizeInsightBaseline apply before producing links, and can this context establish them?
+FACETS:
+1. Target repository identity checks
+2. File content and content-hash checks
+3. Rules for links to mechanisms or classes
+4. What remains unknown when the whole unit does not fit the retrieval budget
+
+[dex_2695518ada3c884399f497b7dd00f88dded69f3c20fe0ee1071cb377c39e6940] 01_core/usecase/insight_baseline.go:1-6
+/**
+ * Crystalline Lineage
+ * @prompt 00_nucleo/prompts/01_core/usecase/insight_baseline.md
+ * @layer L1
+ * @updated 2026-10-28
+ */
+
+
+[dex_e8e496b50bb7d95ee27a320eff08b5a88005b56cef8086435882f5bcdab03c46] 01_core/usecase/insight_baseline.go:16-72
+func normalizeInsightBaseline(input *domain.InsightTargetBaseline, classes []string) (*domain.InsightTargetBaseline, *domain.LocatedInsightBaseline, error) {
+	if input == nil {
+		return nil, nil, nil
+	}
+	baseline := *input
+	parts := strings.Split(baseline.Repository, "/")
+	if len(parts) != 2 || parts[0] == "" || parts[1] == "" || !validSynthesisText(baseline.Repository, 200) || strings.ContainsAny(baseline.Repository, " \\@:#?\t\r\n") || baseline.Repository != normalizeMechanismText(baseline.Repository) || len(baseline.Files) < 1 || len(baseline.Files) > 64 {
+		return nil, nil, domain.ErrInvalidRunInput
+	}
+	baseline.Files = append([]domain.InsightBaselineFile(nil), baseline.Files...)
+	sort.Slice(baseline.Files, func(i, j int) bool { return baseline.Files[i].Path < baseline.Files[j].Path })
+	manifest := []struct {
+		Path        string `json:"path"`
+		ContentHash string `json:"content_hash"`
+	}{}
+	items, size := []domain.CollectedEvidence{}, 0
+	for i := range baseline.Files {
+		file := &baseline.Files[i]
+		size += len(file.Content)
+		if !validMechanismPath(file.Path) || (i > 0 && file.Path == baseline.Files[i-1].Path) || !utf8.ValidString(file.Content) || len(file.Content) > 256<<10 || size > 1<<20 {
+			return nil, nil, domain.ErrInvalidRunInput
+		}
+		digest := contentHash(file.Content)
+		if strings.TrimPrefix(file.ContentHash, "sha256:") != digest {
+			return nil, nil, domain.ErrIntegrity
+		}
+		file.ContentHash = "sha256:" + digest
+		manifest = append(manifest, struct {
+			Path        string `json:"path"`
+			ContentHash string `json:"content_hash"`
+		}{file.Path, file.ContentHash})
+		items = append(items, domain.CollectedEvidence{Path: file.Path, Content: file.Content, ContentHash: file.ContentHash})
+	}
+	digest := insightHash(manifest)
+	if strings.TrimPrefix(baseline.SnapshotSHA256, "sha256:") != digest {
+		return nil, nil, domain.ErrIntegrity
+	}
+	baseline.SnapshotSHA256 = "sha256:" + digest
+	// The observation adapter uses the snapshot digest only as an internal identity key.
+	// It does not classify the target or expose a snapshot as a Git commit.
+	adapter := domain.InsightInvestigationRequest{MechanismClasses: classes, Sources: []domain.InsightEvidenceInput{{
+		Bundle: domain.EvidenceBundle{Repository: domain.CommitRef{Owner: parts[0], Repo: parts[1], Commit: digest}, Items: items}, Observations: baseline.Observations,
+	}}}
+	normalized, err := normalizeSourceObservations(adapter)
+	if err != nil {
+		return nil, nil, err
+	}
+	baseline.Observations = normalized.Sources[0].Observations
+	located := &domain.LocatedInsightBaseline{Repository: baseline.Repository, SnapshotSHA256: baseline.SnapshotSHA256, Scope: "SUPPLIED_FILES_ONLY", Origin: "DECLARED_NOT_REASSESSED", Observations: []domain.TargetInsightObservation{}}
+	for _, class := range canonicalMechanismSet(classes) {
+		for _, observation := range projectSourceObservations(normalized.Sources[0], class) {
+			observation.ID = "target_" + observation.ID
+			located.Observations = append(located.Observations, domain.TargetInsightObservation{MechanismClass: class, LocatedInsightObservation: observation})
+		}
+	}
+	return &baseline, located, nil
+}
+
+
+COVERAGE: [{"scope_id": "dscope_75d640414845d9fc45177db3e79c403071c70afd89a3c81229ee28664fa36310", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_eda2ff4b60336facae7eccfb2416066f8ef48a7095fc285592c2be2c555114cf", "state": "COMPLETE", "missing": []}]
+BUDGET: {"calls_used_per_arm": 2, "max_calls_per_arm": 2, "new_bytes_per_arm": 3144, "max_new_bytes_per_arm": 4096}

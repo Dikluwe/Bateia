@@ -1,0 +1,149 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "extend",
+  "source": {
+    "repository": {
+      "owner": "Dikluwe",
+      "repo": "Bateia",
+      "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+    },
+    "files": [
+      {
+        "path": "03_infra/vfs/memory_vfs.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/vfs/memory_vfs.md\n * @layer L3\n * @updated 2026-08-08\n */\n\npackage vfs\n\nimport (\n\t\"fmt\"\n\t\"sync\"\n\n\t\"bateia/01_core/domain\"\n)\n\n// MemoryVFS abstrai um sistema de arquivos virtual completamente mantido em memória em L3.\ntype MemoryVFS struct {\n\tmu    sync.RWMutex\n\tfiles map[string][]byte\n}\n\n// NewMemoryVFS instancia uma nova VFS em memória.\nfunc NewMemoryVFS() *MemoryVFS {\n\treturn &MemoryVFS{\n\t\tfiles: make(map[string][]byte),\n\t}\n}\n\n// WriteFile armazena um arquivo virtual.\nfunc (vfs *MemoryVFS) WriteFile(path string, data []byte) error {\n\tvfs.mu.Lock()\n\tdefer vfs.mu.Unlock()\n\tbuf := make([]byte, len(data))\n\tcopy(buf, data)\n\tvfs.files[path] = buf\n\treturn nil\n}\n\n// ReadFile lê o conteúdo de um arquivo virtual.\nfunc (vfs *MemoryVFS) ReadFile(path string) ([]byte, error) {\n\tvfs.mu.RLock()\n\tdefer vfs.mu.RUnlock()\n\tdata, ok := vfs.files[path]\n\tif !ok {\n\t\treturn nil, fmt.Errorf(\"arquivo virtual %s não encontrado\", path)\n\t}\n\tbuf := make([]byte, len(data))\n\tcopy(buf, data)\n\treturn buf, nil\n}\n\n// ListNodes retorna a árvore de diretórios simulada do VFS.\nfunc (vfs *MemoryVFS) ListNodes() []domain.DirectoryNode {\n\tvfs.mu.RLock()\n\tdefer vfs.mu.RUnlock()\n\n\tvar nodes []domain.DirectoryNode\n\tfor p := range vfs.files {\n\t\tnodes = append(nodes, domain.DirectoryNode{\n\t\t\tPath: p,\n\t\t\tType: \"file\",\n\t\t\tSize: int64(len(vfs.files[p])),\n\t\t})\n\t}\n\treturn nodes\n}\n",
+        "content_sha256": "c336d9d467dc0444cf3c9baf63d19b645f9b8d50ac0fdced3b83afa0bfff5151"
+      }
+    ]
+  },
+  "seed": null,
+  "previous": {
+    "schema_version": "insight-directed-context-v1",
+    "header": {
+      "policy_id": "offline-go-whole-gaps-v1",
+      "repository": {
+        "owner": "Dikluwe",
+        "repo": "Bateia",
+        "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+      },
+      "source_manifest": [
+        {
+          "path": "03_infra/vfs/memory_vfs.go",
+          "content_sha256": "c336d9d467dc0444cf3c9baf63d19b645f9b8d50ac0fdced3b83afa0bfff5151",
+          "size_bytes": 1425
+        }
+      ],
+      "source_id": "dsource_2bb4d7c10c4334237ff27b63ecf578ab7ae0e431a11ef19cd91670771c94c47c",
+      "root_question": "Does the in-memory VFS isolate stored data from caller mutation on write and read, what does listing expose, and which persistence or concurrency guarantees are actually visible?",
+      "session_limits": {
+        "total_bytes": 16384,
+        "total_excerpts": 64,
+        "total_scopes": 32,
+        "rounds": 6
+      },
+      "seed": null
+    },
+    "rounds": [
+      {
+        "index": 1,
+        "parent_context_id": null,
+        "request_sha256": "e900c397dbd1c00fd7824139180745f2546c92c36ce4506a39c7f657c9d07eb0",
+        "operation": "start",
+        "intent": {
+          "question": "Does the in-memory VFS isolate stored data from caller mutation on write and read, what does listing expose, and which persistence or concurrency guarantees are actually visible?",
+          "focus_question": "Initial shared file prefix only.",
+          "gap": "Question implementation is not delivered.",
+          "completion_condition": "Retain prefix, do not infer behavior."
+        },
+        "targets": [
+          {
+            "end_line": 6,
+            "kind": "range",
+            "path": "03_infra/vfs/memory_vfs.go",
+            "start_line": 1
+          }
+        ],
+        "budget": {
+          "additional_bytes": 2048,
+          "new_excerpts": 8,
+          "parse_bytes": 262144,
+          "ast_nodes": 30000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_ccb34dd24910e7bed4bfcdf5265ee0822bc70fbd3ad915191445538c5198a73e",
+            "kind": "RANGE",
+            "path": "03_infra/vfs/memory_vfs.go",
+            "content_sha256": "c336d9d467dc0444cf3c9baf63d19b645f9b8d50ac0fdced3b83afa0bfff5151",
+            "start_line": 1,
+            "end_line": 6,
+            "name": null,
+            "receiver": null,
+            "method": "EXPLICIT_RANGE"
+          }
+        ],
+        "excerpts_added": [
+          {
+            "id": "dex_3df4efea06d2994a4e1458e7d2184e1372d13395eeaa32b2b6869d2a0ef4435c",
+            "path": "03_infra/vfs/memory_vfs.go",
+            "content_sha256": "c336d9d467dc0444cf3c9baf63d19b645f9b8d50ac0fdced3b83afa0bfff5151",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/vfs/memory_vfs.md\n * @layer L3\n * @updated 2026-08-08\n */\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 123,
+          "total_excerpt_bytes": 123,
+          "new_excerpts": 1,
+          "total_excerpts": 1,
+          "new_scopes": 1,
+          "total_scopes": 1
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_ccb34dd24910e7bed4bfcdf5265ee0822bc70fbd3ad915191445538c5198a73e",
+            "excerpt_ids": [
+              "dex_3df4efea06d2994a4e1458e7d2184e1372d13395eeaa32b2b6869d2a0ef4435c"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      }
+    ],
+    "id": "dctx_3be15eaac94c5ad5fd25536047bbafa9761a2a23ae85491a693bb52936d7fb59"
+  },
+  "session_limits": {
+    "total_bytes": 16384,
+    "total_excerpts": 64,
+    "total_scopes": 32,
+    "rounds": 6
+  },
+  "targets": [
+    {
+      "kind": "symbol",
+      "path": "03_infra/vfs/memory_vfs.go",
+      "name": "ReadFile",
+      "receiver": "*MemoryVFS"
+    }
+  ],
+  "intent": {
+    "question": "Does the in-memory VFS isolate stored data from caller mutation on write and read, what does listing expose, and which persistence or concurrency guarantees are actually visible?",
+    "focus_question": "Harness smoke test of a single named method.",
+    "gap": "Method body missing.",
+    "completion_condition": "Deliver this method without semantic judgment."
+  },
+  "budget": {
+    "additional_bytes": 2048,
+    "new_excerpts": 8,
+    "parse_bytes": 262144,
+    "ast_nodes": 30000
+  }
+}

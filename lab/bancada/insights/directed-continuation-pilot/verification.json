@@ -1,0 +1,148 @@
+{
+  "entrypoint": "make verify",
+  "runs": [
+    {
+      "directory": "/tmp/bateia-continuation-verification",
+      "checks": {
+        "lint": {
+          "command": [
+            "/usr/bin/python3",
+            "lab/ferramentas/crystalline-lint/run.py",
+            "--fail-on",
+            "warning",
+            "."
+          ],
+          "exit_code": 1
+        },
+        "architecture": {
+          "command": [
+            "go",
+            "test",
+            "-v",
+            "./lab/bancada/arquitetura/0129/boundaries",
+            "./lab/bancada/arquitetura/0131/contracts",
+            "./lab/bancada/arquitetura/0145"
+          ],
+          "exit_code": 0
+        },
+        "test": {
+          "command": [
+            "go",
+            "test",
+            "./..."
+          ],
+          "exit_code": 0
+        },
+        "vet": {
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0
+        },
+        "build": {
+          "command": [
+            "go",
+            "build",
+            "-o",
+            "/tmp/bateia-continuation-verification/bateia",
+            "./04_wiring"
+          ],
+          "exit_code": 0
+        },
+        "diff": {
+          "command": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "exit_code": 0
+        }
+      },
+      "logs_sha256": {
+        "lint.log": "f13ba903aff558a05b2f7791d06e11d2fcd875b1e70a3e2498b981b4d0ee913e",
+        "architecture.log": "720d448017070c460610bf9e0c61bc88e24757b28f474530cd9dcacb66111392",
+        "test.log": "469dfd7e6d6e52c89c635070dd74aee6ad69b926775bdd018b181a502187fc9d",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "directory": "/tmp/bateia-continuation-verification-fixed",
+      "checks": {
+        "lint": {
+          "command": [
+            "/usr/bin/python3",
+            "lab/ferramentas/crystalline-lint/run.py",
+            "--fail-on",
+            "warning",
+            "."
+          ],
+          "exit_code": 0
+        },
+        "architecture": {
+          "command": [
+            "go",
+            "test",
+            "-v",
+            "./lab/bancada/arquitetura/0129/boundaries",
+            "./lab/bancada/arquitetura/0131/contracts",
+            "./lab/bancada/arquitetura/0145"
+          ],
+          "exit_code": 0
+        },
+        "test": {
+          "command": [
+            "go",
+            "test",
+            "./..."
+          ],
+          "exit_code": 0
+        },
+        "vet": {
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0
+        },
+        "build": {
+          "command": [
+            "go",
+            "build",
+            "-o",
+            "/tmp/bateia-continuation-verification-fixed/bateia",
+            "./04_wiring"
+          ],
+          "exit_code": 0
+        },
+        "diff": {
+          "command": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "exit_code": 0
+        }
+      },
+      "logs_sha256": {
+        "lint.log": "d9278c537a350c76e5595c2a44d43e3635df698f0dad8c0c20358f7d4e259cbd",
+        "architecture.log": "7a8c9b3435f78a66f33c85ed71e83394e33671c2d7d35260e446d9a2324b145c",
+        "test.log": "f2386587c10f1a99f6e46a4c63bf07f140579c5c17ce7dbfc55cc220fa20ecd7",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "first_failure": "V7: new Python-only experiment protocol under Go prompt tree; relocated unchanged with protocol-relocation.json.",
+  "loopback_permission": true,
+  "go_cache": "normal",
+  "controls_passed": 19,
+  "measured_continuations": 2,
+  "semantic_judgment": "agent static review, no independent reviewer",
+  "sealed_modules_reexecuted": false
+}

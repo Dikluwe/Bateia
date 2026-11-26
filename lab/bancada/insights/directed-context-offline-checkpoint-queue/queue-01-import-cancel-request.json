@@ -1,0 +1,69 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "start",
+  "intent": {
+    "question": "When is capacity released after Cancel, and does Cancel wait for a running handler to finish?",
+    "focus_question": "Locate the declared units while retaining every supplied excerpt.",
+    "gap": "The supplied context may omit required regions or related methods.",
+    "completion_condition": "Locate only the explicitly named units and report remaining omissions."
+  },
+  "source": {
+    "repository": {
+      "owner": "Dikluwe",
+      "repo": "Bateia",
+      "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+    },
+    "files": [
+      {
+        "path": "03_infra/runworker/local_queue.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/runworker/local_queue.md\n * @layer L3\n * @updated 2026-09-01\n */\n\npackage runworker\n\nimport (\n\t\"context\"\n\t\"crypto/rand\"\n\t\"encoding/hex\"\n\t\"fmt\"\n\t\"sync\"\n\n\t\"bateia/01_core/domain\"\n)\n\ntype CryptoRunIDGenerator struct{}\n\nfunc (CryptoRunIDGenerator) NewRunID() (domain.RunID, error) {\n\traw := make([]byte, 16)\n\tif _, err := rand.Read(raw); err != nil {\n\t\treturn \"\", err\n\t}\n\treturn domain.RunID(\"run_\" + hex.EncodeToString(raw)), nil\n}\n\ntype jobState uint8\n\nconst (\n\tjobQueued jobState = iota + 1\n\tjobRunning\n\tjobCancelled\n)\n\ntype LocalQueue struct {\n\tworkers  int\n\tcapacity int\n\thandler  func(context.Context, domain.RunID) error\n\n\tmu       sync.Mutex\n\treserved int\n\tstates   map[domain.RunID]jobState\n\tcancels  map[domain.RunID]context.CancelFunc\n\tviews    map[domain.RunID]domain.RecommendationRunView\n\tjobs     chan domain.RunID\n\tstop     chan struct{}\n\tstarted  bool\n\tstopped  bool\n\twg       sync.WaitGroup\n}\n\nfunc NewLocalQueue(workers, capacity int, handler func(context.Context, domain.RunID) error) (*LocalQueue, error) {\n\tif workers < 1 || workers > 4 || capacity < 1 || capacity > 32 || handler == nil {\n\t\treturn nil, fmt.Errorf(\"invalid local queue configuration\")\n\t}\n\treturn &LocalQueue{\n\t\tworkers: workers, capacity: capacity, handler: handler,\n\t\tstates: map[domain.RunID]jobState{}, cancels: map[domain.RunID]context.CancelFunc{}, views: map[domain.RunID]domain.RecommendationRunView{},\n\t\tjobs: make(chan domain.RunID, capacity), stop: make(chan struct{}),\n\t}, nil\n}\n\ntype localReservation struct {\n\tqueue *LocalQueue\n\tonce  sync.Once\n\tused  bool\n}\n\nfunc (q *LocalQueue) Reserve(ctx context.Context) (domain.RecommendationQueueReservation, error) {\n\tif err := ctx.Err(); err != nil {\n\t\treturn nil, err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tif q.stopped {\n\t\treturn nil, domain.ErrQueueFull\n\t}\n\tif q.reserved+len(q.states) >= q.capacity {\n\t\treturn nil, domain.ErrQueueFull\n\t}\n\tq.reserved++\n\treturn &localReservation{queue: q}, nil\n}\n\nfunc (r *localReservation) Commit(id domain.RunID) error {\n\tvar result error = fmt.Errorf(\"reservation already consumed\")\n\tr.once.Do(func() {\n\t\tr.used = true\n\t\tq := r.queue\n\t\tq.mu.Lock()\n\t\tq.reserved--\n\t\tif q.stopped {\n\t\t\tq.mu.Unlock()\n\t\t\tresult = domain.ErrQueueFull\n\t\t\treturn\n\t\t}\n\t\tq.states[id] = jobQueued\n\t\tq.mu.Unlock()\n\t\tq.jobs <- id\n\t\tresult = nil\n\t})\n\treturn result\n}\n\nfunc (r *localReservation) Release() {\n\tr.once.Do(func() {\n\t\tr.used = true\n\t\tr.queue.mu.Lock()\n\t\tr.queue.reserved--\n\t\tr.queue.mu.Unlock()\n\t})\n}\n\nfunc (q *LocalQueue) Start() error {\n\tq.mu.Lock()\n\tif q.started || q.stopped {\n\t\tq.mu.Unlock()\n\t\treturn fmt.Errorf(\"local queue already started or stopped\")\n\t}\n\tq.started = true\n\tq.wg.Add(q.workers)\n\tq.mu.Unlock()\n\tfor index := 0; index < q.workers; index++ {\n\t\tgo q.worker()\n\t}\n\treturn nil\n}\n\nfunc (q *LocalQueue) worker() {\n\tdefer q.wg.Done()\n\tfor {\n\t\tselect {\n\t\tcase <-q.stop:\n\t\t\treturn\n\t\tcase id := <-q.jobs:\n\t\t\tq.mu.Lock()\n\t\t\tstate, exists := q.states[id]\n\t\t\tif !exists || state == jobCancelled {\n\t\t\t\tdelete(q.states, id)\n\t\t\t\tq.mu.Unlock()\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tctx, cancel := context.WithCancel(context.Background())\n\t\t\tq.states[id] = jobRunning\n\t\t\tq.cancels[id] = cancel\n\t\t\tq.mu.Unlock()\n\n\t\t\t_ = q.handler(ctx, id)\n\t\t\tcancel()\n\t\t\tq.mu.Lock()\n\t\t\tdelete(q.cancels, id)\n\t\t\tdelete(q.states, id)\n\t\t\tq.mu.Unlock()\n\t\t}\n\t}\n}\n\nfunc (q *LocalQueue) Cancel(ctx context.Context, id domain.RunID) error {\n\tif err := ctx.Err(); err != nil {\n\t\treturn err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tswitch q.states[id] {\n\tcase jobQueued:\n\t\tq.states[id] = jobCancelled\n\tcase jobRunning:\n\t\tif cancel := q.cancels[id]; cancel != nil {\n\t\t\tcancel()\n\t\t}\n\t}\n\treturn nil\n}\n\nfunc (q *LocalQueue) CancellationView(id domain.RunID) (domain.RecommendationRunView, bool) {\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tview, ok := q.views[id]\n\treturn view, ok\n}\n\nfunc (q *LocalQueue) RememberCancellationView(id domain.RunID, view domain.RecommendationRunView) {\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tif _, exists := q.views[id]; !exists {\n\t\tq.views[id] = view\n\t}\n}\n\nfunc (q *LocalQueue) ForgetCancellationView(id domain.RunID) {\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tdelete(q.views, id)\n}\n\nfunc (q *LocalQueue) Shutdown(ctx context.Context) error {\n\tq.mu.Lock()\n\tif !q.stopped {\n\t\tq.stopped = true\n\t\tfor _, cancel := range q.cancels {\n\t\t\tcancel()\n\t\t}\n\t\tclose(q.stop)\n\t}\n\tq.mu.Unlock()\n\tdone := make(chan struct{})\n\tgo func() {\n\t\tq.wg.Wait()\n\t\tclose(done)\n\t}()\n\tselect {\n\tcase <-done:\n\t\treturn nil\n\tcase <-ctx.Done():\n\t\treturn ctx.Err()\n\t}\n}\n",
+        "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a"
+      }
+    ]
+  },
+  "seed": {
+    "origin": {
+      "label": "Historical context supplied explicitly",
+      "reference": "lab/bancada/insights/directed-continuation-pending/measurement.json#/cases/1/result/retained"
+    },
+    "scopes": [
+      {
+        "path": "03_infra/runworker/local_queue.go",
+        "start_line": 161,
+        "end_line": 176
+      }
+    ],
+    "excerpts": [
+      {
+        "path": "03_infra/runworker/local_queue.go",
+        "content_sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+        "start_line": 161,
+        "end_line": 176,
+        "text": "func (q *LocalQueue) Cancel(ctx context.Context, id domain.RunID) error {\n\tif err := ctx.Err(); err != nil {\n\t\treturn err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tswitch q.states[id] {\n\tcase jobQueued:\n\t\tq.states[id] = jobCancelled\n\tcase jobRunning:\n\t\tif cancel := q.cancels[id]; cancel != nil {\n\t\t\tcancel()\n\t\t}\n\t}\n\treturn nil\n}\n",
+        "origin_id": null
+      }
+    ]
+  },
+  "previous": null,
+  "session_limits": {
+    "total_bytes": 2048,
+    "total_excerpts": 16,
+    "total_scopes": 8,
+    "rounds": 4
+  },
+  "targets": [
+    {
+      "kind": "symbol",
+      "path": "03_infra/runworker/local_queue.go",
+      "name": "Cancel",
+      "receiver": "*LocalQueue"
+    }
+  ],
+  "budget": {
+    "additional_bytes": 1,
+    "new_excerpts": 4,
+    "parse_bytes": 65536,
+    "ast_nodes": 10000
+  }
+}

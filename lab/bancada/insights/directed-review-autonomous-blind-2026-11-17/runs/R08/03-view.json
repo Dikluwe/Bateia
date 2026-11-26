@@ -1,0 +1,94 @@
+{
+  "case": "C5",
+  "context_id": "dctx_bf34591e7021da6af03e86b22b7093f56b212b9877e4f4c9b10feaf82b94ca05",
+  "remaining_calls": 1,
+  "remaining_new_bytes": 1177,
+  "terminal": false,
+  "new_excerpts": [
+    {
+      "id": "dex_22795d01aaa6a9a21f3b5298e657f4dee3a6e51cc60e1efdd76184da93b57eec",
+      "path": "01_core/usecase/insight_neighborhood_plan.go",
+      "content_sha256": "856ddfae805959eebf1feb4e4b9ffafeaa8d4897afb4f47952ed9f76f10d93f3",
+      "start_line": 25,
+      "end_line": 70,
+      "text": "func admitInsightNeighborhood(request domain.InsightNeighborhoodRequest) (insightNeighborhoodAdmission, error) {\n\traw, err := json.Marshal(request.Input)\n\tif err != nil || len(raw) > 4<<20 {\n\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t}\n\tvar input domain.InsightSiteReport\n\tif json.Unmarshal(raw, &input) != nil || input.SchemaVersion != \"insight-site-discovery-v1\" || input.ExplorationMemory == nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t}\n\tid := input.ID\n\tinput.ID = \"\"\n\tif id != \"site_discovery_\"+insightHash(input) {\n\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrIntegrity\n\t}\n\tinput.ID = id\n\toriginal, err := ValidateInsightExplorationMemory(input.ExplorationMemory)\n\tif err != nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t}\n\tinput.ExplorationMemory = &original\n\tif err := validateInsightNeighborhoodReceipts(input); err != nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t}\n\torigins, err := insightNeighborhoodOrigins(input)\n\tif err != nil {\n\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t}\n\tmemory := original\n\tif request.Memory != nil {\n\t\tmemory, err = ValidateInsightExplorationMemory(request.Memory)\n\t\tif err != nil {\n\t\t\treturn insightNeighborhoodAdmission{Request: request}, err\n\t\t}\n\t\tif memory.Generation < original.Generation {\n\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t}\n\t\tfor _, entry := range original.Entries {\n\t\t\tif insightMemoryFind(&memory, entry.Identity) == nil {\n\t\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t\t}\n\t\t}\n\t}\n\tif request.AllTrails && request.Focus != \"\" {\n\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t}\n\tif request.Focus == \"\" && !request.AllTrails && input.Neighborhood != nil && input.Neighborhood.Focus != nil {\n",
+      "origin_id": null,
+      "ref": "E3"
+    }
+  ],
+  "retained_references": [
+    {
+      "ref": "E0",
+      "id": "dex_ecf8e05c5537f4ba0b52a02774a8ab561cfc4783f7561cc286f3050f6869b17e",
+      "path": "01_core/usecase/insight_neighborhood_sources.go",
+      "start_line": 1,
+      "end_line": 6
+    },
+    {
+      "ref": "E1",
+      "id": "dex_21ac94a462277a65398f4c89f20baa443a4de87ccb4cf7763905ebd3a973d5ba",
+      "path": "01_core/usecase/insight_neighborhood_sources.go",
+      "start_line": 7,
+      "end_line": 136
+    },
+    {
+      "ref": "E2",
+      "id": "dex_633d69377874582165518a015ff3c95e58eb76e9c5d9f9cd04498694fa7b0775",
+      "path": "01_core/usecase/insight_neighborhood_plan.go",
+      "start_line": 20,
+      "end_line": 23
+    },
+    {
+      "ref": "E3",
+      "id": "dex_22795d01aaa6a9a21f3b5298e657f4dee3a6e51cc60e1efdd76184da93b57eec",
+      "path": "01_core/usecase/insight_neighborhood_plan.go",
+      "start_line": 25,
+      "end_line": 70
+    }
+  ],
+  "target_results": [
+    {
+      "target_index": 0,
+      "status": "COMPLETE",
+      "scope_id": "dscope_d9103cc1efadcc8cacb0994cbbf54d6bdc14964057a07e5c00c9f3249f7b7907",
+      "excerpt_ids": [
+        "dex_22795d01aaa6a9a21f3b5298e657f4dee3a6e51cc60e1efdd76184da93b57eec"
+      ],
+      "candidates": [],
+      "candidates_truncated": false,
+      "reason": "TARGETS_PROCESSED"
+    }
+  ],
+  "scope_coverage": [
+    {
+      "scope_id": "dscope_41b3ccb2d07683dc6c31c370c70db02adaf414a113d3e38e22ad6beb38d0f41b",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_765be30eb72899f6cccf0e51b855c5fb46716807d1c62d3e8d36af7fc6f3c267",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_874c90b04b9bf43244d9a402d5101d45a1a406a826a057fab57de548c9e57e95",
+      "state": "PARTIAL",
+      "missing": [
+        {
+          "start_line": 71,
+          "end_line": 106
+        }
+      ]
+    },
+    {
+      "scope_id": "dscope_9696f29175a5f98bd4e9d21df6e1cf6722090683ea9179569229934cbf17f0af",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_d9103cc1efadcc8cacb0994cbbf54d6bdc14964057a07e5c00c9f3249f7b7907",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ]
+}

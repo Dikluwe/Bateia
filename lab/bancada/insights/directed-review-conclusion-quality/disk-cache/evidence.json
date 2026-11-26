@@ -1,0 +1,65 @@
+{
+  "case": "disk-cache",
+  "question": "How does discovery-cache TTL affect reads, deletion, and malformed cached data?",
+  "facets": [
+    "Read hit/miss rule and TTL behavior",
+    "Whether expired entries are physically removed",
+    "Handling of missing, unreadable or malformed data",
+    "What SaveDiscovery records and what durability is established"
+  ],
+  "initial_context_id": "dctx_72abbba50b41be89ad5371f46f5c303379228d336a8cec24f7cc9496bd2b7e81",
+  "context_id": "dctx_e224244acfe78255629d0db7e77fe72248d40e7b6793611053b1b24e89c5804f",
+  "budget": {
+    "calls_used_per_arm": 2,
+    "max_calls_per_arm": 2,
+    "new_bytes_per_arm": 1122,
+    "max_new_bytes_per_arm": 4096
+  },
+  "excerpts": [
+    {
+      "id": "dex_187b5ba84bb8fea0f0ef9bd728f490568066900f14a08b459316ae7b84ba832e",
+      "path": "03_infra/cache/cache_store.go",
+      "content_sha256": "ff9a1745a0311beb8784d174a14d9032b23e4b180294f449ae2cc49e756ba81b",
+      "start_line": 1,
+      "end_line": 6,
+      "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/cache/cache_store.md\n * @layer L3\n * @updated 2026-07-25\n */\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_422649eac3b5c3815210cc5e4432807a0c273e101f5887d1d084107283e34b3a",
+      "path": "03_infra/cache/cache_store.go",
+      "content_sha256": "ff9a1745a0311beb8784d174a14d9032b23e4b180294f449ae2cc49e756ba81b",
+      "start_line": 65,
+      "end_line": 90,
+      "text": "func (d *DiskCacheStore) GetDiscovery(queryKey string, ttl time.Duration) ([]domain.RepositoryCandidate, bool, error) {\n\td.mu.RLock()\n\tdefer d.mu.RUnlock()\n\n\tfileName := sanitizeFilename(queryKey) + \".json\"\n\tpath := filepath.Join(d.baseDir, \"discovery\", fileName)\n\n\tdata, err := os.ReadFile(path)\n\tif err != nil {\n\t\tif os.IsNotExist(err) {\n\t\t\treturn nil, false, nil\n\t\t}\n\t\treturn nil, false, err\n\t}\n\n\tvar entry cacheEntry[[]domain.RepositoryCandidate]\n\tif err := json.Unmarshal(data, &entry); err != nil {\n\t\treturn nil, false, nil\n\t}\n\n\tif time.Since(entry.Timestamp) > ttl {\n\t\treturn nil, false, nil\n\t}\n\n\treturn entry.Data, true, nil\n}\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_7aaab9b4efb590930ab8bda5b00ec23f1d67c00be26946900eadad7eaa0193de",
+      "path": "03_infra/cache/cache_store.go",
+      "content_sha256": "ff9a1745a0311beb8784d174a14d9032b23e4b180294f449ae2cc49e756ba81b",
+      "start_line": 93,
+      "end_line": 111,
+      "text": "func (d *DiskCacheStore) SaveDiscovery(queryKey string, candidates []domain.RepositoryCandidate) error {\n\td.mu.Lock()\n\tdefer d.mu.Unlock()\n\n\tfileName := sanitizeFilename(queryKey) + \".json\"\n\tpath := filepath.Join(d.baseDir, \"discovery\", fileName)\n\n\tentry := cacheEntry[[]domain.RepositoryCandidate]{\n\t\tTimestamp: time.Now().UTC(),\n\t\tData:      candidates,\n\t}\n\n\tbytes, err := json.MarshalIndent(entry, \"\", \"  \")\n\tif err != nil {\n\t\treturn err\n\t}\n\n\treturn os.WriteFile(path, bytes, 0644)\n}\n",
+      "origin_id": null
+    }
+  ],
+  "coverage": [
+    {
+      "scope_id": "dscope_de01adf9a6fec44b775ccc08b3d929e693ecbb47588ffb6415c36a8f7dbfad17",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_a1d1472b66ab07d20bbc6b42ca7cb4c759040e3f917d838fbb96a7213e1397e3",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_c8d0e63bb5ef9202b3276a3b1352553793837313370703eab62a114d0d34b771",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ],
+  "notes": "Only these excerpts and locators may support the conclusions; raw request source is not delivered evidence."
+}

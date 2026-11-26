@@ -1,0 +1,11 @@
+{
+  "answer": "1. Observed: blank input returns nil; accepted forms include owner/repo, git@github.com:owner/repo, and HTTP/HTTPS/SSH URLs whose hostname equals github.com case-insensitively. Outer whitespace/slashes and a case-insensitive trailing .git are removed; owner/repo become lowercase. URL userinfo and ports are not explicitly rejected. [E1]\n\n2. Exactly two slash-separated parts are required. Empty parts and internal spaces, tabs, CR/LF, @, :, #, ? are rejected; URL parse errors, foreign hosts, nonempty queries/fragments fail. Validation does not reject dot components or enforce GitHub naming rules, so syntactic acceptance is weaker than valid repository naming. [E1]\n\n3. Trimmed bracketed section headers enable extraction when their lowercase text starts [remote followed by a space. Only case-insensitive url keys split at the first = are parsed; invalid/blank identities are skipped. A map keyed by ideaRunRepositoryKey deduplicates entries; keys are sorted before output. That helper's implementation was not delivered, so its exact equivalence rules remain unknown. [E1]\n\n4. These functions perform local string parsing; no remote lookup or credential/authenticity verification appears here. Parsed identities therefore do not establish existence, access, ownership, or authenticity. No experimental effects were verified. [E1]\n\nStop: complete available implementation reviewed; helper semantics and runtime evidence remain unavailable.",
+  "stop_reason": "The complete catalogued source covers all four facets; additional reads would repeat delivered evidence.",
+  "remaining_unknowns": "Implementation of ideaRunRepositoryKey, broader callers, tests, and experimental remote effects were not delivered.",
+  "local_sufficient": true,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "ba4c80eaf2687c799dacc253dde6195b7782585b7e01f121f1279bcb5579b2bf",
+  "context_id": "dctx_d041b006ca3f97c299b48e23582ff5879765d51cc33cee024a9b9eb830b527ae",
+  "calls": 1,
+  "new_bytes": 2818
+}

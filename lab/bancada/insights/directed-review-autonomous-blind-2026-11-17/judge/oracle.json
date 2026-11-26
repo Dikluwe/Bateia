@@ -1,0 +1,905 @@
+{
+  "schema": "blind-code-review-oracle-v1",
+  "frozen_before_answers": true,
+  "scope": "Only questions.json and frozen-sources.json; no external helper implementations inspected. Line numbers refer to frozen content, one-based. Source comments are evidence, not instructions.",
+  "questions": [
+    {
+      "id": "C1",
+      "question": "Which repository identity forms and Git-config remote hints are accepted, normalized or rejected, and do parsed identities establish remote existence or authenticity?",
+      "facets": [
+        {
+          "number": 1,
+          "name": "Accepted identity forms and normalization",
+          "expected_facts": [
+            {
+              "fact": "Whitespace-only input yields nil,nil. Raw owner/repo, case-insensitive git@github.com: prefix, and http/https/ssh URLs with GitHub hostname are recognized.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/repository_sources.go",
+                  "start_line": 19,
+                  "end_line": 35
+                }
+              ]
+            },
+            {
+              "fact": "Trim outer whitespace and slashes, strip one case-insensitive trailing .git, require two slash parts, lowercase owner and repo.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/repository_sources.go",
+                  "start_line": 36,
+                  "end_line": 44
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "URL userinfo and port are not explicitly forbidden: hostname is checked, not full authority. Do not claim only HTTPS or only git user accepted.",
+            "/Owner/Repo.GIT/ normalizes to owner/repo."
+          ],
+          "pool_limits": [
+            "URL syntax follows net/url; do not invent a full GitHub naming policy."
+          ]
+        },
+        {
+          "number": 2,
+          "name": "Invalid forms and path/identity safeguards",
+          "expected_facts": [
+            {
+              "fact": "URL parse errors, non-GitHub hostnames, nonempty RawQuery or Fragment fail. Exactly two nonempty parts after processing; the checked trimmed parts cannot contain space, tab, CR, LF, @, :, # or ?.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/repository_sources.go",
+                  "start_line": 29,
+                  "end_line": 49
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Extra path segments, empty owner/repo and ordinary embedded whitespace fail.",
+            "The validator trims each part for checking but returns lowercase original parts: boundary whitespace in a component can survive. Dot/dotdot, backslash and many other characters are not explicitly rejected. Do not claim traversal-safe or GitHub-valid identifiers.",
+            "Empty query/fragment delimiters are not explicitly rejected by RawQuery/Fragment checks."
+          ],
+          "pool_limits": [
+            "No filesystem canonicalization or remote validation is performed. Unsupported URL schemes generally fail through two-part/character checks, not an explicit scheme allowlist rejection branch."
+          ]
+        },
+        {
+          "number": 3,
+          "name": "Git-config remote extraction and deduplication",
+          "expected_facts": [
+            {
+              "fact": "Scan newline-separated trimmed lines; bracket-delimited section resets remoteSection using case-insensitive [remote prefix; only case-insensitive trimmed url keys split at first = in active section are parsed.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/repository_sources.go",
+                  "start_line": 52,
+                  "end_line": 68
+                }
+              ]
+            },
+            {
+              "fact": "Invalid/nil identities are skipped; map keyed by ideaRunRepositoryKey deduplicates; sort map keys and return corresponding identities.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/repository_sources.go",
+                  "start_line": 68,
+                  "end_line": 83
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "url outside remote sections and pushurl are ignored. Multiple remote names are not distinguished in result.",
+            "No full Git-config quoting, escaping, includes or comment stripping is visible."
+          ],
+          "pool_limits": [
+            "Exact key encoding/order beyond sorted helper-produced keys is outside this pool; repeated normalized identity necessarily calls same helper arguments."
+          ]
+        },
+        {
+          "number": 4,
+          "name": "Limits: local parsing versus remote existence/authentication",
+          "expected_facts": [
+            {
+              "fact": "Identity/hint functions do string processing with no remote calls. LocalRepositoryCandidate hashes root string, uses owner local and lowercase base plus first eight hex chars, file:// root and supplied digest.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/repository_sources.go",
+                  "start_line": 19,
+                  "end_line": 89
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Syntactically accepted nonexistent repositories are possible. .git stripping does not establish a Git repository."
+          ],
+          "pool_limits": [
+            "No remote existence, ownership, authentication, authorization, commit verification or physical local-root verification is established."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "question": "How does trace-file publication prevent overwriting protected inputs or following symlinks, and what atomicity/durability or race guarantees can the supplied implementation actually support?",
+      "facets": [
+        {
+          "number": 1,
+          "name": "Path/symlink and protected-input collision validation",
+          "expected_facts": [
+            {
+              "fact": "Empty output validates as no-op; nonempty output converted to absolute path and Lstat walked through ancestors. Reject symlink at inspected components, nonregular existing leaf, nondirectory existing ancestors and root output.",
+              "evidence": [
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 19,
+                  "end_line": 50
+                }
+              ]
+            },
+            {
+              "fact": "Reject absolute/equivalent inode collision via sameTechnicalOutputPath, and resolved protected-input collision; skip empty input. Existing protected paths EvalSymlinks; missing paths resolve longest existing prefix plus missing suffix, reject dangling symlinks and any .. component when path is missing.",
+              "evidence": [
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 51,
+                  "end_line": 110
+                },
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 196,
+                  "end_line": 204
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Missing output leaves/parents pass initial existence validation; existing unrelated regular files may be replaced.",
+            "Protected paths may themselves use resolvable symlinks; output symlink components are rejected at check time. Hardlinks to inputs are checked with SameFile."
+          ],
+          "pool_limits": [
+            "Checks inspect snapshots, not permanent exclusion of later namespace changes. Absolute-path cleaning means do not claim inspection of every lexical component before .. normalization."
+          ]
+        },
+        {
+          "number": 2,
+          "name": "Output-parent pinning and identity checks",
+          "expected_facts": [
+            {
+              "fact": "Write caps encoding at 16 MiB, validates, Lstats immediate output parent requiring real directory, OpenRoot pins it, Stats . and compares SameFile to preopen parent identity.",
+              "evidence": [
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 114,
+                  "end_line": 136
+                }
+              ]
+            },
+            {
+              "fact": "Temporary creation and final leaf Lstat/Rename use opened root; final leaf must be regular if present; stat protected inputs and reject matching inode again.",
+              "evidence": [
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 141,
+                  "end_line": 146
+                },
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 156,
+                  "end_line": 185
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Replacement of parent between initial parent Lstat and open is rejected when observed identity differs.",
+            "Ancestor changes after checks are not exhaustively revalidated against pinned root identity; no final comparison of named parent with opened root is visible."
+          ],
+          "pool_limits": [
+            "os.OpenRoot implementation and platform semantics are not supplied; recognize intended confinement without claiming all hostile races eliminated."
+          ]
+        },
+        {
+          "number": 3,
+          "name": "Temporary-write/sync/rename order and cleanup/failures",
+          "expected_facts": [
+            {
+              "fact": "Generate 16 random bytes, hidden temporary name; root.OpenFile WRONLY|CREATE|EXCL 0600. Deferred best-effort close/remove. Write, file.Sync, file.Close, revalidate paths, inspect final leaf/input identities, then root.Rename.",
+              "evidence": [
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 137,
+                  "end_line": 185
+                }
+              ]
+            },
+            {
+              "fact": "Errors abort before rename and propagate; rename errors wrapped; deferred cleanup also executes on success (old temp name then absent).",
+              "evidence": [
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 146,
+                  "end_line": 187
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Write/sync/close/validation/identity/rename failure prevents intended publication through this rename. Cleanup failures are discarded.",
+            "No explicit check of returned Write byte count, but error is checked."
+          ],
+          "pool_limits": [
+            "No retry, directory fsync, cleanup success reporting, recovery log or multi-file transaction is shown."
+          ]
+        },
+        {
+          "number": 4,
+          "name": "Limits of atomicity, durability and race claims; missing parents",
+          "expected_facts": [
+            {
+              "fact": "Publication uses a synced complete temporary file in same opened parent followed by rename. Parent must already exist in writer, despite initial validator allowing missing ancestors.",
+              "evidence": [
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 121,
+                  "end_line": 128
+                },
+                {
+                  "path": "03_infra/host/trace_files.go",
+                  "start_line": 141,
+                  "end_line": 185
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "No Mkdir/MkdirAll. ValidateTraceOutput success alone does not prove WriteTraceFile can publish.",
+            "Repeated validation narrows race windows but checks and rename are separate; do not claim complete race freedom.",
+            "Empty output is accepted only by validator; writer still attempts parent/open/leaf operations, so it is not an explicit successful no-op."
+          ],
+          "pool_limits": [
+            "Atomic replacement depends on filesystem/OS Rename semantics; code supports rename-based publication, not universal atomicity. No parent-directory Sync means no full crash durability guarantee for rename. Concurrent writers, input namespace swaps and platform-specific symlink/race semantics are not proven safe in every case."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "question": "How are follow-up reads selected, stopped and charged against quotas, including skipped entries and failed or timed-out reads? Does successful execution establish useful evidence?",
+      "facets": [
+        {
+          "number": 1,
+          "name": "Selection/order and skipped candidates",
+          "expected_facts": [
+            {
+              "fact": "Remember reference leads first; ordinary run queues only memory entries PENDING with nonnil Lead. Sort eligible selected-source entries with either reader before others, then optional ascending distance, ReadAttempts, FirstGeneration, current lead order (known first), ID.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_followups.go",
+                  "start_line": 15,
+                  "end_line": 31
+                },
+                {
+                  "path": "01_core/usecase/insight_followup_selection.go",
+                  "start_line": 14,
+                  "end_line": 46
+                }
+              ]
+            },
+            {
+              "fact": "Execution actually chooses GitHub FollowReader and others RepositoryReader; sort eligibility accepts either reader, so sort eligibility and executable-reader check are distinct.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_followups.go",
+                  "start_line": 55,
+                  "end_line": 65
+                },
+                {
+                  "path": "01_core/usecase/insight_followup_selection.go",
+                  "start_line": 19,
+                  "end_line": 21
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Nonpending or leadless entries are excluded by ordinary entry point. Queue function itself accepts supplied pending slice.",
+            "Skipped candidates can produce report records, and sort does not itself discard ineligible entries."
+          ],
+          "pool_limits": [
+            "remember helpers are visible in memory file; no unsupported semantic ranking or exact reader helper behavior should be inferred."
+          ]
+        },
+        {
+          "number": 2,
+          "name": "Read admission and call/deadline stopping conditions",
+          "expected_facts": [
+            {
+              "fact": "At 16 report Followups append FOLLOWUP_PLAN_LIMITED and break. Per-entry precedence: parent ctx error NOT_STARTED; source not selected; reader unavailable; attempts >= FollowLinks retains FOLLOWUP_BUDGET; >=8 documents; >=128 KiB bytes; otherwise create attempt timeout and increment attempts before collection.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_followups.go",
+                  "start_line": 45,
+                  "end_line": 78
+                }
+              ]
+            },
+            {
+              "fact": "Attempt context error after collection discards bundle and overrides receipt to CANCELLED or TIMED_OUT; stop called after checking error. ExecutionTimeout creation error returns immediately.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_followups.go",
+                  "start_line": 72,
+                  "end_line": 87
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Skipped entries do not increment attempts but append Followups and consume 16-record space. Cancellation/budget cases generally continue producing records until loop/cap ends, not immediate global break.",
+            "No queue-local MaxCalls counter is read. FollowLinks is dereferenced; caller validity is presumed."
+          ],
+          "pool_limits": [
+            "ExecutionTimeout and collection helper bodies are absent, so actual low-level network call count, timeout enforcement inside reader and global MaxCalls enforcement remain unknown."
+          ]
+        },
+        {
+          "number": 3,
+          "name": "How success, failure and bytes affect accumulated quotas",
+          "expected_facts": [
+            {
+              "fact": "Seed bytes and document count from primary Bundles and SiteContexts only. attempts starts zero for this invocation. A nonnil collected bundle that would exceed 128 KiB is dropped, status CONTENT_BUDGET and receipt.Bytes reset zero.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_followups.go",
+                  "start_line": 36,
+                  "end_line": 45
+                },
+                {
+                  "path": "01_core/usecase/insight_followups.go",
+                  "start_line": 88,
+                  "end_line": 92
+                }
+              ]
+            },
+            {
+              "fact": "Only retained nonnil bundle adds receipt.Bytes and one document; attempted nil-bundle outcomes set failed=true. Every admitted collection increments attempts even failures/timeouts. Record observation for attempted reads; append skipped records too.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_followups.go",
+                  "start_line": 76,
+                  "end_line": 103
+                }
+              ]
+            },
+            {
+              "fact": "Observation increments ReadAttempts capped at million, LastStatus; bundle yields EXAMINED and LastRead. On memory size overflow restore entry and report MEMORY_CAPACITY; skipped queue cases never call observation.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 195,
+                  "end_line": 227
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "A failed/timeout read consumes attempt budget, but its bytes are not accumulated if bundle nil, even if receipt still reports bytes.",
+            "Preexisting Followups count for 16 cap but do not seed local byte/document/attempt totals; do not claim these quotas count all prior followups.",
+            "Equality at 128 KiB is retained, subsequent reads blocked; crossing read is charged an attempt but no retained doc/bytes."
+          ],
+          "pool_limits": [
+            "Accounting describes retained content here, not necessarily bytes transferred by lower layers. failed flag is not set merely by skipped/unavailable/budget records."
+          ]
+        },
+        {
+          "number": 4,
+          "name": "Operational result versus useful evidence; justified remaining unknowns",
+          "expected_facts": [
+            {
+              "fact": "Prepare followup context with occupied primary/site card count, include only nonnil followup bundles, call prepareInsightSiteContexts, copy generated cards with hashed followup IDs and gaps; seal memory after context preparation succeeds.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_followup_context.go",
+                  "start_line": 13,
+                  "end_line": 42
+                },
+                {
+                  "path": "01_core/usecase/insight_followups.go",
+                  "start_line": 105,
+                  "end_line": 110
+                }
+              ]
+            },
+            {
+              "fact": "EXAMINED is driven by nonnil bundle and stores source/path/hash; no usefulness judgment appears in observer.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 195,
+                  "end_line": 205
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "A successful operation or COLLECTED receipt does not establish useful, true, reusable or complete evidence; even cards may be empty.",
+            "Context preparation can return error after reads and before final sealing."
+          ],
+          "pool_limits": [
+            "Per-origin passage policy is delegated to absent prepareInsightSiteContexts; collectInsightSiteReadme validation, evidence quality and global orchestration cannot be established here."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C4",
+      "question": "Can exploration-memory feedback bypass terminal or iteration/limit guards to resume investigation, and how are input memory, feedback changes and history preserved?",
+      "facets": [
+        {
+          "number": 1,
+          "name": "Validation/integrity requirements on supplied memory",
+          "expected_facts": [
+            {
+              "fact": "Nil memory creates sealed empty schema. Supplied memory JSON roundtrip deep-copies, <=1 MiB; schema exact, generation 0..999999, <=256 entries. Validate identity, derived unique IDs, FirstGeneration bounds, attempts 0..million, question/reason text, legal states/statuses, LastRead/Lead integrity and recomputed seal ID.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 17,
+                  "end_line": 20
+                },
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 42,
+                  "end_line": 123
+                }
+              ]
+            },
+            {
+              "fact": "EXAMINED requires LastRead; DISCARDED requires nonblank reason; LastRead requires positive attempts and valid observation. Neighborhood input roundtrip <=4 MiB, report schema and memory required, report ID hash verified, original memory/receipts/origins validated.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 96,
+                  "end_line": 117
+                },
+                {
+                  "path": "01_core/usecase/insight_neighborhood_plan.go",
+                  "start_line": 25,
+                  "end_line": 51
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "A tampered payload with stale seal fails integrity. Recomputed self-consistent hashes are not authentication.",
+            "Detailed remote identity parser, digest regex/hash implementations and text validator policy are outside pool."
+          ],
+          "pool_limits": [
+            "These checks admit declared history; no remote authentication or proof that declared reads happened."
+          ]
+        },
+        {
+          "number": 2,
+          "name": "Advance guards for terminal state, iteration and limits",
+          "expected_facts": [
+            {
+              "fact": "Advance rejects Generation >=999999, while validation admits final generation 999999. Update applies advance guard before edit; neighborhood applies it before returning; site options repeats guard and tests next-generation serialized size <=1 MiB.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 22,
+                  "end_line": 28
+                },
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 132,
+                  "end_line": 143
+                },
+                {
+                  "path": "01_core/usecase/insight_neighborhood_plan.go",
+                  "start_line": 93,
+                  "end_line": 104
+                },
+                {
+                  "path": "01_core/usecase/insight_site_plan.go",
+                  "start_line": 31,
+                  "end_line": 45
+                }
+              ]
+            },
+            {
+              "fact": "Site FollowLinks defaults 2, copies pointer, allowed 0..4; source count 1..12; MaxCalls default20 range1..60. Other discovery limits delegated to PlanInsightDiscovery.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_site_plan.go",
+                  "start_line": 15,
+                  "end_line": 54
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Generation 999998 can advance once to readable 999999; final snapshot cannot start another round or accept feedback through Update.",
+            "No global report terminal-state or iteration guard beyond generation limit is visible in this pool. Do not invent terminal flag checks or assert feedback bypasses/allows unseen orchestration guards."
+          ],
+          "pool_limits": [
+            "PlanInsightDiscovery and runtime terminal/iteration orchestration are absent; only supplied guards can be claimed."
+          ]
+        },
+        {
+          "number": 3,
+          "name": "Allowed feedback transitions and relation to guards",
+          "expected_facts": [
+            {
+              "fact": "Update validates existing memory, parses target, uppercases state, allows only PENDING or DISCARDED with nonblank valid <=500 reason. Existing exact identity only; replaces state/reason, increments generation, checks size, reseals. No old-state restriction.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 132,
+                  "end_line": 158
+                }
+              ]
+            },
+            {
+              "fact": "Neighborhood focus cannot be discarded entry nor discarded canonical alias; optional updated memory cannot go backwards in generation and must contain every original identity.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_neighborhood_plan.go",
+                  "start_line": 52,
+                  "end_line": 95
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "EXAMINED or DISCARDED can be explicitly set PENDING under generation/validation guard, including same-state updates, but unknown target and EXAMINED requested state are rejected.",
+            "Feedback does not reset generation, remove advance guard, clear attempts or automatically execute investigation. A discarded focus can become allowable only through accepted changed memory; no terminal orchestration inference."
+          ],
+          "pool_limits": [
+            "No feedback mechanism beyond this API and replacement-memory admission is visible."
+          ]
+        },
+        {
+          "number": 4,
+          "name": "Preservation/copying of prior state and what is not established",
+          "expected_facts": [
+            {
+              "fact": "Validation JSON roundtrip copies caller data; Update modifies returned copy preserving other fields including attempts, LastRead, lead, first generation and last question. Input argument remains unchanged. Seal sorts entries and recomputes ID.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 36,
+                  "end_line": 40
+                },
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 78,
+                  "end_line": 123
+                },
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 145,
+                  "end_line": 154
+                }
+              ]
+            },
+            {
+              "fact": "Neighborhood preserves copied original report/memory while using separately validated request.Memory; replacement requires generation nondecrease and original identity presence, not equality of every original entry field.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_neighborhood_plan.go",
+                  "start_line": 25,
+                  "end_line": 65
+                },
+                {
+                  "path": "01_core/usecase/insight_neighborhood_plan.go",
+                  "start_line": 96,
+                  "end_line": 104
+                }
+              ]
+            },
+            {
+              "fact": "Beginning round validates memory then increments generation; remembering existing identity updates question with size rollback, retains existing lead; new entries PENDING, capacity 256 and serialized slack guard.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 167,
+                  "end_line": 193
+                },
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 208,
+                  "end_line": 227
+                },
+                {
+                  "path": "01_core/usecase/insight_exploration_memory.go",
+                  "start_line": 267,
+                  "end_line": 303
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Update is a snapshot edit, not append-only event log; previous reason/state overwritten.",
+            "Replacement memory may alter prior fields if it passes local validator; do not claim full immutable historical prefix, cryptographic ancestry or no reset of individual counters.",
+            "seal alone is shallow by-value and sorts underlying slice; caller isolation comes from validation roundtrip, not every assignment."
+          ],
+          "pool_limits": [
+            "No external persisted audit trail, causal ancestry proof, signed history or unseen lifecycle is established."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C5",
+      "question": "What makes neighborhood source origins and read receipts admissible, how do inconsistent receipts fail, and do accepted receipts establish authenticity or complete source coverage?",
+      "facets": [
+        {
+          "number": 1,
+          "name": "Origin identity/binding/integrity admission",
+          "expected_facts": [
+            {
+              "fact": "Admission roundtrips report, bounds 4 MiB, checks schema/memory and report hash, validates original memory then receipts then origins before optional replacement memory.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_neighborhood_plan.go",
+                  "start_line": 25,
+                  "end_line": 65
+                }
+              ]
+            },
+            {
+              "fact": "Each origin requires matching memory entry LastRead, valid identity, unique entry ID, exactly one item, validateEvidenceBundle success and receipt. LastRead equals constructed source/path/hash observation; documentation item <=32KiB and bundle.BytesRead equals content length.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_neighborhood_sources.go",
+                  "start_line": 13,
+                  "end_line": 31
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Origin uniqueness spans primary bundles, site contexts and followups. Empty pool can return empty origins; no minimum source count.",
+            "C5 calls validators whose definitions are outside its pool: acknowledge calls, do not assert their internal exact digest/identity/text policy."
+          ],
+          "pool_limits": [
+            "Generic bundle validator and memory identity/observation validators are not defined in C5 pool. No semantic source reliability follows."
+          ]
+        },
+        {
+          "number": 2,
+          "name": "Read receipt correspondence and accounting checks",
+          "expected_facts": [
+            {
+              "fact": "Origin receipt must COLLECTED, same source/path/bytes, reference ID, ROOT_README_ONLY. Primary GitHub bundle binds selected GitHub candidate ExternalID owner/repo and collected wrapper lookup by candidate+connector. Site contexts use identity/candidate binding. Followup with bundle requires COLLECTED and deterministic EntryID; without bundle COLLECTED is invalid.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_neighborhood_sources.go",
+                  "start_line": 21,
+                  "end_line": 73
+                }
+              ]
+            },
+            {
+              "fact": "Reverse receipt validation checks all item text via helper; any outer/inner COLLECTED requires both collected, unique connector/candidate key and exactly one primary matching bundle (GitHub selected candidate or scoped context).",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_neighborhood_sources.go",
+                  "start_line": 79,
+                  "end_line": 135
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Outer COLLECTED with nil/noncollected receipt; inner COLLECTED with outer failure; duplicate key; zero/two matching bundles all fail.",
+            "Failed/noncollected wrappers with neither collected are skipped; noncollected followups without bundle are ignored.",
+            "Reverse primary matching does not count followup bundles."
+          ],
+          "pool_limits": [
+            "Do not conflate reverse matching with authentication; helper text policy is not visible."
+          ]
+        },
+        {
+          "number": 3,
+          "name": "Failure handling and scope/completeness limitations",
+          "expected_facts": [
+            {
+              "fact": "Structural inconsistencies return integrity error; aggregate >8 origins or >128KiB returns invalid input in add. Primary Bundles loop converts any add error to ErrIntegrity, unlike SiteContexts/Followups which preserve error.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_neighborhood_sources.go",
+                  "start_line": 18,
+                  "end_line": 28
+                },
+                {
+                  "path": "01_core/usecase/insight_neighborhood_sources.go",
+                  "start_line": 42,
+                  "end_line": 73
+                }
+              ]
+            },
+            {
+              "fact": "Frontier uses only PENDING memory entries; focus restricts to reachable aliases. BFS stops expansion at missing/discarded parent or ALIAS_STATE_CONFLICT; active origins exclude discarded entries, all origins plus examined/discarded entries mark known.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_neighborhood_frontier.go",
+                  "start_line": 11,
+                  "end_line": 56
+                },
+                {
+                  "path": "01_core/usecase/insight_neighborhood_frontier.go",
+                  "start_line": 59,
+                  "end_line": 100
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "A source can be admitted as historical origin even when its current state is discarded; frontier preparation filters active origins later.",
+            "Receipt consistency covers declared collected origins/receipts, not every selected candidate or every external source. README-only scope is explicit."
+          ],
+          "pool_limits": [
+            "No complete repository/source coverage. Absent alias resolution, neighbor selection and lead-derivation helper bodies prevent exact downstream behavior claims."
+          ]
+        },
+        {
+          "number": 4,
+          "name": "Receipt consistency versus authentication or semantic confidence",
+          "expected_facts": [
+            {
+              "fact": "ValidateInsightNeighborhood explicitly admits declared history without authenticating it; checks report hash and local correspondence.",
+              "evidence": [
+                {
+                  "path": "01_core/usecase/insight_neighborhood_plan.go",
+                  "start_line": 19,
+                  "end_line": 51
+                },
+                {
+                  "path": "01_core/usecase/insight_neighborhood_sources.go",
+                  "start_line": 18,
+                  "end_line": 24
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Self-consistent forged history is not ruled out by public recomputable hashes and matching fields alone.",
+            "Accepted root README evidence does not verify remote existence at review time, provenance authenticity, exhaustive coverage, factual correctness or reuse usefulness."
+          ],
+          "pool_limits": [
+            "No signatures, trusted remote attestation or independent fetch/authentication is visible. Hash helper details and evidence validators outside pool must remain unknown."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "C6",
+      "question": "Does the in-memory VFS isolate stored data from caller mutation on write and read, what does listing expose, and which persistence or concurrency guarantees are actually visible?",
+      "facets": [
+        {
+          "number": 1,
+          "name": "Write copying and overwrite behavior",
+          "expected_facts": [
+            {
+              "fact": "New constructor initializes map. Write holds exclusive mutex, allocates len(data), copies bytes, assigns exact string key replacing prior value, returns nil.",
+              "evidence": [
+                {
+                  "path": "03_infra/vfs/memory_vfs.go",
+                  "start_line": 18,
+                  "end_line": 38
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Caller mutation after Write returns cannot mutate stored bytes. Same-path second write replaces prior data.",
+            "No path normalization/validation, directories, OS permission checks or append behavior. Zero value has nil map and write assignment would panic."
+          ],
+          "pool_limits": [
+            "Caller concurrently mutating input while copy executes is not protected by VFS mutex; isolation concerns completed write."
+          ]
+        },
+        {
+          "number": 2,
+          "name": "Read copying and missing-path result",
+          "expected_facts": [
+            {
+              "fact": "Read holds RLock, missing key returns nil and formatted error; present key allocates/copies and returns new bytes.",
+              "evidence": [
+                {
+                  "path": "03_infra/vfs/memory_vfs.go",
+                  "start_line": 40,
+                  "end_line": 51
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Mutating returned read buffer does not alter stored data or other read results. Empty/nil input writes store a present zero-length slice, distinct from missing path."
+          ],
+          "pool_limits": [
+            "Error is fmt.Errorf text, no visible os.ErrNotExist wrapping or special sentinel."
+          ]
+        },
+        {
+          "number": 3,
+          "name": "Listing contents and ordering guarantees",
+          "expected_facts": [
+            {
+              "fact": "List holds RLock and returns newly built nodes for map entries with Path key, Type file, Size len stored bytes. Map iteration no sorting; empty returns nil slice.",
+              "evidence": [
+                {
+                  "path": "03_infra/vfs/memory_vfs.go",
+                  "start_line": 53,
+                  "end_line": 67
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "Nested-looking path produces one file node, no synthesized parent directories; contents not included.",
+            "Mutating result slice/node fields does not expose or mutate underlying byte buffers."
+          ],
+          "pool_limits": [
+            "No stable/deterministic order or recursive directory traversal is implemented despite tree wording in comment."
+          ]
+        },
+        {
+          "number": 4,
+          "name": "Concurrency/persistence scope without inventing guarantees",
+          "expected_facts": [
+            {
+              "fact": "RWMutex protects map for all shown operations; writer exclusive, reads/list shared. Storage is map held in constructed instance; no disk or remote I/O shown.",
+              "evidence": [
+                {
+                  "path": "03_infra/vfs/memory_vfs.go",
+                  "start_line": 18,
+                  "end_line": 67
+                }
+              ]
+            }
+          ],
+          "conditions_counterexamples": [
+            "For properly initialized same instance, map accesses in these methods are synchronized; listing observes consistent metadata during its lock.",
+            "Independent instances have separate maps; no cross-operation transaction/snapshot spanning several calls; do not copy mutex-bearing struct to claim shared synchronization."
+          ],
+          "pool_limits": [
+            "No persistence across restart, durability, distributed synchronization, path-level permissions or latency/fairness guarantees. This does not prove caller buffer race safety during write."
+          ]
+        }
+      ]
+    }
+  ],
+  "source_sha256": {
+    "C1": {
+      "01_core/usecase/repository_sources.go": "93431c1488b54aebfdcc208d5cbf39333e8f16eeba108b5520f5ce145eebb414"
+    },
+    "C2": {
+      "03_infra/host/trace_files.go": "4161016209be779904f8b17eac20ae93924d00455d6bb7c3c0c57d3b62100503"
+    },
+    "C3": {
+      "01_core/usecase/insight_followups.go": "6957da76c023b159a90e74e78daf00156cc7f9451786c1eede2d8c406f320628",
+      "01_core/usecase/insight_followup_selection.go": "6199f52d51e4338560c8b0d2a01012658b2ff937cf35b69de4f339e1f8b11691",
+      "01_core/usecase/insight_followup_context.go": "b02b3cde566ccea75ece8d40d86b9975aab7be408f25e6b70074584f8f9f4188",
+      "01_core/usecase/insight_exploration_memory.go": "767c6091c04af169bcc4d1807137783862f89dcefd65b5c16f93ddfb5188f0ca"
+    },
+    "C4": {
+      "01_core/usecase/insight_exploration_memory.go": "767c6091c04af169bcc4d1807137783862f89dcefd65b5c16f93ddfb5188f0ca",
+      "01_core/usecase/insight_neighborhood_plan.go": "856ddfae805959eebf1feb4e4b9ffafeaa8d4897afb4f47952ed9f76f10d93f3",
+      "01_core/usecase/insight_site_plan.go": "d1500f4e5727e0bcc058cc3b2ae9dc61a9bcb972c02d66182b2c80d538934c18"
+    },
+    "C5": {
+      "01_core/usecase/insight_neighborhood_sources.go": "acd3ebe4065052bce5e99fb498a022411d46b6d6929616d15260c068ec1cccba",
+      "01_core/usecase/insight_neighborhood_plan.go": "856ddfae805959eebf1feb4e4b9ffafeaa8d4897afb4f47952ed9f76f10d93f3",
+      "01_core/usecase/insight_neighborhood_frontier.go": "8b408d1792be26b73b6c3d5d2d1421ac41ec70caa2299c4cc6fc601d8e372848"
+    },
+    "C6": {
+      "03_infra/vfs/memory_vfs.go": "c336d9d467dc0444cf3c9baf63d19b645f9b8d50ac0fdced3b83afa0bfff5151"
+    }
+  }
+}

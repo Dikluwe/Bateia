@@ -1,0 +1,152 @@
+{
+  "date": "2026-11-16",
+  "entrypoint": "make verify",
+  "runs": [
+    {
+      "directory": "/tmp/bateia-alinhamento-verificacao",
+      "checks": {
+        "lint": {
+          "command": [
+            "/usr/bin/python3",
+            "lab/ferramentas/crystalline-lint/run.py",
+            "--fail-on",
+            "warning",
+            "."
+          ],
+          "exit_code": 0
+        },
+        "architecture": {
+          "command": [
+            "go",
+            "test",
+            "-v",
+            "./lab/bancada/arquitetura/0129/boundaries",
+            "./lab/bancada/arquitetura/0131/contracts",
+            "./lab/bancada/arquitetura/0145"
+          ],
+          "exit_code": 0
+        },
+        "test": {
+          "command": [
+            "go",
+            "test",
+            "./..."
+          ],
+          "exit_code": 1
+        },
+        "vet": {
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0
+        },
+        "build": {
+          "command": [
+            "go",
+            "build",
+            "-o",
+            "/tmp/bateia-alinhamento-verificacao/bateia",
+            "./04_wiring"
+          ],
+          "exit_code": 0
+        },
+        "diff": {
+          "command": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "exit_code": 0
+        }
+      },
+      "log_sha256": {
+        "architecture.log": "d0ac1f36b9a9f53227098ca188bfefbd54e9c67f00b191d1c472ae1c725e1a12",
+        "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "lint.log": "b27c1aee5771041f2a84d28b4bc2bf8868e63c9890236dadf3284dd23747e09f",
+        "test.log": "702c24183bff7116414bca2b53329bd0859a0d5fd1593b7839338580a13ec22c",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "directory": "/tmp/bateia-alinhamento-verificacao-loopback",
+      "checks": {
+        "lint": {
+          "command": [
+            "/usr/bin/python3",
+            "lab/ferramentas/crystalline-lint/run.py",
+            "--fail-on",
+            "warning",
+            "."
+          ],
+          "exit_code": 0
+        },
+        "architecture": {
+          "command": [
+            "go",
+            "test",
+            "-v",
+            "./lab/bancada/arquitetura/0129/boundaries",
+            "./lab/bancada/arquitetura/0131/contracts",
+            "./lab/bancada/arquitetura/0145"
+          ],
+          "exit_code": 0
+        },
+        "test": {
+          "command": [
+            "go",
+            "test",
+            "./..."
+          ],
+          "exit_code": 0
+        },
+        "vet": {
+          "command": [
+            "go",
+            "vet",
+            "./..."
+          ],
+          "exit_code": 0
+        },
+        "build": {
+          "command": [
+            "go",
+            "build",
+            "-o",
+            "/tmp/bateia-alinhamento-verificacao-loopback/bateia",
+            "./04_wiring"
+          ],
+          "exit_code": 0
+        },
+        "diff": {
+          "command": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "exit_code": 0
+        }
+      },
+      "log_sha256": {
+        "architecture.log": "54c095a1b1ce1c057412c73acdd8498182340592f15c4245e014c7050fb3b9fb",
+        "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "lint.log": "019fc3642d2aad4a43d4563d9e2dfc1c80e1ee8aef3b49671df3f02e478a3a51",
+        "test.log": "85f8a6eb2f51200fecc6de44fbb92b69715832e2852923ff7e474bc57e43e1bd",
+        "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "initial_test_failure": "httptest loopback socket operation not permitted in github/research/sourcegraph/web",
+  "retry": "Approved execution with loopback permission; normal Go cache; all six checks exit 0.",
+  "git_signing": "Disabled only in child process by canonical runner.",
+  "build_destination": "/tmp (authorized replacement for /dev/shm)",
+  "not_run": [
+    "sealed modules",
+    "historical splitter/IDF/XERJ experiments",
+    "external source programs",
+    "comparative product utility experiment"
+  ]
+}

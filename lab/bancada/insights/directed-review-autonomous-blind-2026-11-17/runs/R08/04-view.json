@@ -1,0 +1,106 @@
+{
+  "case": "C5",
+  "context_id": "dctx_dbc34110ecb2afe949da6ae614c93d84df01ff91d203a56d0811b5989a1f4adf",
+  "remaining_calls": 0,
+  "remaining_new_bytes": 344,
+  "terminal": false,
+  "new_excerpts": [
+    {
+      "id": "dex_dd60cbf3a8081b55162551c1bbf321709f93bf92c0dd58e902d84e42c315b000",
+      "path": "01_core/usecase/insight_neighborhood_plan.go",
+      "content_sha256": "856ddfae805959eebf1feb4e4b9ffafeaa8d4897afb4f47952ed9f76f10d93f3",
+      "start_line": 71,
+      "end_line": 92,
+      "text": "\t\trequest.Focus = input.Neighborhood.Focus.CanonicalURL\n\t}\n\tif request.Focus != \"\" {\n\t\tfound := false\n\t\tidentity, _ := insightLeadTarget(request.Focus)\n\t\tfor _, entry := range memory.Entries {\n\t\t\tif entry.ID == request.Focus || entry.Identity == identity {\n\t\t\t\tif entry.State == \"DISCARDED\" {\n\t\t\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t\t\t}\n\t\t\t\ttarget := insightNeighborhoodAliasTarget(&memory, entry.Identity)\n\t\t\t\tif canonical := insightMemoryFind(&memory, target); canonical != nil && canonical.State == \"DISCARDED\" {\n\t\t\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t\t\t}\n\t\t\t\trequest.Focus, found = target.CanonicalURL, true\n\t\t\t\tbreak\n\t\t\t}\n\t\t}\n\t\tif !found {\n\t\t\treturn insightNeighborhoodAdmission{Request: request}, domain.ErrInvalidRunInput\n\t\t}\n\t}\n",
+      "origin_id": null,
+      "ref": "E4"
+    }
+  ],
+  "retained_references": [
+    {
+      "ref": "E0",
+      "id": "dex_ecf8e05c5537f4ba0b52a02774a8ab561cfc4783f7561cc286f3050f6869b17e",
+      "path": "01_core/usecase/insight_neighborhood_sources.go",
+      "start_line": 1,
+      "end_line": 6
+    },
+    {
+      "ref": "E1",
+      "id": "dex_21ac94a462277a65398f4c89f20baa443a4de87ccb4cf7763905ebd3a973d5ba",
+      "path": "01_core/usecase/insight_neighborhood_sources.go",
+      "start_line": 7,
+      "end_line": 136
+    },
+    {
+      "ref": "E2",
+      "id": "dex_633d69377874582165518a015ff3c95e58eb76e9c5d9f9cd04498694fa7b0775",
+      "path": "01_core/usecase/insight_neighborhood_plan.go",
+      "start_line": 20,
+      "end_line": 23
+    },
+    {
+      "ref": "E3",
+      "id": "dex_22795d01aaa6a9a21f3b5298e657f4dee3a6e51cc60e1efdd76184da93b57eec",
+      "path": "01_core/usecase/insight_neighborhood_plan.go",
+      "start_line": 25,
+      "end_line": 70
+    },
+    {
+      "ref": "E4",
+      "id": "dex_dd60cbf3a8081b55162551c1bbf321709f93bf92c0dd58e902d84e42c315b000",
+      "path": "01_core/usecase/insight_neighborhood_plan.go",
+      "start_line": 71,
+      "end_line": 92
+    }
+  ],
+  "target_results": [
+    {
+      "target_index": 0,
+      "status": "COMPLETE",
+      "scope_id": "dscope_e56d3c8f8cb986b48013f3372c347d26f51c3cf659a027a32ba651b2e029a1c1",
+      "excerpt_ids": [
+        "dex_dd60cbf3a8081b55162551c1bbf321709f93bf92c0dd58e902d84e42c315b000"
+      ],
+      "candidates": [],
+      "candidates_truncated": false,
+      "reason": "TARGETS_PROCESSED"
+    }
+  ],
+  "scope_coverage": [
+    {
+      "scope_id": "dscope_41b3ccb2d07683dc6c31c370c70db02adaf414a113d3e38e22ad6beb38d0f41b",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_765be30eb72899f6cccf0e51b855c5fb46716807d1c62d3e8d36af7fc6f3c267",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_874c90b04b9bf43244d9a402d5101d45a1a406a826a057fab57de548c9e57e95",
+      "state": "PARTIAL",
+      "missing": [
+        {
+          "start_line": 93,
+          "end_line": 106
+        }
+      ]
+    },
+    {
+      "scope_id": "dscope_9696f29175a5f98bd4e9d21df6e1cf6722090683ea9179569229934cbf17f0af",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_d9103cc1efadcc8cacb0994cbbf54d6bdc14964057a07e5c00c9f3249f7b7907",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_e56d3c8f8cb986b48013f3372c347d26f51c3cf659a027a32ba651b2e029a1c1",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ]
+}

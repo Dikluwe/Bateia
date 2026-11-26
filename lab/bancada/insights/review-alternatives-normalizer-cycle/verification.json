@@ -1,0 +1,102 @@
+{
+  "scope": "guided Lab cycle only; no product implementation",
+  "canonical_gate": {
+    "lint": {
+      "command": [
+        "/usr/bin/python3",
+        "lab/ferramentas/crystalline-lint/run.py",
+        "--fail-on",
+        "warning",
+        "."
+      ],
+      "exit_code": 0
+    },
+    "architecture": {
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "./lab/bancada/arquitetura/0129/boundaries",
+        "./lab/bancada/arquitetura/0131/contracts",
+        "./lab/bancada/arquitetura/0145"
+      ],
+      "exit_code": 0
+    },
+    "test": {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/bateia-review-normalizer-cycle-verification/bateia",
+        "./04_wiring"
+      ],
+      "exit_code": 0
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "logs_directory": "/tmp/bateia-review-normalizer-cycle-verification",
+  "log_hashes": {
+    "lint.log": "70c721d5762b7ad58ec80f4aa92e8c5e03e702926d9d825a1d68b019c73a545d",
+    "architecture.log": "cb2fa75823cf8c73da322c76f35c90bf7e13aaa5157bac5ea2bf1b65f2710208",
+    "test.log": "153861f382f98112b7ba960e4a0483d19f186378a51a5e43103c6ea8d1efce44",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "binary_sha256": "9e7173f976c0fa0e0e3063febdf0b49acfafe35d5543c233bcb08730f85bf54f",
+  "experiment_binary_matches_canonical_build": true,
+  "retrieval_calls": 2,
+  "retrieval_call_limit": 2,
+  "new_payload_bytes": 2552,
+  "new_payload_limit": 4096,
+  "unused_new_payload_bytes": 1544,
+  "assessment_chain_validated": true,
+  "focused_tests": {
+    "log": "/tmp/bateia-review-normalizer-focused.log",
+    "sha256": "703048f264adac66536c7e9ba19995a80445917e161813e51d4e3be67789a318",
+    "passed_tests": [
+      "TestAlgorithmIdeasCanonicalOrderAndAgenda",
+      "TestReviewAlternativesPreservesFirstPassAndExposesDistantSourcePassage"
+    ],
+    "result_cache_disabled": true,
+    "extra_retrieval_calls": 0
+  },
+  "preservation": {
+    "preexisting_files": 7240,
+    "changed": [],
+    "missing": [],
+    "head_unchanged": "fa5edcfaebd176aee8ce03eecff5244567c08969",
+    "product_and_active_prompts_unchanged": true,
+    "local_changes_and_historical_records_preserved": true
+  },
+  "local_links": {
+    "checked": 13,
+    "missing": []
+  },
+  "sealed_gates_promoted": false,
+  "product_or_active_prompts_modified": false,
+  "cycle_reexecuted": false
+}

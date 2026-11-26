@@ -1,0 +1,149 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "extend",
+  "intent": {
+    "question": "How does Reserve decide whether to accept work?",
+    "focus_question": "What does the supplied body return?",
+    "gap": "The return expression has not been delivered.",
+    "completion_condition": "Deliver all physical lines of the supplied body."
+  },
+  "source": {
+    "repository": {
+      "owner": "example",
+      "repo": "sample",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "files": [
+      {
+        "path": "sample.go",
+        "content": "package sample\nfunc Reserve(n int) bool {\n\treturn n > 0\n}\nfunc worker() {}\n",
+        "content_sha256": "05d344c75f094a78724cb79191e79bde56ff3459cdce92f2aab96c00957c3ac9"
+      }
+    ]
+  },
+  "seed": null,
+  "previous": {
+    "schema_version": "insight-directed-context-v1",
+    "header": {
+      "policy_id": "offline-go-whole-gaps-v1",
+      "repository": {
+        "owner": "example",
+        "repo": "sample",
+        "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "source_manifest": [
+        {
+          "path": "sample.go",
+          "content_sha256": "05d344c75f094a78724cb79191e79bde56ff3459cdce92f2aab96c00957c3ac9",
+          "size_bytes": 75
+        }
+      ],
+      "source_id": "dsource_dd0ea9e70b38d09c5570752e61e7e51b8cac471bf76f03af522b1e53607d914b",
+      "root_question": "How does Reserve decide whether to accept work?",
+      "session_limits": {
+        "total_bytes": 32768,
+        "total_excerpts": 64,
+        "total_scopes": 16,
+        "rounds": 8
+      },
+      "seed": null
+    },
+    "rounds": [
+      {
+        "index": 1,
+        "parent_context_id": null,
+        "request_sha256": "16d480a6529a2fd3203ec3168d07e40a5b600af777d5fcc0d5491e25bb604721",
+        "operation": "start",
+        "intent": {
+          "question": "How does Reserve decide whether to accept work?",
+          "focus_question": "What does the supplied body return?",
+          "gap": "The return expression has not been delivered.",
+          "completion_condition": "Deliver all physical lines of the supplied body."
+        },
+        "targets": [
+          {
+            "kind": "range",
+            "path": "sample.go",
+            "start_line": 2,
+            "end_line": 4
+          }
+        ],
+        "budget": {
+          "additional_bytes": 8192,
+          "new_excerpts": 8,
+          "parse_bytes": 1048576,
+          "ast_nodes": 50000
+        },
+        "scopes_added": [
+          {
+            "kind": "RANGE",
+            "path": "sample.go",
+            "content_sha256": "05d344c75f094a78724cb79191e79bde56ff3459cdce92f2aab96c00957c3ac9",
+            "start_line": 2,
+            "end_line": 4,
+            "name": null,
+            "receiver": null,
+            "method": "EXPLICIT_RANGE",
+            "id": "dscope_6d12a1e8752172ddb6a3185ece3f9ef47517d607c6e2aa7c18a767dc8cce1425"
+          }
+        ],
+        "excerpts_added": [
+          {
+            "path": "sample.go",
+            "content_sha256": "05d344c75f094a78724cb79191e79bde56ff3459cdce92f2aab96c00957c3ac9",
+            "start_line": 2,
+            "end_line": 4,
+            "id": "dex_9c4eb156c3c73bf620aef5e91251aa77b021e8f07752fbcb1c97c77842733916",
+            "text": "func Reserve(n int) bool {\n\treturn n > 0\n}\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 43,
+          "total_excerpt_bytes": 43,
+          "new_excerpts": 1,
+          "total_excerpts": 1,
+          "new_scopes": 1,
+          "total_scopes": 1
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_6d12a1e8752172ddb6a3185ece3f9ef47517d607c6e2aa7c18a767dc8cce1425",
+            "excerpt_ids": [
+              "dex_9c4eb156c3c73bf620aef5e91251aa77b021e8f07752fbcb1c97c77842733916"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      }
+    ],
+    "id": "dctx_1dad354ad5afa8b674f94091e82ab3eeb45a9280cea550e1390cc0daf81cc9bb"
+  },
+  "session_limits": {
+    "total_bytes": 32768,
+    "total_excerpts": 64,
+    "total_scopes": 16,
+    "rounds": 8
+  },
+  "targets": [
+    {
+      "kind": "symbol",
+      "path": "sample.go",
+      "name": "worker",
+      "receiver": null
+    }
+  ],
+  "budget": {
+    "additional_bytes": 8192,
+    "new_excerpts": 8,
+    "parse_bytes": 1048576,
+    "ast_nodes": 50000
+  }
+}

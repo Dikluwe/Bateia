@@ -1,0 +1,49 @@
+QUESTION: When does the linked reader fetch a repository tree, what pinning guard applies, and what is not verified locally?
+FACETS:
+1. Checks before delegating FetchTree
+2. Commit and repository identity acceptance rule
+3. How repository identity is passed to the underlying client
+4. What local validation does not establish about remote content
+
+[dex_efae8f1edfb3b40ff8c9090e13cd1a53a5b49485568198dac6c3ffaa894984a0] 03_infra/github/insight_reference_resolver.go:1-6
+/**
+ * Crystalline Lineage
+ * @prompt 00_nucleo/prompts/03_infra/github/insight_reference_resolver.md
+ * @layer L3
+ * @updated 2026-10-28
+ */
+
+
+[dex_9649f6043faf489c8fdf5a582076248110ab2148e219dea1a6b6a012df5404c2] 03_infra/github/insight_reference_resolver.go:126-147
+func (r *InsightLinkedReader) FetchTree(ctx context.Context, repo domain.RepositoryCandidate) ([]domain.DirectoryNode, error) {
+	if !validInsightLinkedRepo(repo) {
+		return nil, domain.InsightReadmeFailure{Code: "INTEGRITY_ERROR"}
+	}
+	var tree githubTreeResponse
+	if err := r.client.getInsightReferenceJSON(ctx, "/repos/"+repo.Owner+"/"+repo.Repo+"/git/trees/"+repo.CommitID, 256<<10, &tree); err != nil {
+		return nil, err
+	}
+	if tree.Truncated || len(tree.Tree) >= 100 {
+		return nil, domain.InsightReadmeFailure{Code: "TREE_LIMIT"}
+	}
+	if tree.Tree == nil {
+		return nil, domain.InsightReadmeFailure{Code: "INTEGRITY_ERROR"}
+	}
+	nodes := []domain.DirectoryNode{}
+	for _, item := range tree.Tree {
+		if item.Type == "blob" && (item.Mode == "100644" || item.Mode == "100755") && !strings.ContainsAny(item.Path, "/\\") {
+			nodes = append(nodes, domain.DirectoryNode{Path: item.Path, Type: "file", Size: item.Size})
+		}
+	}
+	return nodes, nil
+}
+
+
+[dex_1600221798b58f2a933965c1b58627a5b189f10af72b5c344253061174a02d66] 03_infra/github/insight_reference_resolver.go:123-125
+func validInsightLinkedRepo(repo domain.RepositoryCandidate) bool {
+	return validateRemoteCandidate(repo) == nil && implementationSHA(repo.CommitID) && repo.URL == "https://github.com/"+repo.Owner+"/"+repo.Repo
+}
+
+
+COVERAGE: [{"scope_id": "dscope_f2e6ec7dcad3aa1fc3986ec0596f68280dbf920832fdb38e90f0e7dd1b49a27a", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_20ccf8f8ed027e5f1c460ea4eb6a6571978375fc15d4aca1ecba7762770795da", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_c3183c6011659d574573479ab52bb05970eb234cb7df1723e436ce0ac11cdc0f", "state": "COMPLETE", "missing": []}]
+BUDGET: {"calls_used_per_arm": 2, "max_calls_per_arm": 2, "new_bytes_per_arm": 1157, "max_new_bytes_per_arm": 4096}

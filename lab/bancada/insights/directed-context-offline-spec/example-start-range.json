@@ -1,0 +1,47 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "start",
+  "intent": {
+    "question": "How does Reserve decide whether to accept work?",
+    "focus_question": "What does the supplied body return?",
+    "gap": "The return expression has not been delivered.",
+    "completion_condition": "Deliver all physical lines of the supplied body."
+  },
+  "source": {
+    "repository": {
+      "owner": "example",
+      "repo": "sample",
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "files": [
+      {
+        "path": "sample.go",
+        "content": "package sample\nfunc Reserve(n int) bool {\n\treturn n > 0\n}\nfunc worker() {}\n",
+        "content_sha256": "05d344c75f094a78724cb79191e79bde56ff3459cdce92f2aab96c00957c3ac9"
+      }
+    ]
+  },
+  "seed": null,
+  "previous": null,
+  "session_limits": {
+    "total_bytes": 32768,
+    "total_excerpts": 64,
+    "total_scopes": 16,
+    "rounds": 8
+  },
+  "targets": [
+    {
+      "kind": "range",
+      "path": "sample.go",
+      "start_line": 2,
+      "end_line": 4
+    }
+  ],
+  "budget": {
+    "additional_bytes": 8192,
+    "new_excerpts": 8,
+    "parse_bytes": 1048576,
+    "ast_nodes": 50000
+  }
+}

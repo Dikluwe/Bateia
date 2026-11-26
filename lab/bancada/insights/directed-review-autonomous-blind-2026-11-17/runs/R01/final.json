@@ -1,0 +1,11 @@
+{
+  "answer": "1. Supplied memory is JSON-copied, bounded to 1 MiB/256 entries, schema/generation checked, and validated for identity-derived unique IDs, state-dependent integrity, observations/leads and canonical ID equality. Nil yields sealed empty memory; helper internals remain unseen. [E1]\n2. Memory advancement rejects generation >= limit-1; site validation applies this guard, checks next-generation size, and bounds FollowLinks, sources and MaxCalls. Terminal-state and investigation-iteration guards are not established: neighborhood validation delegates to undelivered admission code. Therefore bypass/resumption cannot be concluded. [E2,E8,E9]\n3. Feedback validates first, shares the generation guard, requires an existing target, permits only PENDING/DISCARDED and a nonblank bounded reason, increments generation and reseals within size bounds. PENDING is preferred during selection; known entries can still be fallback. This changes selection eligibility, not demonstrated authority to bypass investigation guards. [E3,E7]\n4. Validation copies through JSON; feedback changes state/reason while retaining other entry fields, then sealing sorts entries and recalculates ID. Beginning uses validated memory and increments generation. Observation recording restores the old entry if capacity fails. Append-only history, caller preservation and actual runtime effects remain unverified. [E1,E3,E4,E5,E6]\nStopped: calls exhausted; missing admission/helpers require further evidence.",
+  "stop_reason": "All four retrieval calls consumed; final admission target delivered no bytes under remaining cap.",
+  "remaining_unknowns": "Terminal and iteration investigation guards, admission logic, helper integrity semantics, append-only report history and experimentally verified effects.",
+  "local_sufficient": false,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "b967853d466d2df32013339861c4f099b4adb5eda10e58cf9822ffae6de1147c",
+  "context_id": "dctx_2684ef99a4a2b5a7e816ad3258e766c8212e52cb0064e23e0e5768059696f131",
+  "calls": 4,
+  "new_bytes": 7359
+}

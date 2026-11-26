@@ -1,0 +1,11 @@
+{
+  "answer": "1. WriteFile copies input into a fresh slice and assigns it under an exclusive lock. Later caller mutation cannot alter stored bytes; writing the same path replaces its value and returns nil. Concurrent input mutation during copying is not protected. [E1]\n2. ReadFile holds a read lock and returns a fresh copy, isolating storage from subsequent caller mutation. A missing path returns nil and an error naming the path. [E1]\n3. ListNodes constructs one DirectoryNode per stored path with Path, Type=\"file\", and byte Size. It exposes metadata, without constructing directory hierarchy. Map iteration is unsorted; no stable ordering is promised. [E1]\n4. The constructor creates an instance-local map. Writes use Lock; reads and listing use RLock throughout. This supports synchronized method access and coherent listing while writers are excluded. The implementation is memory-only, with no shown durability, recovery, or cross-instance sharing mechanism. No runtime or race tests were delivered: these are code-based interpretations, not experimentally verified effects. [E1]\nStop: all four local facets are supported; external guarantees remain unverified.",
+  "stop_reason": "Complete delivered file supports all local facets; further evidence requires sources or experiments outside the frozen pool.",
+  "remaining_unknowns": "Runtime and race behavior were not experimentally verified; external persistence or integration contracts are unavailable.",
+  "local_sufficient": true,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "0a99fad267c5c1cd4a23af0db737ee38a069b55fa49a48aa6065ac3baf7c201a",
+  "context_id": "dctx_ba797ff2f14b47540b49604848ae922e3811c8400d0de044f770838b83a4be8d",
+  "calls": 1,
+  "new_bytes": 1302
+}

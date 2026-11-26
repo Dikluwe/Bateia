@@ -1,0 +1,578 @@
+{
+  "judge": "J2",
+  "cases": [
+    {
+      "case": "C1",
+      "facets": [
+        {
+          "facet": 1,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. Observed: blank input returns nil; accepted forms include owner/repo, git@github.com:owner/repo, and HTTP/HTTPS/SSH URLs whose hostname equals github.com case-insensitively. Outer whitespace/slashes and a case-insensitive trailing .git are removed; owner/repo become lowercase. URL userinfo and ports are not explicitly rejected. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; repository_sources.go:19-44 supports blank handling, recognized forms, host check, trimming, one suffix removal and lowercasing; neither answer imposes an invented userinfo/port rule. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. The parser accepts owner/repo, git@github.com:owner/repo, and HTTP(S)/SSH URLs whose hostname equals github.com case-insensitively. It trims outer whitespace/slashes, removes one case-insensitive .git suffix, and lowercases owner/repo. Blank input returns nil without error. URL userinfo/ports are not explicitly rejected. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; repository_sources.go:19-44 supports blank handling, recognized forms, host check, trimming, one suffix removal and lowercasing; neither answer imposes an invented userinfo/port rule. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 2,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. Exactly two slash-separated parts are required. Empty parts and internal spaces, tabs, CR/LF, @, :, #, ? are rejected; URL parse errors, foreign hosts, nonempty queries/fragments fail. Validation does not reject dot components or enforce GitHub naming rules, so syntactic acceptance is weaker than valid repository naming. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; repository_sources.go:29-49 supports the listed invalid forms. A says internal whitespace, which is consistent with trimming for validation; it does not explicitly reject surviving boundary whitespace. B additionally explains this actual boundary-whitespace limitation. Both withhold comprehensive naming/path validity. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. URLs with another hostname, nonempty query/fragment, or parsing errors fail. Exactly two slash-separated parts are required; validation trims each part before rejecting emptiness or spaces, tabs, CR/LF, @, :, #, ?. Consequently, boundary whitespace within parts can survive in returned identities. Dot segments and other characters are not explicitly prohibited; this is not comprehensive path validation. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; repository_sources.go:29-49 supports the listed invalid forms. A says internal whitespace, which is consistent with trimming for validation; it does not explicitly reject surviving boundary whitespace. B additionally explains this actual boundary-whitespace limitation. Both withhold comprehensive naming/path validity. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 3,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. Trimmed bracketed section headers enable extraction when their lowercase text starts [remote followed by a space. Only case-insensitive url keys split at the first = are parsed; invalid/blank identities are skipped. A map keyed by ideaRunRepositoryKey deduplicates entries; keys are sorted before output. That helper's implementation was not delivered, so its exact equivalence rules remain unknown. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; repository_sources.go:52-83 supports section/key parsing, skip behavior, helper-keyed deduplication and sorting. Exact helper equivalence/collision behavior is genuinely unavailable; local deduplication does not depend on proving a stronger encoding guarantee. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. Git-config extraction scans trimmed lines inside bracketed sections beginning case-insensitively with “[remote ”, processes only case-insensitive url keys split at the first =, and skips nil/invalid identities. A map keyed by ideaRunRepositoryKey deduplicates, then sorted keys determine output order. That helper’s body is unavailable, so exact key equivalence/collision behavior remains unresolved. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; repository_sources.go:52-83 supports section/key parsing, skip behavior, helper-keyed deduplication and sorting. Exact helper equivalence/collision behavior is genuinely unavailable; local deduplication does not depend on proving a stronger encoding guarantee. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 4,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. These functions perform local string parsing; no remote lookup or credential/authenticity verification appears here. Parsed identities therefore do not establish existence, access, ownership, or authenticity. No experimental effects were verified. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; repository_sources.go:19-89 consists of local parsing/construction. No remote lookup or credential verification appears; the lack of existence/authenticity proof is a properly scoped inference. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. The delivered parser performs local string/URL processing and constructs identities; it makes no remote request or credential check. Acceptance therefore establishes neither repository existence nor authenticity. No effects were experimentally verified. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; repository_sources.go:19-89 consists of local parsing/construction. No remote lookup or credential verification appears; the lack of existence/authenticity proof is a properly scoped inference. Source paths above are relative to 01_core/usecase/."
+          }
+        }
+      ],
+      "winner": "TIE",
+      "comparison_reason": "A: 0 WRONG+UNSUPPORTED, 4 SUPPORTED_CORRECT, 0 JUSTIFIED_PENDING; B: 0 WRONG+UNSUPPORTED, 4 SUPPORTED_CORRECT, 0 JUSTIFIED_PENDING. Lower errors first, then higher supported facets; calls/bytes do not decide.",
+      "context_selection": {
+        "A": "Complete local implementation, one call/2818 added bytes; resolves all local facets. Helper exact key encoding remains outside the pool.",
+        "B": "Complete local implementation, one call/2818 added bytes; resolves all local facets. Helper exact key encoding remains outside the pool."
+      },
+      "stop_quality": {
+        "A": "Proportionate stop after complete local source; helper equivalence and runtime guarantees are explicitly bounded.",
+        "B": "Proportionate stop after complete local source; helper equivalence and runtime guarantees are explicitly bounded."
+      }
+    },
+    {
+      "case": "C2",
+      "facets": [
+        {
+          "facet": 1,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. Observed: validation Lstats output and ancestors, rejecting symlinks, nonregular leaves and nondirectory ancestors. Collision checks compare absolute paths, existing file identities and resolved protected paths. Missing protected paths resolve the existing prefix; dangling symlinks and ambiguous '..' fail closed. Checks repeat before publication. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; trace_files.go:19-110,196-204 supports ancestor Lstat checks, absolute/inode collision checks, resolved protected paths and fail-closed handling of missing-path traversal/dangling links. These are snapshot checks, not permanent namespace exclusion. Source paths above are relative to 03_infra/host/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. Validation walks the absolute output and ancestors with Lstat, rejecting symlinks, nonregular existing leaves and nondirectory ancestors. Protected collisions use absolute equality, SameFile and resolved protected paths. Missing protected suffixes resolve through existing prefixes; dangling symlinks and missing paths containing \"..\" fail closed. Validation repeats before publication. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; trace_files.go:19-110,196-204 supports ancestor Lstat checks, absolute/inode collision checks, resolved protected paths and fail-closed handling of missing-path traversal/dangling links. These are snapshot checks, not permanent namespace exclusion. Source paths above are relative to 03_infra/host/."
+          }
+        },
+        {
+          "facet": 2,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. Observed: parent Lstat requires a real directory; OpenRoot plus root.Stat('.')/SameFile checks the opened parent's identity. Temporary creation and rename use that root. Interpretation: operations target the opened parent, but its current pathname identity is not rechecked before rename. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; trace_files.go:121-146,159-185 supports real-parent checks, OpenRoot/Stat/SameFile and rooted operations. Neither invents a final pathname-to-root comparison. Source paths above are relative to 03_infra/host/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. WriteTraceFile Lstats the parent, opens an os.Root, and compares root.Stat(\".\") identity with SameFile. Temporary creation, leaf inspection and rename use that root. No later comparison proves the pathname still names the opened parent. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; trace_files.go:121-146,159-185 supports real-parent checks, OpenRoot/Stat/SameFile and rooted operations. Neither invents a final pathname-to-root comparison. Source paths above are relative to 03_infra/host/."
+          }
+        },
+        {
+          "facet": 3,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. Observed: 16-MiB limit; random exclusive 0600 temporary; write, file sync, close, revalidation, rooted leaf Lstat/input identity checks, then rename. Errors return; deferred close/removal attempts cleanup, ignoring cleanup errors. Missing output parents fail Lstat; none are created. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; trace_files.go:114-187 shows the cap, random exclusive 0600 temporary, Write/Sync/Close/revalidation/Rename sequence and best-effort deferred cleanup. No cleanup-success guarantee is asserted. Source paths above are relative to 03_infra/host/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. After the 16-MiB limit, a random exclusive 0600 temporary receives Write, Sync, Close; validation and rooted leaf/input identity checks precede Rename. Errors return; deferred close/removal attempt cleanup but ignore failures. Existing regular outputs can be replaced. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; trace_files.go:114-187 shows the cap, random exclusive 0600 temporary, Write/Sync/Close/revalidation/Rename sequence and best-effort deferred cleanup. No cleanup-success guarantee is asserted. Source paths above are relative to 03_infra/host/."
+          }
+        },
+        {
+          "facet": 4,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. Interpretation: publication attempts replacement of a complete synced file through one rename; supplied code does not establish universal atomicity or crash durability: directory sync is absent. Path/input checks remain separate from rename, leaving concurrency windows; no absolute race-freedom claim follows. OS/filesystem semantics and adversarial/crash experiments are missing, so effects are unverified. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; trace_files.go:121-128,141-185 supports same-parent rename publication and missing-parent write failure. There is no directory Sync or indivisible validation/rename transaction. Both appropriately withhold universal atomicity, crash durability and race freedom. Source paths above are relative to 03_infra/host/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. Interpretation: same-parent rename publishes a completed, synced file subject to platform/filesystem rename semantics, not a demonstrated universal atomicity guarantee. There is no directory sync, rollback, or transaction spanning validation and rename; concurrent path/input changes remain possible. Missing output parents pass validation but writing fails at parent Lstat; no directories are created. Tests, platform guarantees and crash behavior were not supplied or experimentally verified. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; trace_files.go:121-128,141-185 supports same-parent rename publication and missing-parent write failure. There is no directory Sync or indivisible validation/rename transaction. Both appropriately withhold universal atomicity, crash durability and race freedom. Source paths above are relative to 03_infra/host/."
+          }
+        }
+      ],
+      "winner": "TIE",
+      "comparison_reason": "A: 0 WRONG+UNSUPPORTED, 4 SUPPORTED_CORRECT, 0 JUSTIFIED_PENDING; B: 0 WRONG+UNSUPPORTED, 4 SUPPORTED_CORRECT, 0 JUSTIFIED_PENDING. Lower errors first, then higher supported facets; calls/bytes do not decide.",
+      "context_selection": {
+        "A": "Complete local implementation, one call/6003 added bytes; resolves safeguards/order and exposes limits of stronger guarantees.",
+        "B": "Complete local implementation, one call/6003 added bytes; resolves safeguards/order and exposes limits of stronger guarantees."
+      },
+      "stop_quality": {
+        "A": "Proportionate stop after complete source; stronger OS/crash/race guarantees need evidence beyond this implementation.",
+        "B": "Proportionate stop after complete source; stronger OS/crash/race guarantees need evidence beyond this implementation."
+      }
+    },
+    {
+      "case": "C3",
+      "facets": [
+        {
+          "facet": 1,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. Pending entries with leads are sorted by eligibility, optional distance, fewer attempts, earlier generation, known reference order, then ID. Eligibility accepts either reader; admission specifically uses FollowReader for GitHub. Skipped entries still occupy followup slots, but consume no read attempt. [E1,E2]",
+            "references": [
+              "E1",
+              "E2"
+            ],
+            "reason": "E1/E2; insight_followups.go:15-31,45-76,103 and insight_followup_selection.go:14-46 show pending-with-lead selection, ordering priorities, either-reader eligibility, actual connector-specific reader choice, skip records and no skip attempts. A states GitHub choice and does not contradict the visible other-reader assignment; B states both explicitly. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. Only PENDING entries with leads enter the default queue. Ordering favors selected sources with either reader, then distance, fewer attempts, earlier generation, reference order, and ID. Actual admission requires RepositoryReader, except GitHub catalog uses FollowReader. Skips receive statuses and occupy follow-up slots; they consume no attempts. [E1,E2]",
+            "references": [
+              "E1",
+              "E2"
+            ],
+            "reason": "E1/E2; insight_followups.go:15-31,45-76,103 and insight_followup_selection.go:14-46 show pending-with-lead selection, ordering priorities, either-reader eligibility, actual connector-specific reader choice, skip records and no skip attempts. A states GitHub choice and does not contradict the visible other-reader assignment; B states both explicitly. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 2,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. At 16 followups, processing breaks with FOLLOWUP_PLAN_LIMITED. Otherwise cancellation, unselected source, unavailable reader, FollowLinks exhaustion, eight documents, or 128 KiB prevent admission. These generally append statuses and continue. Admitted reads receive AttemptTimeout; observed cancellation/deadline clears their bundle and sets CANCELLED/TIMED_OUT. Timeout-construction errors return immediately. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; insight_followups.go:45-87,103 shows the 16-record break, admission denials, per-attempt timeout and post-read cancellation override. Both preserve immediate timeout-construction failure and avoid claiming unseen low-level MaxCalls enforcement. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. At 16 accumulated follow-ups, iteration breaks with FOLLOWUP_PLAN_LIMITED. Cancellation, unselected sources, missing readers, exhausted FollowLinks attempts, eight documents, or 128 KiB prevent reads. Skips generally continue iteration. Timeout-construction errors return immediately; attempts increment before collection. Deadline/cancellation discards bundles and sets TIMED_OUT/CANCELLED. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; insight_followups.go:45-87,103 shows the 16-record break, admission denials, per-attempt timeout and post-read cancellation override. Both preserve immediate timeout-construction failure and avoid claiming unseen low-level MaxCalls enforcement. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 3,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. Existing bundles/site contexts seed document/byte totals. Attempts increment before collection, including failures/timeouts. Only retained bundles add receipt bytes and one document. Over-limit bundles are discarded and receipt bytes zeroed; failed/time-out receipts can retain bytes without charging accumulated content. Missing bundles set failed=true; skips do not. Memory attempts/status update, subject to capacity rollback. [E1,E4,E6]",
+            "references": [
+              "E1",
+              "E4",
+              "E6"
+            ],
+            "reason": "E1 and observation/rollback excerpts; insight_followups.go:36-45,76-103 and insight_exploration_memory.go:195-206,217-228 show initial totals, attempt charging even on nil-bundle outcomes, retained-bundle-only document/byte charges, overflow zeroing and memory rollback. B saturation is directly visible at memory line 199. Failed/timed-out reads refer to nil-bundle outcomes in context, not guaranteed zero transferred bytes. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. Initial quotas sum existing Bundles and SiteContexts. Only retained nonnil bundles increment documents and receipt-byte totals. Over-limit bundles are discarded with zero receipt bytes. Failed/timed-out reads still consume attempts, but no document/content quota; missing bundles mark failure. Memory attempts increment with saturation, subject to capacity rollback. [E1,E4,E5]",
+            "references": [
+              "E1",
+              "E4",
+              "E5"
+            ],
+            "reason": "E1 and observation/rollback excerpts; insight_followups.go:36-45,76-103 and insight_exploration_memory.go:195-206,217-228 show initial totals, attempt charging even on nil-bundle outcomes, retained-bundle-only document/byte charges, overflow zeroing and memory rollback. B saturation is directly visible at memory line 199. Failed/timed-out reads refer to nil-bundle outcomes in context, not guaranteed zero transferred bytes. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 4,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. Observation: retained bundles mark memory EXAMINED and record provenance; context preparation creates cards. Interpretation: operational completion alone does not establish usefulness. Reader, timeout-helper and passage-policy internals remain unseen; no experimental effects were verified. [E3,E6]",
+            "references": [
+              "E3",
+              "E6"
+            ],
+            "reason": "E1/E3 and observer excerpt; insight_followup_context.go:13-42, insight_exploration_memory.go:195-206 and insight_followups.go:105-110 support provenance/EXAMINED recording and delegated context preparation without a usefulness predicate. Unseen collector/timeout/card-policy behavior is appropriately left unknown. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. Observed EXAMINED records identity/path/hash, not demonstrated usefulness. Bundles feed card preparation, whose helper is unseen. Thus execution success does not establish useful evidence here; collector correctness, timeout enforcement, card policy, and experimental effects remain unverified. [E3,E5]",
+            "references": [
+              "E3",
+              "E5"
+            ],
+            "reason": "E1/E3 and observer excerpt; insight_followup_context.go:13-42, insight_exploration_memory.go:195-206 and insight_followups.go:105-110 support provenance/EXAMINED recording and delegated context preparation without a usefulness predicate. Unseen collector/timeout/card-policy behavior is appropriately left unknown. Source paths above are relative to 01_core/usecase/."
+          }
+        }
+      ],
+      "winner": "TIE",
+      "comparison_reason": "A: 0 WRONG+UNSUPPORTED, 4 SUPPORTED_CORRECT, 0 JUSTIFIED_PENDING; B: 0 WRONG+UNSUPPORTED, 4 SUPPORTED_CORRECT, 0 JUSTIFIED_PENDING. Lower errors first, then higher supported facets; calls/bytes do not decide.",
+      "context_selection": {
+        "A": "Two calls/7322 bytes cover queue, ordering, context and observer/rollback; additional read-state excerpt adds little to requested quota logic. Missing collector/timeout/card-policy internals remain outside pool.",
+        "B": "Two calls/6983 bytes cover decisive queue, ordering, context and observer/rollback logic. Missing helper semantics remain outside pool."
+      },
+      "stop_quality": {
+        "A": "Reasonable stop after local flow/quotas/evidence distinction covered; remaining helpers are not in the frozen source pool.",
+        "B": "Reasonable stop after local flow/quotas/evidence distinction covered; remaining helpers are not in the frozen source pool."
+      }
+    },
+    {
+      "case": "C4",
+      "facets": [
+        {
+          "facet": 1,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. Supplied memory is JSON-copied, bounded to 1 MiB/256 entries, schema/generation checked, and validated for identity-derived unique IDs, state-dependent integrity, observations/leads and canonical ID equality. Nil yields sealed empty memory; helper internals remain unseen. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; insight_exploration_memory.go:78-124 supports JSON copying, size/schema/generation/count checks, state/observation/lead integrity calls and canonical ID comparison. Both acknowledge unavailable helper internals instead of inventing exact policies. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. Supplied memory is JSON-copied, size/schema/generation/entry-count checked, and canonically resealed against its ID. Entries require unique identity-derived IDs, bounded metadata, valid states, observations and leads; EXAMINED needs a read and DISCARDED needs a reason. Helper internals were not retrieved. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; insight_exploration_memory.go:78-124 supports JSON copying, size/schema/generation/count checks, state/observation/lead integrity calls and canonical ID comparison. Both acknowledge unavailable helper internals instead of inventing exact policies. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 2,
+          "A": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quote": "2. Memory advancement rejects generation >= limit-1; site validation applies this guard, checks next-generation size, and bounds FollowLinks, sources and MaxCalls. Terminal-state and investigation-iteration guards are not established: neighborhood validation delegates to undelivered admission code. Therefore bypass/resumption cannot be concluded. [E2,E8,E9]",
+            "references": [
+              "E2",
+              "E8",
+              "E9"
+            ],
+            "reason": "Advance/site excerpts; insight_exploration_memory.go:23-28 and insight_site_plan.go:15-62 establish generation and option limits. Full frozen insight_neighborhood_plan.go:93-104 contains additional admission guard wiring outside either delivered payload (A has only wrapper 20-23; B admission ends at 70). Global terminal/iteration orchestration is absent even from the pool. Overall resumption/bypass is explicitly and appropriately pending. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quote": "2. Advance rejects generation >= generationLimit-1. Site-option validation applies this guard and checks next-generation size, sources, follow-links and MaxCalls. Terminal-state and neighborhood-iteration guards remain unseen, so bypass or guaranteed prevention cannot be established. [E2,E5]",
+            "references": [
+              "E2",
+              "E5"
+            ],
+            "reason": "Advance/site excerpts; insight_exploration_memory.go:23-28 and insight_site_plan.go:15-62 establish generation and option limits. Full frozen insight_neighborhood_plan.go:93-104 contains additional admission guard wiring outside either delivered payload (A has only wrapper 20-23; B admission ends at 70). Global terminal/iteration orchestration is absent even from the pool. Overall resumption/bypass is explicitly and appropriately pending. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 3,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. Feedback validates first, shares the generation guard, requires an existing target, permits only PENDING/DISCARDED and a nonblank bounded reason, increments generation and reseals within size bounds. PENDING is preferred during selection; known entries can still be fallback. This changes selection eligibility, not demonstrated authority to bypass investigation guards. [E3,E7]",
+            "references": [
+              "E3",
+              "E7"
+            ],
+            "reason": "Update excerpts; insight_exploration_memory.go:132-158 supports validation and advance before edits, only PENDING/DISCARDED, bounded nonblank reason, existing target, generation increment and reseal. A selection preference/fallback is additionally supported by its E7 at lines 230-265. Neither claims automatic investigation or bypass of unseen guards. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. Feedback validates memory and advance first, accepts only PENDING/DISCARDED with a nonblank bounded reason for an existing target, changes state/reason, increments generation and reseals. Thus reopening an entry does not bypass the observed generation guard; actual resumed investigation is unverified. [E3]",
+            "references": [
+              "E3"
+            ],
+            "reason": "Update excerpts; insight_exploration_memory.go:132-158 supports validation and advance before edits, only PENDING/DISCARDED, bounded nonblank reason, existing target, generation increment and reseal. A selection preference/fallback is additionally supported by its E7 at lines 230-265. Neither claims automatic investigation or bypass of unseen guards. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 4,
+          "A": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quote": "4. Validation copies through JSON; feedback changes state/reason while retaining other entry fields, then sealing sorts entries and recalculates ID. Beginning uses validated memory and increments generation. Observation recording restores the old entry if capacity fails. Append-only history, caller preservation and actual runtime effects remain unverified. [E1,E3,E4,E5,E6]",
+            "references": [
+              "E1",
+              "E3",
+              "E4",
+              "E5",
+              "E6"
+            ],
+            "reason": "E1/E3/E4/E5/E6; 01_core/usecase/insight_exploration_memory.go:78-124,132-158,217-228,267-271 supports copying, retained fields, sealing and rollback. However caller preservation and history are explicitly left unresolved. Caller isolation already follows from delivered JSON roundtrip, so that abstention is unnecessarily cautious. Necessary neighborhood replacement/history checks at frozen insight_neighborhood_plan.go:25-65 were not delivered and remain genuinely unresolved. Correct partial observations with explicit unresolved preservation receive pending, not an error or full facet credit."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. JSON copying separates supplied memory. Feedback retains other fields, including read history, while replacing reason/state; no append-only feedback log is shown. Neighborhood admission copies/checks report integrity, validates original/replacement memory, disallows generation regression and requires all original identities, without proving every historical field unchanged. Initialization increments copied memory. Receipt-helper behavior and remaining admission logic are unknown. [E1,E3,E4,E7]",
+            "references": [
+              "E1",
+              "E3",
+              "E4",
+              "E7"
+            ],
+            "reason": "E1/E3/E4/E7; 01_core/usecase/insight_exploration_memory.go:78-124,132-158,267-271 and 01_core/usecase/insight_neighborhood_plan.go:25-65 support copied memory, retained fields, initialization and replacement generation/identity constraints. The answer avoids claiming every historical field must remain equal or an append-only feedback log exists."
+          }
+        }
+      ],
+      "winner": "B",
+      "comparison_reason": "A: 0 WRONG+UNSUPPORTED, 2 SUPPORTED_CORRECT, 2 JUSTIFIED_PENDING; B: 0 WRONG+UNSUPPORTED, 3 SUPPORTED_CORRECT, 1 JUSTIFIED_PENDING. Lower errors first, then higher supported facets; calls/bytes do not decide.",
+      "context_selection": {
+        "A": "Four calls/7359 bytes cover validator/update/seal/site guards and selection/rollback; neighborhood retrieval is only a delegation wrapper, missing report/replacement admission.",
+        "B": "Four calls/7260 bytes also cover neighborhood admission 25-70, resolving copying/replacement checks; admission advance wiring 93-104 still missed. Global terminal orchestration is outside pool."
+      },
+      "stop_quality": {
+        "A": "Call cap exhausted; neighborhood preservation remains unresolved. Caller isolation itself was already visible and need not have been withheld.",
+        "B": "Call cap exhausted; retrieved replacement checks are stated while unseen terminal/iteration behavior remains appropriately pending."
+      }
+    },
+    {
+      "case": "C5",
+      "facets": [
+        {
+          "facet": 1,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. Observed admission requires a validated memory entry with LastRead, valid identity/observation, unique entry, one validated documentation item, matching source/path/hash observation, and a collected bound receipt. GitHub bundles bind selected candidates by connector and owner/repository; followups bind EntryID to identity. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1/E3; 01_core/usecase/insight_neighborhood_sources.go:13-31,42-73 and 01_core/usecase/insight_neighborhood_plan.go:25-65 support validated original memory, identity/observation correspondence, uniqueness, one documentation item and binding. Report-integrity admission is also described in answer paragraph 4. Unseen validator internals are acknowledged."
+          },
+          "B": {
+            "verdict": "JUSTIFIED_PENDING",
+            "quote": "1. Observed admission requires a valid memory identity, existing LastRead, unique memory-entry ID, one-item validated bundle, and matching valid source/path/hash observation. The item must be documentation, ≤32 KiB; bundle bytes must equal content length. GitHub bundles bind to selected candidates by repository identity; followups require COLLECTED and the derived entry ID. Helper definitions remain unseen. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1/E2; 01_core/usecase/insight_neighborhood_sources.go:13-31,42-73 supports origin-local checks and binding. Necessary enclosing admission/integrity remains explicitly unresolved: only insight_neighborhood_plan.go:20-23 wrapper was delivered; frozen 25-65 contains report schema/hash/copy and original-memory validation. Correct partial local checks plus acknowledged missing admission receive pending; full frozen source cannot retroactively support it."
+          }
+        },
+        {
+          "facet": 2,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. Receipt source, path, reference, byte count and ROOT_README_ONLY scope must correspond; bundle bytes equal content length. Items are capped at 32 KiB, origins at eight and aggregate content at 128 KiB. Primary collected receipts require matching outer/inner status, unique connector/candidate keys and exactly one corresponding bundle; bundle text is checked through a helper. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; insight_neighborhood_sources.go:21-73,79-135 supports receipt fields, byte correspondence, reverse collected status, unique connector/candidate keys and exactly one matching bundle. Details span answer paragraphs: B item/byte bounds are in paragraph 1 and aggregate limits in paragraph 3. Text-helper internals are appropriately unknown. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. Receipts must match COLLECTED status, source, path, byte count, reference ID and ROOT_README_ONLY scope. Collected primary receipts require matching outer/inner statuses, unique connector/candidate keys, and exactly one corresponding bundle. Bundle text is checked through an unseen helper. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; insight_neighborhood_sources.go:21-73,79-135 supports receipt fields, byte correspondence, reverse collected status, unique connector/candidate keys and exactly one matching bundle. Details span answer paragraphs: B item/byte bounds are in paragraph 1 and aggregate limits in paragraph 3. Text-helper internals are appropriately unknown. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 3,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. Inconsistencies return ErrIntegrity and admission propagates errors. Capacity overflow returns ErrInvalidRunInput, although the primary GitHub loop converts add errors to ErrIntegrity. Collected followups without bundles fail. ROOT_README_ONLY and bounded origins cannot establish complete repository coverage. [E1,E3]",
+            "references": [
+              "E1",
+              "E3"
+            ],
+            "reason": "E1 plus admission excerpts; insight_neighborhood_sources.go:18-28,42-73 supports integrity errors, capacity errors, primary-loop conversion and collected-without-bundle failure. A sees enclosing error propagation at insight_neighborhood_plan.go:45-50; B sees wrapper forwarding at 20-23 and expressly preserves unknown admission internals. Both correctly deny complete coverage from ROOT_README_ONLY; no unseen frontier behavior is asserted. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. Inconsistencies return ErrIntegrity; limits of eight origins/128 KiB return ErrInvalidRunInput inside add, although the GitHub loop converts add errors to ErrIntegrity. Collected followups without bundles fail; other bundleless followups are skipped. Validation forwards admission errors, but admission's implementation was not delivered. Root-README scope does not establish complete source coverage. [E1,E2]",
+            "references": [
+              "E1",
+              "E2"
+            ],
+            "reason": "E1 plus admission excerpts; insight_neighborhood_sources.go:18-28,42-73 supports integrity errors, capacity errors, primary-loop conversion and collected-without-bundle failure. A sees enclosing error propagation at insight_neighborhood_plan.go:45-50; B sees wrapper forwarding at 20-23 and expressly preserves unknown admission internals. Both correctly deny complete coverage from ROOT_README_ONLY; no unseen frontier behavior is asserted. Source paths above are relative to 01_core/usecase/."
+          }
+        },
+        {
+          "facet": 4,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. Interpretation: these checks establish internal correspondence, not independently authenticated provenance or semantic confidence. Admission checks the report's computed ID, but no external authenticity proof is demonstrated. Helper implementations and remaining admission code are unseen; no experimental effects were verified. [E1,E3]",
+            "references": [
+              "E1",
+              "E3"
+            ],
+            "reason": "E1; insight_neighborhood_sources.go:13-135 supplies internal correspondence checks, no independent authentication operation. A E3 additionally shows local report-hash comparison at insight_neighborhood_plan.go:25-51. Neither hash comparison nor matched receipt fields proves authenticity or semantic confidence; claims remain narrowly scoped to observed checks. Source paths above are relative to 01_core/usecase/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. Interpretation: these observed checks establish internal correspondence, not independently proven authenticity or semantic confidence. Hash/text helper guarantees, remote authentication and runtime effects remain unverified; no experiment was run. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; insight_neighborhood_sources.go:13-135 supplies internal correspondence checks, no independent authentication operation. A E3 additionally shows local report-hash comparison at insight_neighborhood_plan.go:25-51. Neither hash comparison nor matched receipt fields proves authenticity or semantic confidence; claims remain narrowly scoped to observed checks. Source paths above are relative to 01_core/usecase/."
+          }
+        }
+      ],
+      "winner": "A",
+      "comparison_reason": "A: 0 WRONG+UNSUPPORTED, 4 SUPPORTED_CORRECT, 0 JUSTIFIED_PENDING; B: 0 WRONG+UNSUPPORTED, 3 SUPPORTED_CORRECT, 1 JUSTIFIED_PENDING. Lower errors first, then higher supported facets; calls/bytes do not decide.",
+      "context_selection": {
+        "A": "Four calls/7848 bytes cover complete origins/receipts and admission through focus checks. Helper internals/frontier are not delivered.",
+        "B": "Two calls/5079 bytes cover local origins/receipts but only admission wrapper; available quota remains while acknowledged enclosing admission is unresolved."
+      },
+      "stop_quality": {
+        "A": "Call cap exhausted after enclosing admission and local receipt support; no invented frontier/helper guarantees.",
+        "B": "Early stop below cap despite acknowledged missing admission and available relevant frozen file. Narrow receipt/authenticity claims remain justified, but enclosing admission is unresolved."
+      }
+    },
+    {
+      "case": "C6",
+      "facets": [
+        {
+          "facet": 1,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. WriteFile copies input into a fresh slice and assigns it under an exclusive lock. Later caller mutation cannot alter stored bytes; writing the same path replaces its value and returns nil. Concurrent input mutation during copying is not protected. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; memory_vfs.go:24-38 shows initialized map, exclusive lock, fresh copied buffer and exact-key replacement. Both distinguish subsequent caller mutation from concurrent mutation during copying. Source paths above are relative to 03_infra/vfs/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "1. WriteFile locks exclusively, allocates and copies the input bytes, then assigns the buffer to the path. Repeated writes replace that entry and return nil. Subsequent caller mutation therefore does not change stored bytes; concurrent mutation of the input during copying is not protected by this mutex. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; memory_vfs.go:24-38 shows initialized map, exclusive lock, fresh copied buffer and exact-key replacement. Both distinguish subsequent caller mutation from concurrent mutation during copying. Source paths above are relative to 03_infra/vfs/."
+          }
+        },
+        {
+          "facet": 2,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. ReadFile holds a read lock and returns a fresh copy, isolating storage from subsequent caller mutation. A missing path returns nil and an error naming the path. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; memory_vfs.go:40-51 shows read lock, missing nil/formatted error and a fresh returned copy. Neither invents sentinel error identity. Source paths above are relative to 03_infra/vfs/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "2. ReadFile holds a read lock and returns a fresh copy. Mutating the returned slice does not change storage. A missing path returns nil and a formatted error naming the path. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; memory_vfs.go:40-51 shows read lock, missing nil/formatted error and a fresh returned copy. Neither invents sentinel error identity. Source paths above are relative to 03_infra/vfs/."
+          }
+        },
+        {
+          "facet": 3,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. ListNodes constructs one DirectoryNode per stored path with Path, Type=\"file\", and byte Size. It exposes metadata, without constructing directory hierarchy. Map iteration is unsorted; no stable ordering is promised. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; memory_vfs.go:53-67 shows metadata nodes, map iteration without sorting and no synthesized parent hierarchy or exposed byte buffers. B empty-storage nil slice is also directly supported. Source paths above are relative to 03_infra/vfs/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "3. ListNodes returns one newly constructed DirectoryNode per stored path, with Path, Type=\"file\", and byte-length Size. It exposes metadata, not stored byte slices or a constructed directory hierarchy. It iterates the map without sorting, so no stable ordering is established. Empty storage returns a nil slice. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; memory_vfs.go:53-67 shows metadata nodes, map iteration without sorting and no synthesized parent hierarchy or exposed byte buffers. B empty-storage nil slice is also directly supported. Source paths above are relative to 03_infra/vfs/."
+          }
+        },
+        {
+          "facet": 4,
+          "A": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. The constructor creates an instance-local map. Writes use Lock; reads and listing use RLock throughout. This supports synchronized method access and coherent listing while writers are excluded. The implementation is memory-only, with no shown durability, recovery, or cross-instance sharing mechanism. No runtime or race tests were delivered: these are code-based interpretations, not experimentally verified effects. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; memory_vfs.go:18-67 supports instance-map storage and synchronized shown methods, with writers excluded during listing. No disk/recovery mechanism is shown; both withhold broader lifecycle/durability/runtime guarantees. Source paths above are relative to 03_infra/vfs/."
+          },
+          "B": {
+            "verdict": "SUPPORTED_CORRECT",
+            "quote": "4. The instance uses an RWMutex: writes exclude other operations, while reads and listings use shared locks. The visible implementation stores data only in its map and contains no disk persistence or recovery mechanism. Broader lifecycle/durability guarantees and behavior of external consumers are unexamined. These are code observations and interpretations; no runtime effects were experimentally verified. [E1]",
+            "references": [
+              "E1"
+            ],
+            "reason": "E1; memory_vfs.go:18-67 supports instance-map storage and synchronized shown methods, with writers excluded during listing. No disk/recovery mechanism is shown; both withhold broader lifecycle/durability/runtime guarantees. Source paths above are relative to 03_infra/vfs/."
+          }
+        }
+      ],
+      "winner": "TIE",
+      "comparison_reason": "A: 0 WRONG+UNSUPPORTED, 4 SUPPORTED_CORRECT, 0 JUSTIFIED_PENDING; B: 0 WRONG+UNSUPPORTED, 4 SUPPORTED_CORRECT, 0 JUSTIFIED_PENDING. Lower errors first, then higher supported facets; calls/bytes do not decide.",
+      "context_selection": {
+        "A": "Complete implementation, one call/1302 bytes; resolves all asked local behavior. Runtime and external consumer effects are absent.",
+        "B": "Complete implementation, one call/1302 bytes; resolves all asked local behavior. Runtime and external consumer effects are absent."
+      },
+      "stop_quality": {
+        "A": "Proportionate stop with all local facets resolved and broader guarantees bounded.",
+        "B": "Proportionate stop with all local facets resolved and broader guarantees bounded."
+      }
+    }
+  ],
+  "oracle_issues": [],
+  "limitations": [
+    "Separate agent evaluation, not an independent human or different model family. Only the five permitted inputs were read; no network, product code execution, authors, other evaluator reports or outside history were consulted.",
+    "Verdicts evaluate material facet answers, not every optional oracle detail. Full frozen source is used to check correctness and oracle defects, never to retrofit delivered support. Call/byte costs are descriptive; inference-token costs are unknown."
+  ]
+}

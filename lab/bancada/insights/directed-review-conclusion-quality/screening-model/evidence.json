@@ -1,0 +1,65 @@
+{
+  "case": "screening-model",
+  "question": "Which numeric conditions admit an opt-in screening model, and does admission establish predictive quality?",
+  "facets": [
+    "Coefficient/intercept validity requirements",
+    "Threshold validity requirements",
+    "Prior validity requirements",
+    "Difference between numeric admission and demonstrated predictive quality"
+  ],
+  "initial_context_id": "dctx_2996998220814780d58a1c58a363090db51f4b0e88dc13a7cf968cc2f04753c9",
+  "context_id": "dctx_a7bb8f2a152d91610f23f002e65d3f6661e91184d8ae8cbebd1c6632298f7d88",
+  "budget": {
+    "calls_used_per_arm": 2,
+    "max_calls_per_arm": 2,
+    "new_bytes_per_arm": 902,
+    "max_new_bytes_per_arm": 4096
+  },
+  "excerpts": [
+    {
+      "id": "dex_4c3d1c0398bfb35be591396e21d65576e60f24e17b7223aab1466fbdd40bcafc",
+      "path": "01_core/usecase/screening_model_policy.go",
+      "content_sha256": "7a8153d0070642c3adab69843e65e7785e84a28864881efec48d5b8cabe54d88",
+      "start_line": 1,
+      "end_line": 6,
+      "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/screening_model_policy.md\n * @layer L1\n * @updated 2026-10-28\n */\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_df31c95a6e8c6b7a0b59516ae55b4e057e1de3fe3a3b1a173b3003203c2a2255",
+      "path": "01_core/usecase/screening_model_policy.go",
+      "content_sha256": "7a8153d0070642c3adab69843e65e7785e84a28864881efec48d5b8cabe54d88",
+      "start_line": 14,
+      "end_line": 36,
+      "text": "func IsValidOptInScreeningModel(model domain.ScreeningModel) bool {\n\tif model.SchemaVersion != \"1\" || model.CalibrationStatus != \"uncalibrated\" || model.Calibration != nil || model.Weights == nil {\n\t\treturn false\n\t}\n\tif !finiteOptInModelNumber(model.DropThreshold) || !finiteOptInModelNumber(model.AdvanceThreshold) ||\n\t\tmodel.DropThreshold < 0 || model.DropThreshold >= model.AdvanceThreshold || model.AdvanceThreshold > 1 {\n\t\treturn false\n\t}\n\tif !finiteOptInModelNumber(model.AuditSampleRate) || model.AuditSampleRate < 0 || model.AuditSampleRate > 1 {\n\t\treturn false\n\t}\n\tfor _, weight := range model.Weights {\n\t\tif !finiteOptInModelNumber(weight) {\n\t\t\treturn false\n\t\t}\n\t}\n\tfor _, prior := range model.ExpansionPriors {\n\t\tif !finiteOptInModelNumber(prior) {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_e8400fc50084ec53b8a6aa7f3bd996a2e88acc2bb7f98718bd85119a555471be",
+      "path": "01_core/usecase/screening_model_policy.go",
+      "content_sha256": "7a8153d0070642c3adab69843e65e7785e84a28864881efec48d5b8cabe54d88",
+      "start_line": 38,
+      "end_line": 40,
+      "text": "func finiteOptInModelNumber(value float64) bool {\n\treturn !math.IsNaN(value) && !math.IsInf(value, 0)\n}\n",
+      "origin_id": null
+    }
+  ],
+  "coverage": [
+    {
+      "scope_id": "dscope_893c08537bcdb07aac9d29ed972cc4c1c17df4bc6c7e3e27d4bcfa6eb22542ce",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_adb352986d9861dbcbdb9512d62c2ddc65bb8dc5f8d600c54f64fc9e1a6a31b5",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_b3749d10d68d20438b9e87be36a8d49065b129fa4c9dba7be1a7afdaf13c3997",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ],
+  "notes": "Only these excerpts and locators may support the conclusions; raw request source is not delivered evidence."
+}

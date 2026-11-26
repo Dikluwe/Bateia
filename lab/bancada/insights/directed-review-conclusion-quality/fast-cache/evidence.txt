@@ -1,0 +1,39 @@
+QUESTION: Does FastCacheStore expire values automatically, and what does PurgeOld actually remove?
+FACETS:
+1. Age checks performed during Get
+2. Criterion and boundary used by PurgeOld
+3. Handling of malformed or missing metadata during purge
+4. What this proves about automatic expiry or memory guarantees
+
+[dex_9c5843507e21a3a59f3e7a29b32b80e29b74eab1069bdb5873491233dcaf6dac] 03_infra/cache/fast_cache.go:1-6
+/**
+ * Crystalline Lineage
+ * @prompt 00_nucleo/prompts/03_infra/cache/fast_cache.md
+ * @layer L3
+ * @updated 2026-08-08
+ */
+
+
+[dex_87b956f9acf3d314d142c95fb30f8db44022b95537189a3d43050e2a0f20a4f6] 03_infra/cache/fast_cache.go:40-51
+func (s *FastCacheStore) Get(ref domain.CommitRef, key string) ([]byte, bool, error) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	fullKey := ref.Key() + ":" + key
+	data, ok := s.items[fullKey]
+	if !ok {
+		return nil, false, nil
+	}
+	buf := make([]byte, len(data))
+	copy(buf, data)
+	return buf, true, nil
+}
+
+
+[dex_44ab914da28ca5ed5cbeb9d21d99ce337bc3d2c323b0fe71778868f12c18cf31] 03_infra/cache/fast_cache.go:83-85
+func (s *FastCacheStore) PurgeOld(maxAge time.Duration) (int, error) {
+	return 0, nil
+}
+
+
+COVERAGE: [{"scope_id": "dscope_6ce1c5ed59562087ecd90d8d7afbe6aa1b7123ddfa638c7c9d7dbbebe2b6dea4", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_dd8a4ada117a97a0d55fb65f4bad43832d3a0fad024d8e66bc5d3a6deb7d72d9", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_3c56ddbd888e635149b08e698e21e16e763c5a59218e26dd3168b74f5f5af4c5", "state": "COMPLETE", "missing": []}]
+BUDGET: {"calls_used_per_arm": 2, "max_calls_per_arm": 2, "new_bytes_per_arm": 387, "max_new_bytes_per_arm": 4096}

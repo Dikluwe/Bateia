@@ -1,0 +1,76 @@
+{
+  "entrypoint": "BATEIA_VERIFY_OUTPUT=/tmp/bateia-directed-verification GOCACHE=/tmp/bateia-alinhamento-go-cache make verify",
+  "loopback_permission": true,
+  "checks": {
+    "lint": {
+      "command": [
+        "/usr/bin/python3",
+        "lab/ferramentas/crystalline-lint/run.py",
+        "--fail-on",
+        "warning",
+        "."
+      ],
+      "exit_code": 0
+    },
+    "architecture": {
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "./lab/bancada/arquitetura/0129/boundaries",
+        "./lab/bancada/arquitetura/0131/contracts",
+        "./lab/bancada/arquitetura/0145"
+      ],
+      "exit_code": 0
+    },
+    "test": {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/bateia-directed-verification/bateia",
+        "./04_wiring"
+      ],
+      "exit_code": 0
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "logs": {
+    "lint.log": "429a3571eb8add109780efb0a1ef0c96898758dc0f690b6837dc7494eb0ca404",
+    "architecture.log": "e541c2a82864df405313b5e5c952c53b2ebbdeae9cea29fb125cb0dcdd3e8714",
+    "test.log": "cdf3c2e14c1caada882c6bd8d5610825ebed79d7fa6c605ef9d7a5c33ae4bb02",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "pilot_controls_passed": 17,
+  "measured_outputs_validated": 48,
+  "limits": [
+    "normal Go test cache",
+    "root suite does not cover sealed modules",
+    "no independent authorship or product-utility evaluation"
+  ]
+}

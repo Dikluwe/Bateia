@@ -1,0 +1,149 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "extend",
+  "intent": {
+    "question": "Which numeric conditions admit an opt-in screening model, and does admission establish predictive quality?",
+    "focus_question": "Read only the named unit under the shared cap.",
+    "gap": "The selected implementation is not yet supported.",
+    "completion_condition": "Deliver the unit or preserve missing ranges and stop at the budget."
+  },
+  "source": {
+    "repository": {
+      "owner": "Dikluwe",
+      "repo": "Bateia",
+      "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+    },
+    "files": [
+      {
+        "path": "01_core/usecase/screening_model_policy.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/screening_model_policy.md\n * @layer L1\n * @updated 2026-10-28\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"math\"\n)\n\nfunc IsValidOptInScreeningModel(model domain.ScreeningModel) bool {\n\tif model.SchemaVersion != \"1\" || model.CalibrationStatus != \"uncalibrated\" || model.Calibration != nil || model.Weights == nil {\n\t\treturn false\n\t}\n\tif !finiteOptInModelNumber(model.DropThreshold) || !finiteOptInModelNumber(model.AdvanceThreshold) ||\n\t\tmodel.DropThreshold < 0 || model.DropThreshold >= model.AdvanceThreshold || model.AdvanceThreshold > 1 {\n\t\treturn false\n\t}\n\tif !finiteOptInModelNumber(model.AuditSampleRate) || model.AuditSampleRate < 0 || model.AuditSampleRate > 1 {\n\t\treturn false\n\t}\n\tfor _, weight := range model.Weights {\n\t\tif !finiteOptInModelNumber(weight) {\n\t\t\treturn false\n\t\t}\n\t}\n\tfor _, prior := range model.ExpansionPriors {\n\t\tif !finiteOptInModelNumber(prior) {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\n\nfunc finiteOptInModelNumber(value float64) bool {\n\treturn !math.IsNaN(value) && !math.IsInf(value, 0)\n}\n",
+        "content_sha256": "7a8153d0070642c3adab69843e65e7785e84a28864881efec48d5b8cabe54d88"
+      }
+    ]
+  },
+  "seed": null,
+  "previous": {
+    "schema_version": "insight-directed-context-v1",
+    "header": {
+      "policy_id": "offline-go-whole-gaps-v1",
+      "repository": {
+        "owner": "Dikluwe",
+        "repo": "Bateia",
+        "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+      },
+      "source_manifest": [
+        {
+          "path": "01_core/usecase/screening_model_policy.go",
+          "content_sha256": "7a8153d0070642c3adab69843e65e7785e84a28864881efec48d5b8cabe54d88",
+          "size_bytes": 1103
+        }
+      ],
+      "source_id": "dsource_181686e9cea5a9d4c285047b3f6ed443538e6654a7b032ecbdd0bf83b1ab9aeb",
+      "root_question": "Which numeric conditions admit an opt-in screening model, and does admission establish predictive quality?",
+      "session_limits": {
+        "total_bytes": 32768,
+        "total_excerpts": 64,
+        "total_scopes": 16,
+        "rounds": 8
+      },
+      "seed": null
+    },
+    "rounds": [
+      {
+        "index": 1,
+        "parent_context_id": null,
+        "request_sha256": "9936c9cf48d8a8857abc8133e96fcfb9af3f0cf54fbec1fc51fe7873b283eb41",
+        "operation": "start",
+        "intent": {
+          "question": "Which numeric conditions admit an opt-in screening model, and does admission establish predictive quality?",
+          "focus_question": "Retain only the initial file prefix.",
+          "gap": "The implementation is not yet delivered.",
+          "completion_condition": "Keep the prefix without inferring function behavior."
+        },
+        "targets": [
+          {
+            "end_line": 6,
+            "kind": "range",
+            "path": "01_core/usecase/screening_model_policy.go",
+            "start_line": 1
+          }
+        ],
+        "budget": {
+          "additional_bytes": 2048,
+          "new_excerpts": 4,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_893c08537bcdb07aac9d29ed972cc4c1c17df4bc6c7e3e27d4bcfa6eb22542ce",
+            "kind": "RANGE",
+            "path": "01_core/usecase/screening_model_policy.go",
+            "content_sha256": "7a8153d0070642c3adab69843e65e7785e84a28864881efec48d5b8cabe54d88",
+            "start_line": 1,
+            "end_line": 6,
+            "name": null,
+            "receiver": null,
+            "method": "EXPLICIT_RANGE"
+          }
+        ],
+        "excerpts_added": [
+          {
+            "id": "dex_4c3d1c0398bfb35be591396e21d65576e60f24e17b7223aab1466fbdd40bcafc",
+            "path": "01_core/usecase/screening_model_policy.go",
+            "content_sha256": "7a8153d0070642c3adab69843e65e7785e84a28864881efec48d5b8cabe54d88",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/screening_model_policy.md\n * @layer L1\n * @updated 2026-10-28\n */\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 138,
+          "total_excerpt_bytes": 138,
+          "new_excerpts": 1,
+          "total_excerpts": 1,
+          "new_scopes": 1,
+          "total_scopes": 1
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_893c08537bcdb07aac9d29ed972cc4c1c17df4bc6c7e3e27d4bcfa6eb22542ce",
+            "excerpt_ids": [
+              "dex_4c3d1c0398bfb35be591396e21d65576e60f24e17b7223aab1466fbdd40bcafc"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      }
+    ],
+    "id": "dctx_2996998220814780d58a1c58a363090db51f4b0e88dc13a7cf968cc2f04753c9"
+  },
+  "session_limits": {
+    "total_bytes": 32768,
+    "total_excerpts": 64,
+    "total_scopes": 16,
+    "rounds": 8
+  },
+  "targets": [
+    {
+      "kind": "symbol",
+      "name": "IsValidOptInScreeningModel",
+      "path": "01_core/usecase/screening_model_policy.go",
+      "receiver": null
+    }
+  ],
+  "budget": {
+    "additional_bytes": 2048,
+    "new_excerpts": 4,
+    "parse_bytes": 65536,
+    "ast_nodes": 10000
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "answer": "1. Only PENDING entries with leads enter the default queue. Ordering favors selected sources with either reader, then distance, fewer attempts, earlier generation, reference order, and ID. Actual admission requires RepositoryReader, except GitHub catalog uses FollowReader. Skips receive statuses and occupy follow-up slots; they consume no attempts. [E1,E2]\n2. At 16 accumulated follow-ups, iteration breaks with FOLLOWUP_PLAN_LIMITED. Cancellation, unselected sources, missing readers, exhausted FollowLinks attempts, eight documents, or 128 KiB prevent reads. Skips generally continue iteration. Timeout-construction errors return immediately; attempts increment before collection. Deadline/cancellation discards bundles and sets TIMED_OUT/CANCELLED. [E1]\n3. Initial quotas sum existing Bundles and SiteContexts. Only retained nonnil bundles increment documents and receipt-byte totals. Over-limit bundles are discarded with zero receipt bytes. Failed/timed-out reads still consume attempts, but no document/content quota; missing bundles mark failure. Memory attempts increment with saturation, subject to capacity rollback. [E1,E4,E5]\n4. Observed EXAMINED records identity/path/hash, not demonstrated usefulness. Bundles feed card preparation, whose helper is unseen. Thus execution success does not establish useful evidence here; collector correctness, timeout enforcement, card policy, and experimental effects remain unverified. [E3,E5]\nStopped: local control flow covered; missing helpers require unavailable sources.",
+  "stop_reason": "Delivered runner, sorter, context adapter and observation handling cover local control flow; unresolved helpers are not catalogued.",
+  "remaining_unknowns": "collectInsightSiteReadme, ExecutionTimeout, prepareInsightSiteContexts, memory capacity helper internals, semantic evidence usefulness and experimental effects.",
+  "local_sufficient": true,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "344a1cde6186f630f45c5bee432b83c1c139685e2aca28b60bc253d53b1b9416",
+  "context_id": "dctx_65afd1ab2f17883d9d4a9b94d7dc8dd2fe36bb933790bdcbf10870bc1d7fb3c4",
+  "calls": 2,
+  "new_bytes": 6983
+}

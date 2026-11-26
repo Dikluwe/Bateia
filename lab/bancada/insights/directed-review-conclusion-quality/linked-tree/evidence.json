@@ -1,0 +1,65 @@
+{
+  "case": "linked-tree",
+  "question": "When does the linked reader fetch a repository tree, what pinning guard applies, and what is not verified locally?",
+  "facets": [
+    "Checks before delegating FetchTree",
+    "Commit and repository identity acceptance rule",
+    "How repository identity is passed to the underlying client",
+    "What local validation does not establish about remote content"
+  ],
+  "initial_context_id": "dctx_3ef02cfe87113aaaf7a98864e25ef247bb90d396d3b01f21ed55560e275a243a",
+  "context_id": "dctx_cca4f4d945d3418bd9cdbd1ff399361830aa5851e2d09c09ccba38d503d43b82",
+  "budget": {
+    "calls_used_per_arm": 2,
+    "max_calls_per_arm": 2,
+    "new_bytes_per_arm": 1157,
+    "max_new_bytes_per_arm": 4096
+  },
+  "excerpts": [
+    {
+      "id": "dex_efae8f1edfb3b40ff8c9090e13cd1a53a5b49485568198dac6c3ffaa894984a0",
+      "path": "03_infra/github/insight_reference_resolver.go",
+      "content_sha256": "f3e1004425ed1a6e3c1f1281005f4f1a7f644e8d3a7ad390c24ed0a6de5d61d3",
+      "start_line": 1,
+      "end_line": 6,
+      "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/github/insight_reference_resolver.md\n * @layer L3\n * @updated 2026-10-28\n */\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_9649f6043faf489c8fdf5a582076248110ab2148e219dea1a6b6a012df5404c2",
+      "path": "03_infra/github/insight_reference_resolver.go",
+      "content_sha256": "f3e1004425ed1a6e3c1f1281005f4f1a7f644e8d3a7ad390c24ed0a6de5d61d3",
+      "start_line": 126,
+      "end_line": 147,
+      "text": "func (r *InsightLinkedReader) FetchTree(ctx context.Context, repo domain.RepositoryCandidate) ([]domain.DirectoryNode, error) {\n\tif !validInsightLinkedRepo(repo) {\n\t\treturn nil, domain.InsightReadmeFailure{Code: \"INTEGRITY_ERROR\"}\n\t}\n\tvar tree githubTreeResponse\n\tif err := r.client.getInsightReferenceJSON(ctx, \"/repos/\"+repo.Owner+\"/\"+repo.Repo+\"/git/trees/\"+repo.CommitID, 256<<10, &tree); err != nil {\n\t\treturn nil, err\n\t}\n\tif tree.Truncated || len(tree.Tree) >= 100 {\n\t\treturn nil, domain.InsightReadmeFailure{Code: \"TREE_LIMIT\"}\n\t}\n\tif tree.Tree == nil {\n\t\treturn nil, domain.InsightReadmeFailure{Code: \"INTEGRITY_ERROR\"}\n\t}\n\tnodes := []domain.DirectoryNode{}\n\tfor _, item := range tree.Tree {\n\t\tif item.Type == \"blob\" && (item.Mode == \"100644\" || item.Mode == \"100755\") && !strings.ContainsAny(item.Path, \"/\\\\\") {\n\t\t\tnodes = append(nodes, domain.DirectoryNode{Path: item.Path, Type: \"file\", Size: item.Size})\n\t\t}\n\t}\n\treturn nodes, nil\n}\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_1600221798b58f2a933965c1b58627a5b189f10af72b5c344253061174a02d66",
+      "path": "03_infra/github/insight_reference_resolver.go",
+      "content_sha256": "f3e1004425ed1a6e3c1f1281005f4f1a7f644e8d3a7ad390c24ed0a6de5d61d3",
+      "start_line": 123,
+      "end_line": 125,
+      "text": "func validInsightLinkedRepo(repo domain.RepositoryCandidate) bool {\n\treturn validateRemoteCandidate(repo) == nil && implementationSHA(repo.CommitID) && repo.URL == \"https://github.com/\"+repo.Owner+\"/\"+repo.Repo\n}\n",
+      "origin_id": null
+    }
+  ],
+  "coverage": [
+    {
+      "scope_id": "dscope_f2e6ec7dcad3aa1fc3986ec0596f68280dbf920832fdb38e90f0e7dd1b49a27a",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_20ccf8f8ed027e5f1c460ea4eb6a6571978375fc15d4aca1ecba7762770795da",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_c3183c6011659d574573479ab52bb05970eb234cb7df1723e436ce0ac11cdc0f",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ],
+  "notes": "Only these excerpts and locators may support the conclusions; raw request source is not delivered evidence."
+}

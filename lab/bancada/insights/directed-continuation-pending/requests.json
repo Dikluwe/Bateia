@@ -1,0 +1,21 @@
+[
+  {
+    "case": "checkpoint-read-order",
+    "operation": "after",
+    "anchor": "actual, err := reader.ArtifactSHA256(artifact.Path)",
+    "additional_budget": 2048,
+    "max_additional_excerpts": 4,
+    "request": "Preserve the accumulated context. Read only omitted intervals after the artifact reader call already shown, within the same symbol and snapshot. Establish handling of read errors, hash mismatches and missing required artifacts. Do not silently read earlier omissions; report any remaining gap."
+  },
+  {
+    "case": "queue-cancellation",
+    "operation": "extend_symbols",
+    "symbols": [
+      "Reserve",
+      "worker"
+    ],
+    "additional_budget": 2048,
+    "max_additional_excerpts": 4,
+    "request": "Preserve the complete Cancel definition already delivered. Explicitly extend the admitted scope to Reserve and worker in the same file and snapshot. Locate definitions by name, not supplied line ranges. Use a shared additional budget. Establish when capacity is released and whether Cancel waits for the running handler to finish. Report incompleteness or ambiguity instead of expanding further."
+  }
+]

@@ -1,0 +1,69 @@
+QUESTION: How does discovery-cache TTL affect reads, deletion, and malformed cached data?
+FACETS:
+1. Read hit/miss rule and TTL behavior
+2. Whether expired entries are physically removed
+3. Handling of missing, unreadable or malformed data
+4. What SaveDiscovery records and what durability is established
+
+[dex_187b5ba84bb8fea0f0ef9bd728f490568066900f14a08b459316ae7b84ba832e] 03_infra/cache/cache_store.go:1-6
+/**
+ * Crystalline Lineage
+ * @prompt 00_nucleo/prompts/03_infra/cache/cache_store.md
+ * @layer L3
+ * @updated 2026-07-25
+ */
+
+
+[dex_422649eac3b5c3815210cc5e4432807a0c273e101f5887d1d084107283e34b3a] 03_infra/cache/cache_store.go:65-90
+func (d *DiskCacheStore) GetDiscovery(queryKey string, ttl time.Duration) ([]domain.RepositoryCandidate, bool, error) {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+
+	fileName := sanitizeFilename(queryKey) + ".json"
+	path := filepath.Join(d.baseDir, "discovery", fileName)
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, false, nil
+		}
+		return nil, false, err
+	}
+
+	var entry cacheEntry[[]domain.RepositoryCandidate]
+	if err := json.Unmarshal(data, &entry); err != nil {
+		return nil, false, nil
+	}
+
+	if time.Since(entry.Timestamp) > ttl {
+		return nil, false, nil
+	}
+
+	return entry.Data, true, nil
+}
+
+
+[dex_7aaab9b4efb590930ab8bda5b00ec23f1d67c00be26946900eadad7eaa0193de] 03_infra/cache/cache_store.go:93-111
+func (d *DiskCacheStore) SaveDiscovery(queryKey string, candidates []domain.RepositoryCandidate) error {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+
+	fileName := sanitizeFilename(queryKey) + ".json"
+	path := filepath.Join(d.baseDir, "discovery", fileName)
+
+	entry := cacheEntry[[]domain.RepositoryCandidate]{
+		Timestamp: time.Now().UTC(),
+		Data:      candidates,
+	}
+
+	bytes, err := json.MarshalIndent(entry, "", "  ")
+	if err != nil {
+		return err
+	}
+
+	return os.WriteFile(path, bytes, 0644)
+}
+
+
+COVERAGE: [{"scope_id": "dscope_de01adf9a6fec44b775ccc08b3d929e693ecbb47588ffb6415c36a8f7dbfad17", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_a1d1472b66ab07d20bbc6b42ca7cb4c759040e3f917d838fbb96a7213e1397e3", "state": "COMPLETE", "missing": []}, {"scope_id": "dscope_c8d0e63bb5ef9202b3276a3b1352553793837313370703eab62a114d0d34b771", "state": "COMPLETE", "missing": []}]
+BUDGET: {"calls_used_per_arm": 2, "max_calls_per_arm": 2, "new_bytes_per_arm": 1122, "max_new_bytes_per_arm": 4096}

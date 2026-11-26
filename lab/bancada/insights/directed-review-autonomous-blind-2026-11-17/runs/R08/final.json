@@ -1,0 +1,11 @@
+{
+  "answer": "1. Observed admission requires a validated memory entry with LastRead, valid identity/observation, unique entry, one validated documentation item, matching source/path/hash observation, and a collected bound receipt. GitHub bundles bind selected candidates by connector and owner/repository; followups bind EntryID to identity. [E1]\n2. Receipt source, path, reference, byte count and ROOT_README_ONLY scope must correspond; bundle bytes equal content length. Items are capped at 32 KiB, origins at eight and aggregate content at 128 KiB. Primary collected receipts require matching outer/inner status, unique connector/candidate keys and exactly one corresponding bundle; bundle text is checked through a helper. [E1]\n3. Inconsistencies return ErrIntegrity and admission propagates errors. Capacity overflow returns ErrInvalidRunInput, although the primary GitHub loop converts add errors to ErrIntegrity. Collected followups without bundles fail. ROOT_README_ONLY and bounded origins cannot establish complete repository coverage. [E1,E3]\n4. Interpretation: these checks establish internal correspondence, not independently authenticated provenance or semantic confidence. Admission checks the report's computed ID, but no external authenticity proof is demonstrated. Helper implementations and remaining admission code are unseen; no experimental effects were verified. [E1,E3]\nStopped after four retrieval calls.",
+  "stop_reason": "Retrieval call budget exhausted; delivered validation code covers the four facets with explicit limits.",
+  "remaining_unknowns": "Implementations of identity, observation, bundle, text and memory validation helpers; admission lines 93-106; external authentication mechanisms and execution effects were not observed.",
+  "local_sufficient": true,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "ead49a94afac10687ae0ed573baef6e0e3f5846870ce24d37b2d4bcdf9063f7c",
+  "context_id": "dctx_dbc34110ecb2afe949da6ae614c93d84df01ff91d203a56d0811b5989a1f4adf",
+  "calls": 4,
+  "new_bytes": 7848
+}

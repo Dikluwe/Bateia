@@ -1,0 +1,170 @@
+[
+  {
+    "case": "checkpoint-read-order",
+    "question": "How does EvaluateEvidenceCheckpoint reject causal changes before reading only the required artifacts and returning the first impediment?",
+    "path": "01_core/usecase/evidence_checkpoint.go",
+    "symbol": "EvaluateEvidenceCheckpoint",
+    "base": {
+      "status": "PARTIAL",
+      "sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+      "examined_bytes": 4875,
+      "excerpt_bytes": 485,
+      "scope": [
+        {
+          "start": 51,
+          "end": 106
+        }
+      ],
+      "excerpts": [
+        {
+          "start": 97,
+          "end": 97,
+          "text": "\t\t\trequired[artifact.Path] = true\n"
+        },
+        {
+          "start": 86,
+          "end": 86,
+          "text": "\t\t\texpected, ok := required[artifact.Path]\n"
+        },
+        {
+          "start": 83,
+          "end": 83,
+          "text": "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n"
+        },
+        {
+          "start": 101,
+          "end": 103,
+          "text": "\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n"
+        },
+        {
+          "start": 88,
+          "end": 88,
+          "text": "\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 66,
+          "end": 66,
+          "text": "\tscreeningModelHash := criteria.ScreeningModelHash\n"
+        },
+        {
+          "start": 90,
+          "end": 90,
+          "text": "\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n"
+        },
+        {
+          "start": 81,
+          "end": 81,
+          "text": "\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n"
+        }
+      ],
+      "omitted": [
+        {
+          "start": 51,
+          "end": 65
+        },
+        {
+          "start": 67,
+          "end": 80
+        },
+        {
+          "start": 82,
+          "end": 82
+        },
+        {
+          "start": 84,
+          "end": 85
+        },
+        {
+          "start": 87,
+          "end": 87
+        },
+        {
+          "start": 89,
+          "end": 89
+        },
+        {
+          "start": 91,
+          "end": 96
+        },
+        {
+          "start": 98,
+          "end": 100
+        },
+        {
+          "start": 104,
+          "end": 106
+        }
+      ],
+      "candidates": [
+        {
+          "start": 51,
+          "end": 106
+        }
+      ]
+    },
+    "question_terms": [
+      "does",
+      "evaluateevidencecheckpoint",
+      "reject",
+      "causal",
+      "changes",
+      "before",
+      "reading",
+      "only",
+      "required",
+      "artifacts",
+      "returning",
+      "first",
+      "impediment"
+    ]
+  },
+  {
+    "case": "queue-cancellation",
+    "question": "Does LocalQueue Cancel immediately free queued capacity and guarantee that a running handler has stopped before returning?",
+    "path": "03_infra/runworker/local_queue.go",
+    "symbol": "Cancel",
+    "base": {
+      "status": "COMPLETE",
+      "sha256": "8e2b0e52684a9300e12a845eb838324d0f4f6679f3b5b989b72e80129843358a",
+      "examined_bytes": 4524,
+      "excerpt_bytes": 326,
+      "scope": [
+        {
+          "start": 161,
+          "end": 176
+        }
+      ],
+      "excerpts": [
+        {
+          "start": 161,
+          "end": 176,
+          "text": "func (q *LocalQueue) Cancel(ctx context.Context, id domain.RunID) error {\n\tif err := ctx.Err(); err != nil {\n\t\treturn err\n\t}\n\tq.mu.Lock()\n\tdefer q.mu.Unlock()\n\tswitch q.states[id] {\n\tcase jobQueued:\n\t\tq.states[id] = jobCancelled\n\tcase jobRunning:\n\t\tif cancel := q.cancels[id]; cancel != nil {\n\t\t\tcancel()\n\t\t}\n\t}\n\treturn nil\n}\n"
+        }
+      ],
+      "omitted": [],
+      "candidates": [
+        {
+          "start": 161,
+          "end": 176
+        }
+      ]
+    },
+    "question_terms": [
+      "does",
+      "localqueue",
+      "cancel",
+      "immediately",
+      "free",
+      "queued",
+      "capacity",
+      "guarantee",
+      "that",
+      "running",
+      "handler",
+      "has",
+      "stopped",
+      "before",
+      "returning"
+    ]
+  }
+]

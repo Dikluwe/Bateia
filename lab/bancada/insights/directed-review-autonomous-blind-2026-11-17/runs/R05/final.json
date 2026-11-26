@@ -1,0 +1,11 @@
+{
+  "answer": "1. The parser accepts owner/repo, git@github.com:owner/repo, and HTTP(S)/SSH URLs whose hostname equals github.com case-insensitively. It trims outer whitespace/slashes, removes one case-insensitive .git suffix, and lowercases owner/repo. Blank input returns nil without error. URL userinfo/ports are not explicitly rejected. [E1]\n\n2. URLs with another hostname, nonempty query/fragment, or parsing errors fail. Exactly two slash-separated parts are required; validation trims each part before rejecting emptiness or spaces, tabs, CR/LF, @, :, #, ?. Consequently, boundary whitespace within parts can survive in returned identities. Dot segments and other characters are not explicitly prohibited; this is not comprehensive path validation. [E1]\n\n3. Git-config extraction scans trimmed lines inside bracketed sections beginning case-insensitively with “[remote ”, processes only case-insensitive url keys split at the first =, and skips nil/invalid identities. A map keyed by ideaRunRepositoryKey deduplicates, then sorted keys determine output order. That helper’s body is unavailable, so exact key equivalence/collision behavior remains unresolved. [E1]\n\n4. The delivered parser performs local string/URL processing and constructs identities; it makes no remote request or credential check. Acceptance therefore establishes neither repository existence nor authenticity. No effects were experimentally verified. [E1]\n\nStopped: available source supports these bounded observations; helper semantics remain unknown.",
+  "stop_reason": "All four facets covered with explicit unresolved deduplication helper semantics; no further justified catalogued target.",
+  "remaining_unknowns": "ideaRunRepositoryKey implementation and exact equivalence/collision behavior; remote existence/authenticity and execution effects unverified.",
+  "local_sufficient": true,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "0f3114faee3dda5f454bd8f519b3d6960fbf332c09bdb63f2cca74b4ae620e7f",
+  "context_id": "dctx_a38f7e79ac40dd66831b265ea630c327bda0801c7de492f350b9bd794ae539a2",
+  "calls": 1,
+  "new_bytes": 2818
+}

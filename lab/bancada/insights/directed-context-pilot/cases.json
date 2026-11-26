@@ -1,0 +1,85 @@
+[
+  {
+    "id": "review-known",
+    "path": "01_core/usecase/insight_passages.go",
+    "symbol": "selectInsightPassages",
+    "question": "How does ReviewAlternatives preserve initial cards when MaxPassages is full?",
+    "ranges": [
+      [
+        119,
+        119
+      ],
+      [
+        157,
+        157
+      ],
+      [
+        219,
+        238
+      ]
+    ],
+    "reason": "Loop inicial, entrada na revisão, append e corte; caso conhecido que motivou o ensaio.",
+    "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+    "anchors": [
+      "\tfor len(out) < request.MaxPassages {",
+      "\tif request.ReviewAlternatives {",
+      "\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}"
+    ]
+  },
+  {
+    "id": "metadata-selection",
+    "path": "01_core/usecase/insight_discovery_selection.go",
+    "symbol": "selectInsightDiscoveryReferences",
+    "question": "How does contextual metadata matching reject candidates without question matches before query coverage and owner variety?",
+    "ranges": [
+      [
+        98,
+        107
+      ]
+    ],
+    "reason": "Admissão lexical e precedência contextual; alvo escolhido antes de medir, projeto conhecido.",
+    "sha256": "489f9d4955907af1d38da49512e278bb16150f11593b76bb69f77917ce717650",
+    "anchors": [
+      "\t\t\tcurrent := [5]int{gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\tif len(question) > 0 && question[0] != \"\" {\n\t\t\t\tmatched := insightMetadataMatchCount(question[0], candidate.Repository.Repo+\" \"+candidate.Repository.Description+\" \"+strings.Join(candidate.Topics, \" \"))\n\t\t\t\tif matched == 0 {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tcurrent = [5]int{matched, gain, 0, -len(candidate.FamiliarSubstringMatches)}\n\t\t\t\tif !owners[strings.ToLower(candidate.Repository.Owner)] {\n\t\t\t\t\tcurrent[2] = 1\n\t\t\t\t}"
+    ]
+  },
+  {
+    "id": "comparison-state",
+    "path": "01_core/usecase/insight_comparison.go",
+    "symbol": "CompareInsightBaseline",
+    "question": "Does BOTH_DECLARED establish semantic equivalence or verified target effect in CompareInsightBaseline?",
+    "ranges": [
+      [
+        41,
+        46
+      ],
+      [
+        72,
+        75
+      ]
+    ],
+    "reason": "Estado de efeito, limites semânticos e disponibilidade declarada.",
+    "sha256": "c33ff87c38bd2479a1cc0fd57e2441c91545ed1af1d5c04db8eae4d1e812d16e",
+    "anchors": [
+      "\treport := domain.InsightComparisonReport{\n\t\tSchemaVersion: insightComparisonContract, ID: \"comparison_\" + identity, Status: domain.ImprovementInconclusive,\n\t\tQuestion: source.Question, Target: source.Target, SourceReportID: source.ID, SourceInputSHA256: source.InputSHA256, CatalogSHA256: source.CatalogSHA256,\n\t\tSourceAnalyses: source.SourceAnalyses, SourceProvenance: source.Provenance, SourceExtractionGaps: source.ExtractionGaps,\n\t\tTargetBaseline: located, Comparisons: []domain.InsightComparisonRow{}, EffectState: \"UNVERIFIED\", AdoptionDisposition: \"NOT_AN_ADOPTION_DECISION\",\n\t\tLimitations: append(append([]string(nil), source.Limitations...), \"O snapshot do alvo cobre somente os arquivos fornecidos; sua associação ao alvo é declarada, sem autenticação externa ou commit Git inferido.\", \"Agrupar declarações por classe e tipo não comprova equivalência, diferença, presença ou ausência de uma capacidade no alvo.\", \"Antes de propor alteração, comparar a política já declarada e validar uma diferença concreta; nenhum efeito foi medido.\"),",
+      "\t\t\t\trow.DeclarationStatus = comparisonDeclarationStatus(len(row.SourceObservationRefs), len(row.TargetObservationRefs))\n\t\t\t\tif row.DeclarationStatus == \"BOTH_DECLARED\" {\n\t\t\t\t\treport.Status = domain.ImprovementPartial\n\t\t\t\t}"
+    ]
+  },
+  {
+    "id": "neighborhood-frontier",
+    "path": "01_core/usecase/insight_neighborhood.go",
+    "symbol": "ExpandInsightNeighborhood",
+    "question": "How does ExpandInsightNeighborhood select the frontier before executing the followup queue and completing the report?",
+    "ranges": [
+      [
+        47,
+        53
+      ]
+    ],
+    "reason": "Ordem fronteira, execução e conclusão; leitura do corpo não prova o comportamento dos delegados.",
+    "sha256": "4bf3689edf448f8d4e3e4dda1810070bf2b37e652eb418e72a00299fe7fbb4fe",
+    "anchors": [
+      "\tpending, distances := insightNeighborhoodFrontier(&report, request.Focus, byID, order)\n\tfailed, err := runInsightFollowupQueue(ctx, &report, byID, pending, order, distances)\n\tif err != nil {\n\t\treturn domain.InsightSiteReport{}, err\n\t}\n\terr = completeInsightNeighborhood(&report, len(pending), failed, ctx.Err())\n\treturn report, err"
+    ]
+  }
+]

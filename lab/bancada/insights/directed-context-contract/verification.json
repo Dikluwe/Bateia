@@ -1,0 +1,76 @@
+{
+  "scope": "Document-only consolidation; no productive code or prompt changes.",
+  "entrypoint": "make verify",
+  "checks": {
+    "lint": {
+      "command": [
+        "/usr/bin/python3",
+        "lab/ferramentas/crystalline-lint/run.py",
+        "--fail-on",
+        "warning",
+        "."
+      ],
+      "exit_code": 0
+    },
+    "architecture": {
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "./lab/bancada/arquitetura/0129/boundaries",
+        "./lab/bancada/arquitetura/0131/contracts",
+        "./lab/bancada/arquitetura/0145"
+      ],
+      "exit_code": 0
+    },
+    "test": {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/bateia-directed-contract-verification/bateia",
+        "./04_wiring"
+      ],
+      "exit_code": 0
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "log_sha256": {
+    "lint.log": "7eb7b9f1bbd37a710e4532341aac15d70cfa956ba50ab995440e2c879b1cc095",
+    "architecture.log": "65fbd2ef3407c0c1068e734cc320ad4e97e1b88de2793aa89d7d2f8270edd86e",
+    "test.log": "15add4e7d2d4a4f0bb912e2731e776e5083f7b9e734474f15f8816611de85ee3",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "loopback_permission": true,
+  "go_cache": "normal",
+  "local_links_checked": 41,
+  "proposed_acceptance_cases": 20,
+  "new_functional_tests_run": false,
+  "experiments_reexecuted": false,
+  "sealed_modules_reexecuted": false
+}

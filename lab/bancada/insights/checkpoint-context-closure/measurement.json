@@ -1,0 +1,233 @@
+{
+  "question": "How does EvaluateEvidenceCheckpoint reject causal changes before reading only the required artifacts and returning the first impediment?",
+  "path": "01_core/usecase/evidence_checkpoint.go",
+  "request": {
+    "question": "How does EvaluateEvidenceCheckpoint reject causal changes before reading only the required artifacts and returning the first impediment?",
+    "request": "Preserve all accumulated excerpts. Recover only omitted intervals before the artifact reader call already shown, so I can check the surrounding iteration and artifact filter. Stay in the same symbol and snapshot. Stop after one round and report any remaining omissions.",
+    "anchor": "actual, err := reader.ArtifactSHA256(artifact.Path)",
+    "additional_budget": 512,
+    "max_new_excerpts": 3,
+    "max_accumulated_excerpts": 17,
+    "cumulative_byte_limit": 6144,
+    "prior": "lab/bancada/insights/directed-continuation-pending/measurement.json",
+    "scope": "Read-only product; one known guided case. No claim of autonomous sufficiency or general product gain."
+  },
+  "initial_bytes": 2585,
+  "controls_passed": 13,
+  "controls": [
+    "14 retained excerpts preserved with 3 additions",
+    "only omissions before retained anchor",
+    "source drift rejected",
+    "receipt drift rejected",
+    "literal rejected by auditor",
+    "counter rejected by auditor",
+    "omission rejected by auditor",
+    "overlap rejected by auditor",
+    "complete rejected by auditor",
+    "retained rejected by auditor",
+    "over-budget whole intervals skipped without cutting",
+    "missing anchor does not invent new context",
+    "zero budget rejected"
+  ],
+  "result": {
+    "previous_receipt": "35a9342bb350a67f1164bbcd584368e584e32ba89931a1a3aae3a82f72ebf4ac",
+    "sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+    "scope": [
+      {
+        "start": 51,
+        "end": 106
+      }
+    ],
+    "retained": [
+      {
+        "start": 97,
+        "end": 97,
+        "text": "\t\t\trequired[artifact.Path] = true\n"
+      },
+      {
+        "start": 86,
+        "end": 86,
+        "text": "\t\t\texpected, ok := required[artifact.Path]\n"
+      },
+      {
+        "start": 83,
+        "end": 83,
+        "text": "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n"
+      },
+      {
+        "start": 101,
+        "end": 103,
+        "text": "\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n"
+      },
+      {
+        "start": 88,
+        "end": 88,
+        "text": "\t\t\t\tcontinue\n"
+      },
+      {
+        "start": 66,
+        "end": 66,
+        "text": "\tscreeningModelHash := criteria.ScreeningModelHash\n"
+      },
+      {
+        "start": 90,
+        "end": 90,
+        "text": "\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n"
+      },
+      {
+        "start": 81,
+        "end": 81,
+        "text": "\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n"
+      },
+      {
+        "start": 82,
+        "end": 82,
+        "text": "\t}\n"
+      },
+      {
+        "start": 67,
+        "end": 80,
+        "text": "\tpreviousScreeningModelHash, previousHasScreeningModel := previous.InputHashes[\"screening_model\"]\n\tif screeningModelHash == \"\" {\n\t\tif previousHasScreeningModel {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t\t}\n\t} else if !previousHasScreeningModel || previousScreeningModelHash != screeningModelHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t}\n\tfor _, key := range []string{\"expansion\", \"screening\", \"evidence\", \"analyzer\", \"implementation_search\", \"discovery_query\", \"local_snapshot\", \"local_collection\"} {\n\t\tif previous.RuleVersions[key] != criteria.RuleVersions[key] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointVersionChanged, Subject: key}\n\t\t}\n\t}\n\tif reader == nil {\n"
+      },
+      {
+        "start": 51,
+        "end": 65,
+        "text": "func EvaluateEvidenceCheckpoint(previous domain.IdeaRunManifest, criteria EvidenceCheckpointCriteria, reader EvidenceCheckpointReader) EvidenceCheckpointAssessment {\n\tswitch previous.Status {\n\tcase domain.IdeaRunComplete, domain.IdeaRunPartial, domain.IdeaRunInconclusive:\n\tdefault:\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointStatusIneligible, Subject: \"status\"}\n\t}\n\tif previous.SchemaVersion != \"1\" {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointSchemaUnsupported, Subject: \"schema_version\"}\n\t}\n\tif previous.InputHashes[\"evidence\"] != criteria.EvidenceHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointEvidenceChanged, Subject: \"evidence\"}\n\t}\n\tif previous.InputHashes[\"evidence_rules\"] != criteria.EvidenceRulesHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointRulesChanged, Subject: \"evidence_rules\"}\n\t}\n"
+      },
+      {
+        "start": 91,
+        "end": 96,
+        "text": "\t\t\tif err != nil {\n\t\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnreadable, Subject: artifact.Path}\n\t\t\t}\n\t\t\tif actual != artifact.Hash {\n\t\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactMismatch, Subject: artifact.Path}\n\t\t\t}\n"
+      },
+      {
+        "start": 98,
+        "end": 100,
+        "text": "\t\t}\n\t}\n\tfor _, path := range []string{\"discovery-snapshot.json\", \"evidence/bundles.json\"} {\n"
+      },
+      {
+        "start": 104,
+        "end": 106,
+        "text": "\t}\n\treturn EvidenceCheckpointAssessment{Reusable: true, Reason: CheckpointReusable}\n}\n"
+      }
+    ],
+    "additions": [
+      {
+        "start": 89,
+        "end": 89,
+        "text": "\t\t\t}\n"
+      },
+      {
+        "start": 87,
+        "end": 87,
+        "text": "\t\t\tif !ok || expected || artifact.Hash == \"\" {\n"
+      },
+      {
+        "start": 84,
+        "end": 85,
+        "text": "\tfor _, stage := range previous.Stages {\n\t\tfor _, artifact := range stage.Outputs {\n"
+      }
+    ],
+    "combined": [
+      {
+        "start": 97,
+        "end": 97,
+        "text": "\t\t\trequired[artifact.Path] = true\n"
+      },
+      {
+        "start": 86,
+        "end": 86,
+        "text": "\t\t\texpected, ok := required[artifact.Path]\n"
+      },
+      {
+        "start": 83,
+        "end": 83,
+        "text": "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n"
+      },
+      {
+        "start": 101,
+        "end": 103,
+        "text": "\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n"
+      },
+      {
+        "start": 88,
+        "end": 88,
+        "text": "\t\t\t\tcontinue\n"
+      },
+      {
+        "start": 66,
+        "end": 66,
+        "text": "\tscreeningModelHash := criteria.ScreeningModelHash\n"
+      },
+      {
+        "start": 90,
+        "end": 90,
+        "text": "\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n"
+      },
+      {
+        "start": 81,
+        "end": 81,
+        "text": "\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n"
+      },
+      {
+        "start": 82,
+        "end": 82,
+        "text": "\t}\n"
+      },
+      {
+        "start": 67,
+        "end": 80,
+        "text": "\tpreviousScreeningModelHash, previousHasScreeningModel := previous.InputHashes[\"screening_model\"]\n\tif screeningModelHash == \"\" {\n\t\tif previousHasScreeningModel {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t\t}\n\t} else if !previousHasScreeningModel || previousScreeningModelHash != screeningModelHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t}\n\tfor _, key := range []string{\"expansion\", \"screening\", \"evidence\", \"analyzer\", \"implementation_search\", \"discovery_query\", \"local_snapshot\", \"local_collection\"} {\n\t\tif previous.RuleVersions[key] != criteria.RuleVersions[key] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointVersionChanged, Subject: key}\n\t\t}\n\t}\n\tif reader == nil {\n"
+      },
+      {
+        "start": 51,
+        "end": 65,
+        "text": "func EvaluateEvidenceCheckpoint(previous domain.IdeaRunManifest, criteria EvidenceCheckpointCriteria, reader EvidenceCheckpointReader) EvidenceCheckpointAssessment {\n\tswitch previous.Status {\n\tcase domain.IdeaRunComplete, domain.IdeaRunPartial, domain.IdeaRunInconclusive:\n\tdefault:\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointStatusIneligible, Subject: \"status\"}\n\t}\n\tif previous.SchemaVersion != \"1\" {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointSchemaUnsupported, Subject: \"schema_version\"}\n\t}\n\tif previous.InputHashes[\"evidence\"] != criteria.EvidenceHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointEvidenceChanged, Subject: \"evidence\"}\n\t}\n\tif previous.InputHashes[\"evidence_rules\"] != criteria.EvidenceRulesHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointRulesChanged, Subject: \"evidence_rules\"}\n\t}\n"
+      },
+      {
+        "start": 91,
+        "end": 96,
+        "text": "\t\t\tif err != nil {\n\t\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnreadable, Subject: artifact.Path}\n\t\t\t}\n\t\t\tif actual != artifact.Hash {\n\t\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactMismatch, Subject: artifact.Path}\n\t\t\t}\n"
+      },
+      {
+        "start": 98,
+        "end": 100,
+        "text": "\t\t}\n\t}\n\tfor _, path := range []string{\"discovery-snapshot.json\", \"evidence/bundles.json\"} {\n"
+      },
+      {
+        "start": 104,
+        "end": 106,
+        "text": "\t}\n\treturn EvidenceCheckpointAssessment{Reusable: true, Reason: CheckpointReusable}\n}\n"
+      },
+      {
+        "start": 89,
+        "end": 89,
+        "text": "\t\t\t}\n"
+      },
+      {
+        "start": 87,
+        "end": 87,
+        "text": "\t\t\tif !ok || expected || artifact.Hash == \"\" {\n"
+      },
+      {
+        "start": 84,
+        "end": 85,
+        "text": "\tfor _, stage := range previous.Stages {\n\t\tfor _, artifact := range stage.Outputs {\n"
+      }
+    ],
+    "additional_budget": 512,
+    "additional_bytes": 136,
+    "cumulative_bytes": 2721,
+    "remaining_additional_bytes": 376,
+    "omitted": [],
+    "status": "COMPLETE",
+    "anchor_status": "FOUND_IN_PRIOR_CONTEXT",
+    "blocked": [],
+    "supplied_source_bytes": 4875,
+    "coverage_after": [
+      true,
+      true,
+      true
+    ]
+  },
+  "limitation": "Known guided case, one author; structural coverage is not autonomous semantic sufficiency or universal correctness."
+}

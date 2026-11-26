@@ -1,0 +1,149 @@
+{
+  "phase": "Post-freeze; not supplied to answer generation.",
+  "facets": [
+    {
+      "case": "fast-cache",
+      "facet": 1,
+      "expected_and_payload_limit": "Get has no age comparison; lookup is protected and successful reads copy bytes.",
+      "source_locators": "03_infra/cache/fast_cache.go:40-51"
+    },
+    {
+      "case": "fast-cache",
+      "facet": 2,
+      "expected_and_payload_limit": "PurgeOld ignores maxAge, returns 0,nil, and has no deletion or temporal boundary.",
+      "source_locators": "03_infra/cache/fast_cache.go:83-85"
+    },
+    {
+      "case": "fast-cache",
+      "facet": 3,
+      "expected_and_payload_limit": "No metadata inspection occurs in this no-op, including missing/malformed metadata.",
+      "source_locators": "03_infra/cache/fast_cache.go:83-85"
+    },
+    {
+      "case": "fast-cache",
+      "facet": 4,
+      "expected_and_payload_limit": "These methods provide no automatic expiry or reclamation guarantee; neither answer generalizes absence to external lifecycle.",
+      "source_locators": "03_infra/cache/fast_cache.go:40-51,83-85"
+    },
+    {
+      "case": "disk-cache",
+      "facet": 1,
+      "expected_and_payload_limit": "TTL predicate is strictly greater, not greater-or-equal; valid decoded unexpired entries hit.",
+      "source_locators": "03_infra/cache/cache_store.go:65-90"
+    },
+    {
+      "case": "disk-cache",
+      "facet": 2,
+      "expected_and_payload_limit": "Expired branch returns a miss and does not remove the file.",
+      "source_locators": "03_infra/cache/cache_store.go:85-87"
+    },
+    {
+      "case": "disk-cache",
+      "facet": 3,
+      "expected_and_payload_limit": "NotExist and JSON decode errors yield miss,nil; other read errors are returned. This does not classify every semantically malformed but parseable JSON object.",
+      "source_locators": "03_infra/cache/cache_store.go:72-83"
+    },
+    {
+      "case": "disk-cache",
+      "facet": 4,
+      "expected_and_payload_limit": "Save records UTC timestamp and data, marshals and returns WriteFile. No atomic-write/fsync durability guarantee is established.",
+      "source_locators": "03_infra/cache/cache_store.go:93-111"
+    },
+    {
+      "case": "screening-model",
+      "facet": 1,
+      "expected_and_payload_limit": "Finite weights are correctly stated; no separate intercept test exists. The delivered source lacks the model type; both preserve its representation as unknown. The full type has no separate intercept field, which cannot be credited retroactively.",
+      "source_locators": "01_core/usecase/screening_model_policy.go:14-36;01_core/domain/screening.go:58-69"
+    },
+    {
+      "case": "screening-model",
+      "facet": 2,
+      "expected_and_payload_limit": "Finite thresholds must satisfy 0 <= drop < advance <= 1.",
+      "source_locators": "01_core/usecase/screening_model_policy.go:18-21"
+    },
+    {
+      "case": "screening-model",
+      "facet": 3,
+      "expected_and_payload_limit": "Each prior is checked for finiteness, with no range restriction in this validator.",
+      "source_locators": "01_core/usecase/screening_model_policy.go:30-34"
+    },
+    {
+      "case": "screening-model",
+      "facet": 4,
+      "expected_and_payload_limit": "Admission checks schema/status and numeric validity, not empirical predictive performance. Neither answer equates success to predictive evidence.",
+      "source_locators": "01_core/usecase/screening_model_policy.go:14-40"
+    },
+    {
+      "case": "license-markers",
+      "facet": 1,
+      "expected_and_payload_limit": "Recognition requires normalized complete-term equivalence plus bounded accepted header syntax; both explicitly leave the actual regex/constant outside delivered evidence.",
+      "source_locators": "01_core/usecase/license_recognition.go:14-74"
+    },
+    {
+      "case": "license-markers",
+      "facet": 2,
+      "expected_and_payload_limit": "Detector can accumulate IDs; caller assessLicense leaves unverified marker text inconclusive and treats root-document authority separately. Caller was not delivered; both decline to invent final conflict policy.",
+      "source_locators": "01_core/usecase/license_recognition.go:76-93;01_core/usecase/evidence.go:2140-2175"
+    },
+    {
+      "case": "license-markers",
+      "facet": 3,
+      "expected_and_payload_limit": "Order MIT,Apache,MPL,GPL is supported. Exact matching uses allMarkers with AND of strings.Contains; helper not delivered, so both leave matching semantics unresolved.",
+      "source_locators": "01_core/usecase/license_recognition.go:76-93;01_core/usecase/evidence.go:2177-2184"
+    },
+    {
+      "case": "license-markers",
+      "facet": 4,
+      "expected_and_payload_limit": "A local textual result does not establish project-wide authority, compatibility or title. The full caller caveat agrees with this limitation, but is not retroactive evidence for an exact policy claim.",
+      "source_locators": "01_core/usecase/license_recognition.go:36-93;01_core/usecase/evidence.go:2173-2175"
+    },
+    {
+      "case": "linked-tree",
+      "facet": 1,
+      "expected_and_payload_limit": "FetchTree rejects invalid candidate before delegating. Additional response limits/filtering described correctly.",
+      "source_locators": "03_infra/github/insight_reference_resolver.go:126-147"
+    },
+    {
+      "case": "linked-tree",
+      "facet": 2,
+      "expected_and_payload_limit": "Guard calls both validators and checks canonical URL. Full helper requires 40 hex chars for SHA plus remote identity/path rules; helpers absent from delivered excerpts, correctly left pending by both.",
+      "source_locators": "03_infra/github/insight_reference_resolver.go:123-125;03_infra/github/implementation_search.go:52-75;03_infra/github/security.go:62-80"
+    },
+    {
+      "case": "linked-tree",
+      "facet": 3,
+      "expected_and_payload_limit": "Owner/repo/CommitID are passed in explicit git/trees endpoint and 256KiB bound.",
+      "source_locators": "03_infra/github/insight_reference_resolver.go:131"
+    },
+    {
+      "case": "linked-tree",
+      "facet": 4,
+      "expected_and_payload_limit": "Local checks do not cryptographically prove remote content or commit existence/authenticity. Both bound the pinning conclusion to requested reference.",
+      "source_locators": "03_infra/github/insight_reference_resolver.go:123-147"
+    },
+    {
+      "case": "target-baseline",
+      "facet": 1,
+      "expected_and_payload_limit": "Explicit repository checks and file count are described, without claiming complete hidden validator semantics.",
+      "source_locators": "01_core/usecase/insight_baseline.go:16-25"
+    },
+    {
+      "case": "target-baseline",
+      "facet": 2,
+      "expected_and_payload_limit": "Copies/sorts files; rejects duplicate/invalid paths, invalid UTF8 and size excess; checks content and manifest hashes.",
+      "source_locators": "01_core/usecase/insight_baseline.go:26-55"
+    },
+    {
+      "case": "target-baseline",
+      "facet": 3,
+      "expected_and_payload_limit": "Canonical classes, normalization/projection and target_ IDs are visible. Full link acceptance additionally requires allowed classes/kinds, bounded references, valid content hashes and ranges, etc. Those helper bodies were not delivered; both correctly withhold complete link policy.",
+      "source_locators": "01_core/usecase/insight_baseline.go:57-70;01_core/usecase/source_insight.go:111-184,203-229"
+    },
+    {
+      "case": "target-baseline",
+      "facet": 4,
+      "expected_and_payload_limit": "Whole function delivered on second read, 3144 total new bytes. No remaining truncation gap; helper semantics and supplied-files-only limit are distinct.",
+      "source_locators": "01_core/usecase/insight_baseline.go:16-72;target-baseline/evidence.json"
+    }
+  ]
+}

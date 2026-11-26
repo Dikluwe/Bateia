@@ -1,0 +1,381 @@
+{
+  "scope": "offline attributed review and serial accounting; no semantic classifier",
+  "canonical_gate": {
+    "lint": {
+      "command": [
+        "/usr/bin/python3",
+        "lab/ferramentas/crystalline-lint/run.py",
+        "--fail-on",
+        "warning",
+        "."
+      ],
+      "exit_code": 0
+    },
+    "architecture": {
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "./lab/bancada/arquitetura/0129/boundaries",
+        "./lab/bancada/arquitetura/0131/contracts",
+        "./lab/bancada/arquitetura/0145"
+      ],
+      "exit_code": 0
+    },
+    "test": {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/bateia-directed-review-release-verification/bateia",
+        "./04_wiring"
+      ],
+      "exit_code": 0
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "logs_directory": "/tmp/bateia-directed-review-release-verification",
+  "log_hashes": {
+    "lint.log": "323fdde07c731858224d94812a42c671b8459400e19f70fd792c69806c91788d",
+    "architecture.log": "e0caff5ef1e0f5f781d4c112fc9f6402418e99f8f6d8d0a3e4a2327ef1a5d9ed",
+    "test.log": "d62c234bea793df75b7e9b8f0d88afdfa66d6690eaadd5764dddb9cf926a1976",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "binary_sha256": "8fbaffb23c65a62eeebae5b9e154c576324d3eef3dfa886f873f3b9ef1e37ced",
+  "new_test_functions": 20,
+  "focused_tests": {
+    "result_cache_disabled": true,
+    "log": "/tmp/bateia-directed-review-focused.jsonl",
+    "tests": [
+      {
+        "package": "bateia/01_core/domain",
+        "test": "TestReviewTransportStrictAndBounded"
+      },
+      {
+        "package": "bateia/01_core/domain",
+        "test": "TestReviewIdentityLiteralC1AndNulls"
+      },
+      {
+        "package": "bateia/01_core/domain",
+        "test": "TestReviewEarlyStructuralAndAggregateBounds"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewAlternativesPreservesFirstPassAndExposesDistantSourcePassage"
+      },
+      {
+        "package": "bateia/02_shell/cli",
+        "test": "TestReviewCLIExplicitPublicModeAndProtection"
+      },
+      {
+        "package": "bateia/02_shell/cli",
+        "test": "TestReviewCLIRejectsFlagsAndMalformedJSON"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewSharedBudgetCurrentContextAndCalls"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewZeroPayloadLocatorAndChangedRead"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewFailureUncertaintyAndReservation"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewDispatchAndAcceptanceIdempotent"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewReferencesSufficiencyRevisionsAndStop"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewTamperingInvalidShapesAndNoMutation"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewSharedPayloadNotResetByOtherGap"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewPreparedAbandonAndDispatchRequired"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewUnknownSourceAndIdenticalZeroRetryRejected"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewInheritedSessionAndResultBinding"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewExplorationOriginalAndTypedCardReferences"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewBoundsAndRootBinding"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewActualExecutionFailureKeepsDispatchedDebit"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewDuplicateDispatchAfterSettlement"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewTechnicalEvidenceConflictAndStale"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewTechnicalEvidenceNeverTreatsExpiredSupportAsCurrent"
+      },
+      {
+        "package": "bateia/01_core/usecase",
+        "test": "TestReviewTechnicalEvidenceRejectsInvalidProvenance"
+      }
+    ]
+  },
+  "comparison": {
+    "paired_retrievals": [
+      {
+        "case": "normalizer-first",
+        "same_native_report": true,
+        "same_payload_and_context": true,
+        "prior_rounds_preserved": true,
+        "new_bytes": 0,
+        "review_calls_used": 1,
+        "review_new_bytes_used": 0,
+        "review_admission_costs": {
+          "new_excerpt_bytes": 0,
+          "total_excerpt_bytes": 0,
+          "new_excerpts": 0,
+          "total_excerpts": 0,
+          "new_scopes": 0,
+          "total_scopes": 0,
+          "source_bytes_validated": 14977,
+          "parse_bytes": 14977,
+          "ast_nodes": 1793
+        },
+        "native_costs": {
+          "new_excerpt_bytes": 0,
+          "total_excerpt_bytes": 4283,
+          "new_excerpts": 0,
+          "total_excerpts": 2,
+          "new_scopes": 1,
+          "total_scopes": 3,
+          "source_bytes_validated": 14977,
+          "parse_bytes": 14977,
+          "ast_nodes": 1793
+        }
+      },
+      {
+        "case": "normalizer-second",
+        "same_native_report": true,
+        "same_payload_and_context": true,
+        "prior_rounds_preserved": true,
+        "new_bytes": 2552,
+        "review_calls_used": 2,
+        "review_new_bytes_used": 2552,
+        "review_admission_costs": {
+          "new_excerpt_bytes": 0,
+          "total_excerpt_bytes": 0,
+          "new_excerpts": 0,
+          "total_excerpts": 0,
+          "new_scopes": 0,
+          "total_scopes": 0,
+          "source_bytes_validated": 14977,
+          "parse_bytes": 14977,
+          "ast_nodes": 1793
+        },
+        "native_costs": {
+          "new_excerpt_bytes": 2552,
+          "total_excerpt_bytes": 6835,
+          "new_excerpts": 1,
+          "total_excerpts": 3,
+          "new_scopes": 0,
+          "total_scopes": 3,
+          "source_bytes_validated": 14977,
+          "parse_bytes": 14977,
+          "ast_nodes": 1793
+        }
+      },
+      {
+        "case": "reservation-commit",
+        "same_native_report": true,
+        "same_payload_and_context": true,
+        "prior_rounds_preserved": true,
+        "new_bytes": 376,
+        "review_calls_used": 1,
+        "review_new_bytes_used": 376,
+        "review_admission_costs": {
+          "new_excerpt_bytes": 0,
+          "total_excerpt_bytes": 0,
+          "new_excerpts": 0,
+          "total_excerpts": 0,
+          "new_scopes": 0,
+          "total_scopes": 0,
+          "source_bytes_validated": 4524,
+          "parse_bytes": 4524,
+          "ast_nodes": 1095
+        },
+        "native_costs": {
+          "new_excerpt_bytes": 376,
+          "total_excerpt_bytes": 506,
+          "new_excerpts": 1,
+          "total_excerpts": 2,
+          "new_scopes": 1,
+          "total_scopes": 2,
+          "source_bytes_validated": 4524,
+          "parse_bytes": 4524,
+          "ast_nodes": 1095
+        }
+      },
+      {
+        "case": "reservation-release",
+        "same_native_report": true,
+        "same_payload_and_context": true,
+        "prior_rounds_preserved": true,
+        "new_bytes": 144,
+        "review_calls_used": 2,
+        "review_new_bytes_used": 520,
+        "review_admission_costs": {
+          "new_excerpt_bytes": 0,
+          "total_excerpt_bytes": 0,
+          "new_excerpts": 0,
+          "total_excerpts": 0,
+          "new_scopes": 0,
+          "total_scopes": 0,
+          "source_bytes_validated": 4524,
+          "parse_bytes": 4524,
+          "ast_nodes": 1095
+        },
+        "native_costs": {
+          "new_excerpt_bytes": 144,
+          "total_excerpt_bytes": 650,
+          "new_excerpts": 1,
+          "total_excerpts": 3,
+          "new_scopes": 1,
+          "total_scopes": 3,
+          "source_bytes_validated": 4524,
+          "parse_bytes": 4524,
+          "ast_nodes": 1095
+        }
+      },
+      {
+        "case": "go-extraction",
+        "same_native_report": true,
+        "same_payload_and_context": true,
+        "prior_rounds_preserved": true,
+        "new_bytes": 1455,
+        "review_calls_used": 1,
+        "review_new_bytes_used": 1455,
+        "review_admission_costs": {
+          "new_excerpt_bytes": 0,
+          "total_excerpt_bytes": 0,
+          "new_excerpts": 0,
+          "total_excerpts": 0,
+          "new_scopes": 0,
+          "total_scopes": 0,
+          "source_bytes_validated": 2055,
+          "parse_bytes": 2055,
+          "ast_nodes": 327
+        },
+        "native_costs": {
+          "new_excerpt_bytes": 1455,
+          "total_excerpt_bytes": 1582,
+          "new_excerpts": 1,
+          "total_excerpts": 2,
+          "new_scopes": 1,
+          "total_scopes": 2,
+          "source_bytes_validated": 2055,
+          "parse_bytes": 2055,
+          "ast_nodes": 327
+        }
+      }
+    ],
+    "paired_count": 5,
+    "all_paired_reports_equal": true,
+    "negative_call_limit_probe": {
+      "review_blocks_before_retrieval": true,
+      "raw_deepen_accepts_third_by_design": true,
+      "raw_extra_bytes": 529,
+      "is_baseline_contract_bug": false
+    },
+    "early_sufficient_stop": {
+      "calls_used": 1,
+      "calls_unused": 1,
+      "preserves_unspent_budget": true
+    },
+    "normalizer_gap": {
+      "calls": 2,
+      "new_bytes": 2552,
+      "initial_history_bytes": 4283,
+      "result": "local normalization condition delivered"
+    },
+    "mechanical_improvement": "Cycle budget, provenance and attributed review history are now checked by the product, previously manual in the Lab.",
+    "semantic_quality_improvement_demonstrated": false,
+    "retrieval_selection_improvement_demonstrated": false,
+    "limits": "Known/guided cases, same author; new target functions are additional coverage, not independent holdout. Agent supplies semantic decisions; valid irrelevant citations are not rejected semantically."
+  },
+  "final_saved_request_replay": {
+    "cases": 38,
+    "all_outputs_identical": true,
+    "binary_matches_canonical_build": true
+  },
+  "schema_meta_validated": true,
+  "comparison_fingerprints_unchanged": true,
+  "preservation": {
+    "preexisting_files": 7270,
+    "head_unchanged": "fa5edcfaebd176aee8ce03eecff5244567c08969",
+    "authorized_modified_files": [
+      "00_nucleo/passos/README.md",
+      "00_nucleo/arquitetura/README.md",
+      "00_nucleo/contratos/README.md",
+      "00_nucleo/prompts/02_shell/cli/idea_insights.md",
+      "00_nucleo/prompts/02_shell/cli/idea_insights_test.md",
+      "02_shell/cli/idea_insights.go",
+      "02_shell/cli/idea_insights_test.go"
+    ],
+    "authorized_changes_reversed_in_memory_and_hash_verified": true,
+    "unexpected_changes": [],
+    "original_local_changes_and_historical_artifacts_preserved": true,
+    "existing_deepening_and_exploration_code_unchanged": true
+  },
+  "sealed_gates_promoted": false,
+  "automatic_semantic_improvement_claimed": false,
+  "links": {
+    "checked": 333,
+    "missing": []
+  }
+}

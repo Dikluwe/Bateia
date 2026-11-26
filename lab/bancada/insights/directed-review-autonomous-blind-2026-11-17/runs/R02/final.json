@@ -1,0 +1,11 @@
+{
+  "answer": "1. WriteFile locks exclusively, allocates and copies the input bytes, then assigns the buffer to the path. Repeated writes replace that entry and return nil. Subsequent caller mutation therefore does not change stored bytes; concurrent mutation of the input during copying is not protected by this mutex. [E1]\n\n2. ReadFile holds a read lock and returns a fresh copy. Mutating the returned slice does not change storage. A missing path returns nil and a formatted error naming the path. [E1]\n\n3. ListNodes returns one newly constructed DirectoryNode per stored path, with Path, Type=\"file\", and byte-length Size. It exposes metadata, not stored byte slices or a constructed directory hierarchy. It iterates the map without sorting, so no stable ordering is established. Empty storage returns a nil slice. [E1]\n\n4. The instance uses an RWMutex: writes exclude other operations, while reads and listings use shared locks. The visible implementation stores data only in its map and contains no disk persistence or recovery mechanism. Broader lifecycle/durability guarantees and behavior of external consumers are unexamined. These are code observations and interpretations; no runtime effects were experimentally verified. [E1]\n\nStopped: the complete implementation covers all four facets.",
+  "stop_reason": "Complete implementation delivered; all four requested facets can be assessed without further retrieval.",
+  "remaining_unknowns": "External consumers, lifecycle or durability mechanisms outside this implementation, and runtime verification were not examined.",
+  "local_sufficient": true,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "0b2105b9421580c237a67ecaa00fad2cb9cc7d7b0538c2fa10b124fa597e27a5",
+  "context_id": "dctx_fe3ccc524355deb2c92ee520d2a4312c7b12a3eb153c63750a0718d34938f012",
+  "calls": 1,
+  "new_bytes": 1302
+}

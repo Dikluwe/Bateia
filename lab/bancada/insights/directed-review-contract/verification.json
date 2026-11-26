@@ -1,0 +1,124 @@
+{
+  "scope": "proposed review contract only; not implemented",
+  "canonical_gate": {
+    "lint": {
+      "command": [
+        "/usr/bin/python3",
+        "lab/ferramentas/crystalline-lint/run.py",
+        "--fail-on",
+        "warning",
+        "."
+      ],
+      "exit_code": 0
+    },
+    "architecture": {
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "./lab/bancada/arquitetura/0129/boundaries",
+        "./lab/bancada/arquitetura/0131/contracts",
+        "./lab/bancada/arquitetura/0145"
+      ],
+      "exit_code": 0
+    },
+    "test": {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/bateia-directed-review-contract-verification/bateia",
+        "./04_wiring"
+      ],
+      "exit_code": 0
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "logs_directory": "/tmp/bateia-directed-review-contract-verification",
+  "log_hashes": {
+    "lint.log": "70c721d5762b7ad58ec80f4aa92e8c5e03e702926d9d825a1d68b019c73a545d",
+    "architecture.log": "fc14ff2d47a64878522471edd0d3e260f98a684ddaebc328faa2a29befed4589",
+    "test.log": "a081ddcc621e79dd2b5dd613b0abf6a63e1115499537333db89be15de9b0b4ce",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "final_lint": {
+    "path": "/tmp/bateia-directed-review-contract-final-lint.log",
+    "sha256": "70c721d5762b7ad58ec80f4aa92e8c5e03e702926d9d825a1d68b019c73a545d",
+    "passed": true
+  },
+  "documentation_checks": {
+    "scope": "declarative documentation only",
+    "clauses": [
+      "RDI-01",
+      "RDI-02",
+      "RDI-03",
+      "RDI-04",
+      "RDI-05",
+      "RDI-06",
+      "RDI-07",
+      "RDI-08",
+      "RDI-09"
+    ],
+    "future_acceptance_cases": [
+      "RDI-T01",
+      "RDI-T02",
+      "RDI-T03",
+      "RDI-T04",
+      "RDI-T05",
+      "RDI-T06",
+      "RDI-T07",
+      "RDI-T08",
+      "RDI-T09",
+      "RDI-T10",
+      "RDI-T11",
+      "RDI-T12",
+      "RDI-T13",
+      "RDI-T14",
+      "RDI-T15",
+      "RDI-T16"
+    ],
+    "future_functional_tests_executed": false,
+    "new_retrieval_calls": 0,
+    "all_marked_proposed": true
+  },
+  "preservation": {
+    "preexisting_files": 7259,
+    "head_unchanged": "fa5edcfaebd176aee8ce03eecff5244567c08969",
+    "sole_existing_change": "00_nucleo/contratos/README.md",
+    "navigation_exact_append_verified": true,
+    "unexpected_changes": [],
+    "product_active_prompts_local_changes_and_old_records_preserved": true
+  },
+  "links": {
+    "checked": 55,
+    "missing": []
+  },
+  "future_functional_tests_executed": false,
+  "new_retrieval_calls": 0,
+  "sealed_gates_promoted": false
+}

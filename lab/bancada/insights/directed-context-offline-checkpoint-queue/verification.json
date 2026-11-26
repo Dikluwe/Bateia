@@ -1,0 +1,111 @@
+{
+  "scope": "native offline CLI experiment; no product changes or next slice",
+  "canonical_gate": {
+    "lint": {
+      "command": [
+        "/usr/bin/python3",
+        "lab/ferramentas/crystalline-lint/run.py",
+        "--fail-on",
+        "warning",
+        "."
+      ],
+      "exit_code": 0
+    },
+    "architecture": {
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "./lab/bancada/arquitetura/0129/boundaries",
+        "./lab/bancada/arquitetura/0131/contracts",
+        "./lab/bancada/arquitetura/0145"
+      ],
+      "exit_code": 0
+    },
+    "test": {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/bateia-offline-checkpoint-queue-verification/bateia",
+        "./04_wiring"
+      ],
+      "exit_code": 0
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "logs_directory": "/tmp/bateia-offline-checkpoint-queue-verification",
+  "log_hashes": {
+    "lint.log": "4dd192f2266e8b6813825ad87672ea43ef0b7a73fd4f6e4c052a21f41b148ad2",
+    "architecture.log": "2c53a26e98f70964762b5da6c71ae4ee647483e00986016c1aac24dbcf79b7a3",
+    "test.log": "900815ae2176fb8185eb29578c4bfce1f0a5c5ab4f6880b9ca4ed2827e37da56",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native_binary_sha256": "9e7173f976c0fa0e0e3063febdf0b49acfafe35d5543c233bcb08730f85bf54f",
+  "experiment_binary_equals_canonical_build": true,
+  "native_cli_calls_audited": 13,
+  "focused_tests": [
+    {
+      "case": "checkpoint",
+      "cache_results_disabled": true,
+      "log": "/tmp/bateia-offline-checkpoint-focused.log",
+      "sha256": "251a5da95f2b21e1d8663f6a8c8f05e31982b7dab0b13baaabf25d2b327bbbee",
+      "passed_tests": [
+        "TestEvidenceCheckpointStatesAndReadOrder",
+        "TestEvidenceCheckpointRejectsCausalMismatchBeforeReads",
+        "TestEvidenceCheckpointPreservesModelPresenceAndDecisionOnlyChanges",
+        "TestEvidenceCheckpointRejectsUnverifiedArtifactsWithoutFallbackToDuplicates"
+      ]
+    },
+    {
+      "case": "queue",
+      "cache_results_disabled": true,
+      "log": "/tmp/bateia-offline-queue-focused.log",
+      "sha256": "c09bca118583838759e38eb09fb853937f3e325b68af732a5a142af7b9999eef",
+      "passed_tests": [
+        "TestStep0026R2QueuedCancellationWinsWithoutStartingHandler",
+        "TestStep0026R2RunningCancellationIsDeliveredExactlyOnce"
+      ]
+    }
+  ],
+  "preservation": {
+    "preexisting_files": 7201,
+    "changed": [],
+    "missing": [],
+    "head_unchanged": "fa5edcfaebd176aee8ce03eecff5244567c08969",
+    "product_and_local_changes_preserved": true,
+    "historical_studies_and_receipts_preserved": true
+  },
+  "exante_fingerprints_unchanged": true,
+  "local_links": {
+    "checked": 16,
+    "missing": []
+  },
+  "sealed_gates_promoted": false,
+  "product_files_modified": 0
+}

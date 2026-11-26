@@ -1,0 +1,47 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "start",
+  "source": {
+    "repository": {
+      "owner": "Dikluwe",
+      "repo": "Bateia",
+      "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+    },
+    "files": [
+      {
+        "path": "03_infra/host/trace_files.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/host/trace_files.md\n * @layer L3\n * @updated 2026-10-28\n */\npackage host\n\nimport (\n\t\"crypto/rand\"\n\t\"encoding/hex\"\n\t\"errors\"\n\t\"fmt\"\n\t\"os\"\n\t\"path/filepath\"\n\t\"strings\"\n)\n\nfunc validateDecisionTraceOutput(output string, inputs ...string) error {\n\tif output == \"\" {\n\t\treturn nil\n\t}\n\tabsolute, err := filepath.Abs(output)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"resolver saída trace: %w\", err)\n\t}\n\tparent := filepath.Dir(absolute)\n\tfor path := absolute; ; path = filepath.Dir(path) {\n\t\tinfo, err := os.Lstat(path)\n\t\tif err != nil && !errors.Is(err, os.ErrNotExist) {\n\t\t\treturn fmt.Errorf(\"inspecionar saída trace %s: %w\", path, err)\n\t\t}\n\t\tif err == nil {\n\t\t\tif info.Mode()&os.ModeSymlink != 0 {\n\t\t\t\treturn fmt.Errorf(\"saída trace não aceita links simbólicos: %s\", path)\n\t\t\t}\n\t\t\tif path == absolute && !info.Mode().IsRegular() {\n\t\t\t\treturn fmt.Errorf(\"saída trace existente deve ser arquivo regular\")\n\t\t\t}\n\t\t\tif path != absolute && !info.IsDir() {\n\t\t\t\treturn fmt.Errorf(\"diretório de saída trace inválido: %s\", path)\n\t\t\t}\n\t\t}\n\t\tif path == filepath.Dir(path) {\n\t\t\tbreak\n\t\t}\n\t}\n\tif parent == absolute {\n\t\treturn fmt.Errorf(\"saída trace inválida\")\n\t}\n\tfor _, input := range inputs {\n\t\tif input == \"\" {\n\t\t\tcontinue\n\t\t}\n\t\tif sameTechnicalOutputPath(input, output) {\n\t\t\treturn fmt.Errorf(\"saída trace não pode identificar uma entrada\")\n\t\t}\n\t\tresolved, err := resolveDecisionTraceProtectedPath(input)\n\t\tif err != nil {\n\t\t\treturn fmt.Errorf(\"resolver entrada trace: %w\", err)\n\t\t}\n\t\tif resolved == absolute {\n\t\t\treturn fmt.Errorf(\"saída trace não pode identificar uma entrada\")\n\t\t}\n\t}\n\treturn nil\n}\n\n// Protected paths can also be future outputs with missing leaves or parents.\nfunc resolveDecisionTraceProtectedPath(path string) (string, error) {\n\tif resolved, err := filepath.EvalSymlinks(path); err == nil {\n\t\treturn filepath.Abs(resolved)\n\t} else if !errors.Is(err, os.ErrNotExist) {\n\t\treturn \"\", err\n\t}\n\tif info, err := os.Lstat(path); err == nil && info.Mode()&os.ModeSymlink != 0 {\n\t\treturn \"\", fmt.Errorf(\"destino protegido não pode ser link simbólico pendente\")\n\t}\n\t// Missing paths with parent traversal are ambiguous under future directory\n\t// creation, especially when a symlink precedes '..'. Fail closed instead.\n\tfor _, component := range strings.Split(filepath.ToSlash(path), \"/\") {\n\t\tif component == \"..\" {\n\t\t\treturn \"\", fmt.Errorf(\"destino protegido ausente não aceita travessia de pai\")\n\t\t}\n\t}\n\tabsolute, err := filepath.Abs(path)\n\tif err != nil {\n\t\treturn \"\", err\n\t}\n\tvar missing []string\n\tfor prefix := absolute; ; prefix = filepath.Dir(prefix) {\n\t\tresolved, err := filepath.EvalSymlinks(prefix)\n\t\tif err == nil {\n\t\t\tfor index := len(missing) - 1; index >= 0; index-- {\n\t\t\t\tresolved = filepath.Join(resolved, missing[index])\n\t\t\t}\n\t\t\treturn filepath.Abs(resolved)\n\t\t}\n\t\tif !errors.Is(err, os.ErrNotExist) || prefix == filepath.Dir(prefix) {\n\t\t\treturn \"\", err\n\t\t}\n\t\tinfo, statErr := os.Lstat(prefix)\n\t\tif statErr == nil && info.Mode()&os.ModeSymlink != 0 {\n\t\t\treturn \"\", fmt.Errorf(\"destino protegido possui link simbólico pendente\")\n\t\t}\n\t\tif statErr != nil && !errors.Is(statErr, os.ErrNotExist) {\n\t\t\treturn \"\", statErr\n\t\t}\n\t\tmissing = append(missing, filepath.Base(prefix))\n\t}\n}\n\n// Pin the output parent while writing and rename only a complete, synced result.\nfunc (*Host) WriteTraceFile(encoded []byte, output string, inputs ...string) error {\n\tif len(encoded) > 16<<20 {\n\t\treturn fmt.Errorf(\"resultado trace excede orçamento de serialização\")\n\t}\n\tif err := validateDecisionTraceOutput(output, inputs...); err != nil {\n\t\treturn err\n\t}\n\tparentInfo, err := os.Lstat(filepath.Dir(output))\n\tif err != nil {\n\t\treturn err\n\t}\n\tif !parentInfo.IsDir() || parentInfo.Mode()&os.ModeSymlink != 0 {\n\t\treturn fmt.Errorf(\"diretório de saída trace deve ser diretório real\")\n\t}\n\troot, err := os.OpenRoot(filepath.Dir(output))\n\tif err != nil {\n\t\treturn fmt.Errorf(\"abrir diretório trace: %w\", err)\n\t}\n\tdefer root.Close()\n\topenedParent, err := root.Stat(\".\")\n\tif err != nil || !os.SameFile(parentInfo, openedParent) {\n\t\treturn fmt.Errorf(\"diretório de saída trace mudou durante abertura\")\n\t}\n\tvar nonce [16]byte\n\tif _, err := rand.Read(nonce[:]); err != nil {\n\t\treturn err\n\t}\n\ttemporary := \".bateia-trace-\" + hex.EncodeToString(nonce[:])\n\tfile, err := root.OpenFile(temporary, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)\n\tif err != nil {\n\t\treturn fmt.Errorf(\"criar resultado trace temporário: %w\", err)\n\t}\n\tdefer func() { _ = file.Close(); _ = root.Remove(temporary) }()\n\tif _, err := file.Write(encoded); err != nil {\n\t\treturn err\n\t}\n\tif err := file.Sync(); err != nil {\n\t\treturn err\n\t}\n\tif err := file.Close(); err != nil {\n\t\treturn err\n\t}\n\tif err := validateDecisionTraceOutput(output, inputs...); err != nil {\n\t\treturn err\n\t}\n\tleaf := filepath.Base(output)\n\tinfo, err := root.Lstat(leaf)\n\tif err != nil && !errors.Is(err, os.ErrNotExist) {\n\t\treturn err\n\t}\n\tif err == nil {\n\t\tif !info.Mode().IsRegular() {\n\t\t\treturn fmt.Errorf(\"saída trace existente deve ser arquivo regular\")\n\t\t}\n\t\tfor _, input := range inputs {\n\t\t\tif input == \"\" {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tinputInfo, err := os.Stat(input)\n\t\t\tif err != nil {\n\t\t\t\tif errors.Is(err, os.ErrNotExist) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\treturn err\n\t\t\t}\n\t\t\tif os.SameFile(info, inputInfo) {\n\t\t\t\treturn fmt.Errorf(\"saída trace não pode identificar uma entrada\")\n\t\t\t}\n\t\t}\n\t}\n\tif err := root.Rename(temporary, leaf); err != nil {\n\t\treturn fmt.Errorf(\"gravar resultado trace: %w\", err)\n\t}\n\treturn nil\n}\n\nfunc (*Host) ValidateTraceOutput(output string, inputs ...string) error {\n\treturn validateDecisionTraceOutput(output, inputs...)\n}\nfunc (*Host) ResolveProtectedPath(path string) (string, error) {\n\treturn resolveDecisionTraceProtectedPath(path)\n}\nfunc sameTechnicalOutputPath(a, b string) bool {\n\taa, errA := filepath.Abs(a)\n\tbb, errB := filepath.Abs(b)\n\tif errA == nil && errB == nil && aa == bb {\n\t\treturn true\n\t}\n\tsa, errA := os.Stat(a)\n\tsb, errB := os.Stat(b)\n\treturn errA == nil && errB == nil && os.SameFile(sa, sb)\n}\n\nfunc (*Host) SameOutputPath(a, b string) bool { return sameTechnicalOutputPath(a, b) }\n",
+        "content_sha256": "4161016209be779904f8b17eac20ae93924d00455d6bb7c3c0c57d3b62100503"
+      }
+    ]
+  },
+  "seed": null,
+  "previous": null,
+  "session_limits": {
+    "total_bytes": 16384,
+    "total_excerpts": 64,
+    "total_scopes": 32,
+    "rounds": 6
+  },
+  "targets": [
+    {
+      "kind": "range",
+      "path": "03_infra/host/trace_files.go",
+      "start_line": 1,
+      "end_line": 6
+    }
+  ],
+  "intent": {
+    "question": "How does trace-file publication prevent overwriting protected inputs or following symlinks, and what atomicity/durability or race guarantees can the supplied implementation actually support?",
+    "focus_question": "Initial shared file prefix only.",
+    "gap": "Question implementation is not delivered.",
+    "completion_condition": "Retain prefix, do not infer behavior."
+  },
+  "budget": {
+    "additional_bytes": 2048,
+    "new_excerpts": 8,
+    "parse_bytes": 262144,
+    "ast_nodes": 30000
+  }
+}

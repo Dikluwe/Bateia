@@ -1,0 +1,222 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "extend",
+  "intent": {
+    "question": "Does FastCacheStore expire values automatically, and what does PurgeOld actually remove?",
+    "focus_question": "Read only the named unit under the shared cap.",
+    "gap": "The selected implementation is not yet supported.",
+    "completion_condition": "Deliver the unit or preserve missing ranges and stop at the budget."
+  },
+  "source": {
+    "repository": {
+      "owner": "Dikluwe",
+      "repo": "Bateia",
+      "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+    },
+    "files": [
+      {
+        "path": "03_infra/cache/fast_cache.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/cache/fast_cache.md\n * @layer L3\n * @updated 2026-08-08\n */\n\npackage cache\n\nimport (\n\t\"sync\"\n\t\"time\"\n\n\t\"bateia/01_core/domain\"\n)\n\n// FastCacheStore implementa um cache em memória arena de alta velocidade para L3.\ntype FastCacheStore struct {\n\tmu    sync.RWMutex\n\titems map[string][]byte\n}\n\n// NewFastCacheStore cria uma nova instância de FastCacheStore.\nfunc NewFastCacheStore() *FastCacheStore {\n\treturn &FastCacheStore{\n\t\titems: make(map[string][]byte),\n\t}\n}\n\nfunc (s *FastCacheStore) Set(ref domain.CommitRef, key string, data []byte) error {\n\ts.mu.Lock()\n\tdefer s.mu.Unlock()\n\tfullKey := ref.Key() + \":\" + key\n\tbuf := make([]byte, len(data))\n\tcopy(buf, data)\n\ts.items[fullKey] = buf\n\treturn nil\n}\n\nfunc (s *FastCacheStore) Get(ref domain.CommitRef, key string) ([]byte, bool, error) {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\tfullKey := ref.Key() + \":\" + key\n\tdata, ok := s.items[fullKey]\n\tif !ok {\n\t\treturn nil, false, nil\n\t}\n\tbuf := make([]byte, len(data))\n\tcopy(buf, data)\n\treturn buf, true, nil\n}\n\nfunc (s *FastCacheStore) Has(ref domain.CommitRef, key string) (bool, error) {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\tfullKey := ref.Key() + \":\" + key\n\t_, ok := s.items[fullKey]\n\treturn ok, nil\n}\n\nfunc (s *FastCacheStore) SetSearchCache(query string, lang string, candidates []domain.RepositoryCandidate) error {\n\treturn nil\n}\n\nfunc (s *FastCacheStore) GetSearchCache(query string, lang string) ([]domain.RepositoryCandidate, bool, error) {\n\treturn nil, false, nil\n}\n\nfunc (s *FastCacheStore) Close() error {\n\treturn nil\n}\n\nfunc (s *FastCacheStore) Size() (int64, error) {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\tvar total int64\n\tfor _, v := range s.items {\n\t\ttotal += int64(len(v))\n\t}\n\treturn total, nil\n}\n\nfunc (s *FastCacheStore) PurgeOld(maxAge time.Duration) (int, error) {\n\treturn 0, nil\n}\n",
+        "content_sha256": "f4bb6da2211f1c7648c1b688c7349e5b666fd826e43d68a53df74ce61546c9e0"
+      }
+    ]
+  },
+  "seed": null,
+  "previous": {
+    "schema_version": "insight-directed-context-v1",
+    "header": {
+      "policy_id": "offline-go-whole-gaps-v1",
+      "repository": {
+        "owner": "Dikluwe",
+        "repo": "Bateia",
+        "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+      },
+      "source_manifest": [
+        {
+          "path": "03_infra/cache/fast_cache.go",
+          "content_sha256": "f4bb6da2211f1c7648c1b688c7349e5b666fd826e43d68a53df74ce61546c9e0",
+          "size_bytes": 1860
+        }
+      ],
+      "source_id": "dsource_1246c6cfdf8a25526ed706407080ab758bba05eda34751cc0d69b74ca7bf57f3",
+      "root_question": "Does FastCacheStore expire values automatically, and what does PurgeOld actually remove?",
+      "session_limits": {
+        "total_bytes": 32768,
+        "total_excerpts": 64,
+        "total_scopes": 16,
+        "rounds": 8
+      },
+      "seed": null
+    },
+    "rounds": [
+      {
+        "index": 1,
+        "parent_context_id": null,
+        "request_sha256": "c66e682175a4cd25aa1a15516d33353961b0015c7822977ae6dc94093e3838ca",
+        "operation": "start",
+        "intent": {
+          "question": "Does FastCacheStore expire values automatically, and what does PurgeOld actually remove?",
+          "focus_question": "Retain only the initial file prefix.",
+          "gap": "The implementation is not yet delivered.",
+          "completion_condition": "Keep the prefix without inferring function behavior."
+        },
+        "targets": [
+          {
+            "end_line": 6,
+            "kind": "range",
+            "path": "03_infra/cache/fast_cache.go",
+            "start_line": 1
+          }
+        ],
+        "budget": {
+          "additional_bytes": 2048,
+          "new_excerpts": 4,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_6ce1c5ed59562087ecd90d8d7afbe6aa1b7123ddfa638c7c9d7dbbebe2b6dea4",
+            "kind": "RANGE",
+            "path": "03_infra/cache/fast_cache.go",
+            "content_sha256": "f4bb6da2211f1c7648c1b688c7349e5b666fd826e43d68a53df74ce61546c9e0",
+            "start_line": 1,
+            "end_line": 6,
+            "name": null,
+            "receiver": null,
+            "method": "EXPLICIT_RANGE"
+          }
+        ],
+        "excerpts_added": [
+          {
+            "id": "dex_9c5843507e21a3a59f3e7a29b32b80e29b74eab1069bdb5873491233dcaf6dac",
+            "path": "03_infra/cache/fast_cache.go",
+            "content_sha256": "f4bb6da2211f1c7648c1b688c7349e5b666fd826e43d68a53df74ce61546c9e0",
+            "start_line": 1,
+            "end_line": 6,
+            "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/cache/fast_cache.md\n * @layer L3\n * @updated 2026-08-08\n */\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 125,
+          "total_excerpt_bytes": 125,
+          "new_excerpts": 1,
+          "total_excerpts": 1,
+          "new_scopes": 1,
+          "total_scopes": 1
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_6ce1c5ed59562087ecd90d8d7afbe6aa1b7123ddfa638c7c9d7dbbebe2b6dea4",
+            "excerpt_ids": [
+              "dex_9c5843507e21a3a59f3e7a29b32b80e29b74eab1069bdb5873491233dcaf6dac"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      },
+      {
+        "index": 2,
+        "parent_context_id": "dctx_ec7dee1ed8876835f51ed5674b1acf002967c2b36d20de09b9c936ba50611644",
+        "request_sha256": "5fa087d46417ec0ea7582a977221519428219addcf1bce90890b696c1f0f5878",
+        "operation": "extend",
+        "intent": {
+          "question": "Does FastCacheStore expire values automatically, and what does PurgeOld actually remove?",
+          "focus_question": "Read only the named unit under the shared cap.",
+          "gap": "The selected implementation is not yet supported.",
+          "completion_condition": "Deliver the unit or preserve missing ranges and stop at the budget."
+        },
+        "targets": [
+          {
+            "kind": "symbol",
+            "name": "Get",
+            "path": "03_infra/cache/fast_cache.go",
+            "receiver": "*FastCacheStore"
+          }
+        ],
+        "budget": {
+          "additional_bytes": 2048,
+          "new_excerpts": 4,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_dd8a4ada117a97a0d55fb65f4bad43832d3a0fad024d8e66bc5d3a6deb7d72d9",
+            "kind": "SYMBOL",
+            "path": "03_infra/cache/fast_cache.go",
+            "content_sha256": "f4bb6da2211f1c7648c1b688c7349e5b666fd826e43d68a53df74ce61546c9e0",
+            "start_line": 40,
+            "end_line": 51,
+            "name": "Get",
+            "receiver": "*FastCacheStore",
+            "method": "GO_AST"
+          }
+        ],
+        "excerpts_added": [
+          {
+            "id": "dex_87b956f9acf3d314d142c95fb30f8db44022b95537189a3d43050e2a0f20a4f6",
+            "path": "03_infra/cache/fast_cache.go",
+            "content_sha256": "f4bb6da2211f1c7648c1b688c7349e5b666fd826e43d68a53df74ce61546c9e0",
+            "start_line": 40,
+            "end_line": 51,
+            "text": "func (s *FastCacheStore) Get(ref domain.CommitRef, key string) ([]byte, bool, error) {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\tfullKey := ref.Key() + \":\" + key\n\tdata, ok := s.items[fullKey]\n\tif !ok {\n\t\treturn nil, false, nil\n\t}\n\tbuf := make([]byte, len(data))\n\tcopy(buf, data)\n\treturn buf, true, nil\n}\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 299,
+          "total_excerpt_bytes": 424,
+          "new_excerpts": 1,
+          "total_excerpts": 2,
+          "new_scopes": 1,
+          "total_scopes": 2
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_dd8a4ada117a97a0d55fb65f4bad43832d3a0fad024d8e66bc5d3a6deb7d72d9",
+            "excerpt_ids": [
+              "dex_87b956f9acf3d314d142c95fb30f8db44022b95537189a3d43050e2a0f20a4f6"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      }
+    ],
+    "id": "dctx_d44edb02da431abc03d73a494259b8fd652147bbe5f70f94c8b41b4477a9636f"
+  },
+  "session_limits": {
+    "total_bytes": 32768,
+    "total_excerpts": 64,
+    "total_scopes": 16,
+    "rounds": 8
+  },
+  "targets": [
+    {
+      "kind": "symbol",
+      "name": "PurgeOld",
+      "path": "03_infra/cache/fast_cache.go",
+      "receiver": "*FastCacheStore"
+    }
+  ],
+  "budget": {
+    "additional_bytes": 3797,
+    "new_excerpts": 4,
+    "parse_bytes": 65536,
+    "ast_nodes": 10000
+  }
+}

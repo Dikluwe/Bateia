@@ -1,0 +1,65 @@
+{
+  "case": "license-markers",
+  "question": "How are conflicting license markers classified and what does a recognized label establish?",
+  "facets": [
+    "Evidence required for recognition",
+    "Handling of multiple or conflicting markers",
+    "Marker matching and returned ordering",
+    "Limits of a textual label as proof of permission or project-wide licensing"
+  ],
+  "initial_context_id": "dctx_4c7159fcc2012ee4935e951e431882b2c348aa7141a0b1655d6f63354b71b3bf",
+  "context_id": "dctx_9c7cb044613a0dc606455ef6fad994f927d00717951dd29fb026c618ab354915",
+  "budget": {
+    "calls_used_per_arm": 2,
+    "max_calls_per_arm": 2,
+    "new_bytes_per_arm": 1922,
+    "max_new_bytes_per_arm": 4096
+  },
+  "excerpts": [
+    {
+      "id": "dex_2a96d199ee71749fe44b056f8b9b718a299a90b7610145d27ce976da76288118",
+      "path": "01_core/usecase/license_recognition.go",
+      "content_sha256": "aaf2074a2dc77b116c5efdcbc40440d9f06de629ca7ef598f0aff3f75d0040f6",
+      "start_line": 1,
+      "end_line": 6,
+      "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/license_recognition.md\n * @layer L1\n * @updated 2026-09-26\n */\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_e1980b4430382a65fd709c71c43e0b6494fd2c9277a24d9a3d21bcdf711c8008",
+      "path": "01_core/usecase/license_recognition.go",
+      "content_sha256": "aaf2074a2dc77b116c5efdcbc40440d9f06de629ca7ef598f0aff3f75d0040f6",
+      "start_line": 36,
+      "end_line": 74,
+      "text": "func recognizedLicenseText(content string) string {\n\t// Titles and copyright holders vary. Only these bounded header lines may\n\t// precede the complete terms; extra clauses, negation and trailing text fail.\n\tlines := strings.Split(strings.ReplaceAll(content, \"\\r\\n\", \"\\n\"), \"\\n\")\n\tstart := -1\n\theaderLines := 0\n\tfor i, line := range lines {\n\t\ttrimmed := strings.TrimSpace(line)\n\t\tif trimmed == \"\" {\n\t\t\tcontinue\n\t\t}\n\t\tif strings.HasPrefix(strings.ToLower(trimmed), \"permission is hereby granted,\") {\n\t\t\tstart = i\n\t\t\tbreak\n\t\t}\n\t\theaderLines++\n\t\tif headerLines > 10 || len(trimmed) > 512 {\n\t\t\treturn \"\"\n\t\t}\n\t\tlower := strings.ToLower(trimmed)\n\t\tif lower == \"mit license\" || lower == \"the mit license (mit)\" || lower == \"spdx-license-identifier: mit\" {\n\t\t\tcontinue\n\t\t}\n\t\t// A free-form holder suffix can conceal a restrictive clause. Recognize\n\t\t// only one syntactic holder token; multiword/non-ASCII notices remain\n\t\t// advisory rather than attempting legal-language classification.\n\t\tif !simpleMITCopyright.MatchString(strings.Join(strings.Fields(lower), \" \")) {\n\t\t\treturn \"\"\n\t\t}\n\t}\n\tif start < 0 {\n\t\treturn \"\"\n\t}\n\tnormalize := func(text string) string { return strings.ToLower(strings.Join(strings.Fields(text), \" \")) }\n\tif normalize(strings.Join(lines[start:], \"\\n\")) != normalize(canonicalMITTerms) {\n\t\treturn \"\"\n\t}\n\treturn \"MIT\"\n}\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_dee9b6c50e6f6f524e3a8e855dc2d5a8f5ccfb3046b2e759df4eb338c550e97a",
+      "path": "01_core/usecase/license_recognition.go",
+      "content_sha256": "aaf2074a2dc77b116c5efdcbc40440d9f06de629ca7ef598f0aff3f75d0040f6",
+      "start_line": 76,
+      "end_line": 93,
+      "text": "func detectedLicenseMarkers(content string) []string {\n\tnormalized := strings.ToLower(content)\n\tvar ids []string\n\tfor _, candidate := range []struct {\n\t\tid      string\n\t\tmarkers []string\n\t}{\n\t\t{\"MIT\", []string{\"mit license\", \"permission is hereby granted, free of charge\"}},\n\t\t{\"Apache-2.0\", []string{\"apache license\", \"version 2.0\"}},\n\t\t{\"MPL-2.0\", []string{\"mozilla public license version 2.0\", \"mpl-2.0\"}},\n\t\t{\"GPL-3.0\", []string{\"gnu general public license\", \"version 3\"}},\n\t} {\n\t\tif allMarkers(normalized, candidate.markers) {\n\t\t\tids = append(ids, candidate.id)\n\t\t}\n\t}\n\treturn ids\n}\n",
+      "origin_id": null
+    }
+  ],
+  "coverage": [
+    {
+      "scope_id": "dscope_1e8ef636ca4c8298968cb918ac6efaaf68ed1bae12ee416aff193bdbf70af23c",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_fd67dd80c170365bd0c4d04a60383b08a52b308e382c599e6d31a0f923895535",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_a2c15ca7e4ca53c8e932a891d84ee6f38a876e3fab7f54ff1795a466d9f597a6",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ],
+  "notes": "Only these excerpts and locators may support the conclusions; raw request source is not delivered evidence."
+}

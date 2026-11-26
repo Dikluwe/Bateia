@@ -1,0 +1,378 @@
+{
+  "question": "How was the initial output populated before the ReviewAlternatives branch already shown?",
+  "request": "Preserve every previously delivered excerpt. Recover omitted context immediately preceding the ReviewAlternatives branch already shown, so I can establish how the initial output was populated. Use only this file and snapshot; report anything still omitted.",
+  "path": "01_core/usecase/insight_passages.go",
+  "initial_bytes": 3503,
+  "initial_receipt": "c8c6a506f616b1169e3722a208b283662ba38e1a482124a20419801587648e0c",
+  "initial_scope": [
+    {
+      "start": 37,
+      "end": 242
+    }
+  ],
+  "controls": [
+    "retention and disjoint complete gaps",
+    "nearest omitted region before anchor",
+    "no partial cutting of oversized interval",
+    "Unicode CRLF literal preservation",
+    "zero budget rejected",
+    "negative budget rejected",
+    "source drift rejected",
+    "missing source rejected",
+    "wrong receipt rejected",
+    "false previous literal rejected",
+    "false previous omission rejected",
+    "missing anchor does not invent focus",
+    "audit rejects retained",
+    "audit rejects literal",
+    "audit rejects overlap",
+    "audit rejects additional counter",
+    "audit rejects cumulative counter",
+    "audit rejects omission",
+    "audit rejects complete"
+  ],
+  "controls_passed": 19,
+  "rounds": [
+    {
+      "status": "PARTIAL",
+      "anchor_status": "LOCATED_IN_RETAINED_CONTEXT",
+      "previous_receipt": "c8c6a506f616b1169e3722a208b283662ba38e1a482124a20419801587648e0c",
+      "scope": [
+        {
+          "start": 37,
+          "end": 242
+        }
+      ],
+      "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+      "retained": [
+        {
+          "start": 157,
+          "end": 239,
+          "text": "\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\t\t\treturn nil, diagnostics, err\n\t\t\t\t\t\t}\n\t\t\t\t\t\tend := min(start+16, len(lines))\n\t\t\t\t\t\toverlap := false\n\t\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\t\tif used.Source.Repository == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo && used.Source.Commit == bundle.Repository.Commit && used.Reference.Path == item.Path && start+1 <= used.Reference.EndLine && end >= used.Reference.StartLine {\n\t\t\t\t\t\t\t\toverlap = true\n\t\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif overlap {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\texcerpt := strings.Join(lines[start:end], \"\\n\")\n\t\t\t\t\t\tif strings.TrimSpace(excerpt) == \"\" || len(excerpt) > 2048 || excerpts[contentHash(excerpt)] {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\", Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: start + 1, EndLine: end}, Excerpt: excerpt}, MatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{\"ADDITIONAL_FILE_PASSAGE\"}}\n\t\t\t\t\t\twords := map[string]bool{}\n\t\t\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\t\t\twords[word] = true\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor word := range words {\n\t\t\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, term := range terms {\n\t\t\t\t\t\t\tif words[term] {\n\t\t\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\t\t\tif strings.Contains(strings.ToLower(strings.Join(strings.Fields(excerpt), \" \")), strings.ToLower(familiar)) {\n\t\t\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif best.ID != \"\" && !explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\t\tbest = card\n\t\t\t\t\t}\n\t\t\t\t\tif best.ID == \"\" {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n\t}\n"
+        },
+        {
+          "start": 116,
+          "end": 116,
+          "text": "\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n"
+        },
+        {
+          "start": 140,
+          "end": 140,
+          "text": "\t\t\tbreak\n"
+        },
+        {
+          "start": 61,
+          "end": 61,
+          "text": "\t\t\t\t\tleft++\n"
+        },
+        {
+          "start": 50,
+          "end": 50,
+          "text": "\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 64,
+          "end": 64,
+          "text": "\t\t\t\t\tright--\n"
+        },
+        {
+          "start": 126,
+          "end": 126,
+          "text": "\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 67,
+          "end": 67,
+          "text": "\t\t\t\t\tcontinue\n"
+        }
+      ],
+      "additions": [
+        {
+          "start": 127,
+          "end": 139,
+          "text": "\t\t\t}\n\t\t\tscore := [5]int{0, 0, len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}\n\t\t\tif !repositories[strings.ToLower(card.Source.Repository)] {\n\t\t\t\tscore[0] = 1\n\t\t\t}\n\t\t\tif !kinds[card.Kind] {\n\t\t\t\tscore[1] = 1\n\t\t\t}\n\t\t\tif bestIndex < 0 || explorationScoreGreater(score, bestScore) {\n\t\t\t\tbestIndex, bestScore = i, score\n\t\t\t}\n\t\t}\n\t\tif bestIndex < 0 {\n"
+        },
+        {
+          "start": 65,
+          "end": 66,
+          "text": "\t\t\t\t}\n\t\t\t\tif left == right {\n"
+        }
+      ],
+      "combined": [
+        {
+          "start": 157,
+          "end": 239,
+          "text": "\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\t\t\treturn nil, diagnostics, err\n\t\t\t\t\t\t}\n\t\t\t\t\t\tend := min(start+16, len(lines))\n\t\t\t\t\t\toverlap := false\n\t\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\t\tif used.Source.Repository == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo && used.Source.Commit == bundle.Repository.Commit && used.Reference.Path == item.Path && start+1 <= used.Reference.EndLine && end >= used.Reference.StartLine {\n\t\t\t\t\t\t\t\toverlap = true\n\t\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif overlap {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\texcerpt := strings.Join(lines[start:end], \"\\n\")\n\t\t\t\t\t\tif strings.TrimSpace(excerpt) == \"\" || len(excerpt) > 2048 || excerpts[contentHash(excerpt)] {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\", Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: start + 1, EndLine: end}, Excerpt: excerpt}, MatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{\"ADDITIONAL_FILE_PASSAGE\"}}\n\t\t\t\t\t\twords := map[string]bool{}\n\t\t\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\t\t\twords[word] = true\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor word := range words {\n\t\t\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, term := range terms {\n\t\t\t\t\t\t\tif words[term] {\n\t\t\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\t\t\tif strings.Contains(strings.ToLower(strings.Join(strings.Fields(excerpt), \" \")), strings.ToLower(familiar)) {\n\t\t\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif best.ID != \"\" && !explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\t\tbest = card\n\t\t\t\t\t}\n\t\t\t\t\tif best.ID == \"\" {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n\t}\n"
+        },
+        {
+          "start": 116,
+          "end": 116,
+          "text": "\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n"
+        },
+        {
+          "start": 140,
+          "end": 140,
+          "text": "\t\t\tbreak\n"
+        },
+        {
+          "start": 61,
+          "end": 61,
+          "text": "\t\t\t\t\tleft++\n"
+        },
+        {
+          "start": 50,
+          "end": 50,
+          "text": "\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 64,
+          "end": 64,
+          "text": "\t\t\t\t\tright--\n"
+        },
+        {
+          "start": 126,
+          "end": 126,
+          "text": "\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 67,
+          "end": 67,
+          "text": "\t\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 127,
+          "end": 139,
+          "text": "\t\t\t}\n\t\t\tscore := [5]int{0, 0, len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}\n\t\t\tif !repositories[strings.ToLower(card.Source.Repository)] {\n\t\t\t\tscore[0] = 1\n\t\t\t}\n\t\t\tif !kinds[card.Kind] {\n\t\t\t\tscore[1] = 1\n\t\t\t}\n\t\t\tif bestIndex < 0 || explorationScoreGreater(score, bestScore) {\n\t\t\t\tbestIndex, bestScore = i, score\n\t\t\t}\n\t\t}\n\t\tif bestIndex < 0 {\n"
+        },
+        {
+          "start": 65,
+          "end": 66,
+          "text": "\t\t\t\t}\n\t\t\t\tif left == right {\n"
+        }
+      ],
+      "omitted": [
+        {
+          "start": 37,
+          "end": 49
+        },
+        {
+          "start": 51,
+          "end": 60
+        },
+        {
+          "start": 62,
+          "end": 63
+        },
+        {
+          "start": 68,
+          "end": 115
+        },
+        {
+          "start": 117,
+          "end": 125
+        },
+        {
+          "start": 141,
+          "end": 156
+        },
+        {
+          "start": 240,
+          "end": 242
+        }
+      ],
+      "additional_budget": 512,
+      "additional_bytes": 421,
+      "remaining_additional_bytes": 91,
+      "cumulative_bytes": 3924,
+      "source_bytes_examined_this_round": 9757,
+      "coverage_before": [
+        false,
+        true,
+        true
+      ],
+      "coverage_after": [
+        false,
+        true,
+        true
+      ],
+      "all_required_lines_covered": false
+    },
+    {
+      "status": "PARTIAL",
+      "anchor_status": "LOCATED_IN_RETAINED_CONTEXT",
+      "previous_receipt": "c8c6a506f616b1169e3722a208b283662ba38e1a482124a20419801587648e0c",
+      "scope": [
+        {
+          "start": 37,
+          "end": 242
+        }
+      ],
+      "sha256": "fa52dc0d6a2debd99b6b6bc5fe3c8bbe547b35613e1592645b5b078df050479a",
+      "retained": [
+        {
+          "start": 157,
+          "end": 239,
+          "text": "\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\t\t\treturn nil, diagnostics, err\n\t\t\t\t\t\t}\n\t\t\t\t\t\tend := min(start+16, len(lines))\n\t\t\t\t\t\toverlap := false\n\t\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\t\tif used.Source.Repository == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo && used.Source.Commit == bundle.Repository.Commit && used.Reference.Path == item.Path && start+1 <= used.Reference.EndLine && end >= used.Reference.StartLine {\n\t\t\t\t\t\t\t\toverlap = true\n\t\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif overlap {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\texcerpt := strings.Join(lines[start:end], \"\\n\")\n\t\t\t\t\t\tif strings.TrimSpace(excerpt) == \"\" || len(excerpt) > 2048 || excerpts[contentHash(excerpt)] {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\", Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: start + 1, EndLine: end}, Excerpt: excerpt}, MatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{\"ADDITIONAL_FILE_PASSAGE\"}}\n\t\t\t\t\t\twords := map[string]bool{}\n\t\t\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\t\t\twords[word] = true\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor word := range words {\n\t\t\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, term := range terms {\n\t\t\t\t\t\t\tif words[term] {\n\t\t\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\t\t\tif strings.Contains(strings.ToLower(strings.Join(strings.Fields(excerpt), \" \")), strings.ToLower(familiar)) {\n\t\t\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif best.ID != \"\" && !explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\t\tbest = card\n\t\t\t\t\t}\n\t\t\t\t\tif best.ID == \"\" {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n\t}\n"
+        },
+        {
+          "start": 116,
+          "end": 116,
+          "text": "\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n"
+        },
+        {
+          "start": 140,
+          "end": 140,
+          "text": "\t\t\tbreak\n"
+        },
+        {
+          "start": 61,
+          "end": 61,
+          "text": "\t\t\t\t\tleft++\n"
+        },
+        {
+          "start": 50,
+          "end": 50,
+          "text": "\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 64,
+          "end": 64,
+          "text": "\t\t\t\t\tright--\n"
+        },
+        {
+          "start": 126,
+          "end": 126,
+          "text": "\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 67,
+          "end": 67,
+          "text": "\t\t\t\t\tcontinue\n"
+        }
+      ],
+      "additions": [
+        {
+          "start": 141,
+          "end": 156,
+          "text": "\t\t}\n\t\tcard := candidates[bestIndex]\n\t\tif bestScore[0] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_REPOSITORY\")\n\t\t}\n\t\tif bestScore[1] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_EVIDENCE_KIND\")\n\t\t}\n\t\tif len(card.MatchedQuestionTerms) == 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NO_QUESTION_TERM_MATCH\")\n\t\t} else {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"LITERAL_QUESTION_TERM_MATCH\")\n\t\t}\n\t\trepositories[strings.ToLower(card.Source.Repository)], kinds[card.Kind], excerpts[contentHash(card.Reference.Excerpt)] = true, true, true\n\t\tout = append(out, card)\n\t}\n"
+        },
+        {
+          "start": 127,
+          "end": 139,
+          "text": "\t\t\t}\n\t\t\tscore := [5]int{0, 0, len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}\n\t\t\tif !repositories[strings.ToLower(card.Source.Repository)] {\n\t\t\t\tscore[0] = 1\n\t\t\t}\n\t\t\tif !kinds[card.Kind] {\n\t\t\t\tscore[1] = 1\n\t\t\t}\n\t\t\tif bestIndex < 0 || explorationScoreGreater(score, bestScore) {\n\t\t\t\tbestIndex, bestScore = i, score\n\t\t\t}\n\t\t}\n\t\tif bestIndex < 0 {\n"
+        },
+        {
+          "start": 117,
+          "end": 125,
+          "text": "\tout := []domain.InsightReadingCard{}\n\trepositories, kinds, excerpts := map[string]bool{}, map[domain.EvidenceKind]bool{}, map[string]bool{}\n\tfor len(out) < request.MaxPassages {\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn nil, diagnostics, err\n\t\t}\n\t\tbestIndex, bestScore := -1, [5]int{}\n\t\tfor i, card := range candidates {\n\t\t\tif excerpts[contentHash(card.Reference.Excerpt)] {\n"
+        },
+        {
+          "start": 65,
+          "end": 66,
+          "text": "\t\t\t\t}\n\t\t\t\tif left == right {\n"
+        }
+      ],
+      "combined": [
+        {
+          "start": 157,
+          "end": 239,
+          "text": "\tif request.ReviewAlternatives {\n\t\tfor _, bundle := range request.Bundles {\n\t\t\tfor _, item := range bundle.Items {\n\t\t\t\tif !explorationReadable(item) {\n\t\t\t\t\tcontinue\n\t\t\t\t}\n\t\t\t\tlines := observationLines(item.Content)\n\t\t\t\tlines = lines[:min(len(lines), 1024)]\n\t\t\t\tfor count := 1; count < 3; count++ {\n\t\t\t\t\tbest := domain.InsightReadingCard{}\n\t\t\t\t\tfor start := 0; start < len(lines); start += 8 {\n\t\t\t\t\t\tif err := ctx.Err(); err != nil {\n\t\t\t\t\t\t\treturn nil, diagnostics, err\n\t\t\t\t\t\t}\n\t\t\t\t\t\tend := min(start+16, len(lines))\n\t\t\t\t\t\toverlap := false\n\t\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\t\tif used.Source.Repository == bundle.Repository.Owner+\"/\"+bundle.Repository.Repo && used.Source.Commit == bundle.Repository.Commit && used.Reference.Path == item.Path && start+1 <= used.Reference.EndLine && end >= used.Reference.StartLine {\n\t\t\t\t\t\t\t\toverlap = true\n\t\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif overlap {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\texcerpt := strings.Join(lines[start:end], \"\\n\")\n\t\t\t\t\t\tif strings.TrimSpace(excerpt) == \"\" || len(excerpt) > 2048 || excerpts[contentHash(excerpt)] {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard := domain.InsightReadingCard{Source: immutableRef(bundle.Repository), Kind: item.Kind, Origin: \"UNINTERPRETED_EXCERPT\", Reference: domain.LocatedInsightReference{InsightObservationReference: domain.InsightObservationReference{Path: item.Path, ContentHash: item.ContentHash, StartLine: start + 1, EndLine: end}, Excerpt: excerpt}, MatchedQuestionTerms: []string{}, FamiliarSubstringMatches: []string{}, SelectionReasons: []string{\"ADDITIONAL_FILE_PASSAGE\"}}\n\t\t\t\t\t\twords := map[string]bool{}\n\t\t\t\t\t\tfor _, word := range explorationWords(excerpt) {\n\t\t\t\t\t\t\twords[word] = true\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor word := range words {\n\t\t\t\t\t\t\tif utf8.RuneCountInString(word) >= 3 {\n\t\t\t\t\t\t\t\tcard.DistinctExcerptWords++\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, term := range terms {\n\t\t\t\t\t\t\tif words[term] {\n\t\t\t\t\t\t\t\tcard.MatchedQuestionTerms = append(card.MatchedQuestionTerms, term)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tfor _, familiar := range request.FamiliarApproaches {\n\t\t\t\t\t\t\tif strings.Contains(strings.ToLower(strings.Join(strings.Fields(excerpt), \" \")), strings.ToLower(familiar)) {\n\t\t\t\t\t\t\t\tcard.FamiliarSubstringMatches = append(card.FamiliarSubstringMatches, familiar)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t\tif best.ID != \"\" && !explorationScoreGreater([5]int{len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}, [5]int{len(best.MatchedQuestionTerms), -len(best.FamiliarSubstringMatches), best.DistinctExcerptWords}) {\n\t\t\t\t\t\t\tcontinue\n\t\t\t\t\t\t}\n\t\t\t\t\t\tcard.ID = \"card_\" + insightHash(struct {\n\t\t\t\t\t\t\tSource    domain.ImmutableCandidateRef\n\t\t\t\t\t\t\tKind      domain.EvidenceKind\n\t\t\t\t\t\t\tReference domain.LocatedInsightReference\n\t\t\t\t\t\t}{card.Source, card.Kind, card.Reference})\n\t\t\t\t\t\tbest = card\n\t\t\t\t\t}\n\t\t\t\t\tif best.ID == \"\" {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\t// Additional windows only expand files already represented in the first pass.\n\t\t\t\t\trepresented := false\n\t\t\t\t\tfor _, used := range out {\n\t\t\t\t\t\tif used.Source == best.Source && used.Reference.Path == item.Path {\n\t\t\t\t\t\t\trepresented = true\n\t\t\t\t\t\t\tbreak\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\tif !represented {\n\t\t\t\t\t\tbreak\n\t\t\t\t\t}\n\t\t\t\t\tout = append(out, best)\n\t\t\t\t\texcerpts[contentHash(best.Reference.Excerpt)] = true\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tif len(out) > request.MaxPassages {\n\t\t\tdiagnostics.SelectionLimited = true\n\t\t\tout = out[:request.MaxPassages]\n\t\t}\n\t}\n"
+        },
+        {
+          "start": 116,
+          "end": 116,
+          "text": "\tdiagnostics.SelectionLimited = len(unique) > request.MaxPassages\n"
+        },
+        {
+          "start": 140,
+          "end": 140,
+          "text": "\t\t\tbreak\n"
+        },
+        {
+          "start": 61,
+          "end": 61,
+          "text": "\t\t\t\t\tleft++\n"
+        },
+        {
+          "start": 50,
+          "end": 50,
+          "text": "\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 64,
+          "end": 64,
+          "text": "\t\t\t\t\tright--\n"
+        },
+        {
+          "start": 126,
+          "end": 126,
+          "text": "\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 67,
+          "end": 67,
+          "text": "\t\t\t\t\tcontinue\n"
+        },
+        {
+          "start": 141,
+          "end": 156,
+          "text": "\t\t}\n\t\tcard := candidates[bestIndex]\n\t\tif bestScore[0] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_REPOSITORY\")\n\t\t}\n\t\tif bestScore[1] > 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NEW_EVIDENCE_KIND\")\n\t\t}\n\t\tif len(card.MatchedQuestionTerms) == 0 {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"NO_QUESTION_TERM_MATCH\")\n\t\t} else {\n\t\t\tcard.SelectionReasons = append(card.SelectionReasons, \"LITERAL_QUESTION_TERM_MATCH\")\n\t\t}\n\t\trepositories[strings.ToLower(card.Source.Repository)], kinds[card.Kind], excerpts[contentHash(card.Reference.Excerpt)] = true, true, true\n\t\tout = append(out, card)\n\t}\n"
+        },
+        {
+          "start": 127,
+          "end": 139,
+          "text": "\t\t\t}\n\t\t\tscore := [5]int{0, 0, len(card.MatchedQuestionTerms), -len(card.FamiliarSubstringMatches), card.DistinctExcerptWords}\n\t\t\tif !repositories[strings.ToLower(card.Source.Repository)] {\n\t\t\t\tscore[0] = 1\n\t\t\t}\n\t\t\tif !kinds[card.Kind] {\n\t\t\t\tscore[1] = 1\n\t\t\t}\n\t\t\tif bestIndex < 0 || explorationScoreGreater(score, bestScore) {\n\t\t\t\tbestIndex, bestScore = i, score\n\t\t\t}\n\t\t}\n\t\tif bestIndex < 0 {\n"
+        },
+        {
+          "start": 117,
+          "end": 125,
+          "text": "\tout := []domain.InsightReadingCard{}\n\trepositories, kinds, excerpts := map[string]bool{}, map[domain.EvidenceKind]bool{}, map[string]bool{}\n\tfor len(out) < request.MaxPassages {\n\t\tif err := ctx.Err(); err != nil {\n\t\t\treturn nil, diagnostics, err\n\t\t}\n\t\tbestIndex, bestScore := -1, [5]int{}\n\t\tfor i, card := range candidates {\n\t\t\tif excerpts[contentHash(card.Reference.Excerpt)] {\n"
+        },
+        {
+          "start": 65,
+          "end": 66,
+          "text": "\t\t\t\t}\n\t\t\t\tif left == right {\n"
+        }
+      ],
+      "omitted": [
+        {
+          "start": 37,
+          "end": 49
+        },
+        {
+          "start": 51,
+          "end": 60
+        },
+        {
+          "start": 62,
+          "end": 63
+        },
+        {
+          "start": 68,
+          "end": 115
+        },
+        {
+          "start": 240,
+          "end": 242
+        }
+      ],
+      "additional_budget": 2048,
+      "additional_bytes": 1444,
+      "remaining_additional_bytes": 604,
+      "cumulative_bytes": 4947,
+      "source_bytes_examined_this_round": 9757,
+      "coverage_before": [
+        false,
+        true,
+        true
+      ],
+      "coverage_after": [
+        true,
+        true,
+        true
+      ],
+      "all_required_lines_covered": true
+    }
+  ],
+  "limitation": "Known guided case; no autonomous gap detection or semantic sufficiency claim. Coverage uses union of lines in one snapshot, unlike the previous single-card interval metric."
+}

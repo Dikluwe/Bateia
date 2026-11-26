@@ -1,0 +1,75 @@
+{
+  "entrypoint": "make verify",
+  "checks": {
+    "lint": {
+      "command": [
+        "/usr/bin/python3",
+        "lab/ferramentas/crystalline-lint/run.py",
+        "--fail-on",
+        "warning",
+        "."
+      ],
+      "exit_code": 0
+    },
+    "architecture": {
+      "command": [
+        "go",
+        "test",
+        "-v",
+        "./lab/bancada/arquitetura/0129/boundaries",
+        "./lab/bancada/arquitetura/0131/contracts",
+        "./lab/bancada/arquitetura/0145"
+      ],
+      "exit_code": 0
+    },
+    "test": {
+      "command": [
+        "go",
+        "test",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "vet": {
+      "command": [
+        "go",
+        "vet",
+        "./..."
+      ],
+      "exit_code": 0
+    },
+    "build": {
+      "command": [
+        "go",
+        "build",
+        "-o",
+        "/tmp/bateia-pending-verification/bateia",
+        "./04_wiring"
+      ],
+      "exit_code": 0
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0
+    }
+  },
+  "log_sha256": {
+    "lint.log": "508bca4b05e4f00173b17a991bfdb1210ebde25308a46446e53760e020b6b4c4",
+    "architecture.log": "ad3ec12c430b9e6a3caf798348c27899acd9ab791fb233ec153ef2d8400f1c26",
+    "test.log": "1a49b5f3a67b51b061a2a49b7a2a08f8e5e685fc2fc6ad03290f8acba6c74a84",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "diff.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "loopback_permission": true,
+  "root_go_cache": "normal",
+  "focused_tests": "5 top-level existing tests, -count=1; see focused-tests.json",
+  "pilot_controls_passed": 36,
+  "measured_outputs_validated": 2,
+  "sealed_modules_reexecuted": false,
+  "limits": "Technical and bounded behavioral checks do not establish general semantic sufficiency or product utility."
+}

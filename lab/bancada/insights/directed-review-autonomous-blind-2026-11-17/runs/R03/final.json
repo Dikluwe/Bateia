@@ -1,0 +1,11 @@
+{
+  "answer": "1. Pending entries with leads are sorted by eligibility, optional distance, fewer attempts, earlier generation, known reference order, then ID. Eligibility accepts either reader; admission specifically uses FollowReader for GitHub. Skipped entries still occupy followup slots, but consume no read attempt. [E1,E2]\n\n2. At 16 followups, processing breaks with FOLLOWUP_PLAN_LIMITED. Otherwise cancellation, unselected source, unavailable reader, FollowLinks exhaustion, eight documents, or 128 KiB prevent admission. These generally append statuses and continue. Admitted reads receive AttemptTimeout; observed cancellation/deadline clears their bundle and sets CANCELLED/TIMED_OUT. Timeout-construction errors return immediately. [E1]\n\n3. Existing bundles/site contexts seed document/byte totals. Attempts increment before collection, including failures/timeouts. Only retained bundles add receipt bytes and one document. Over-limit bundles are discarded and receipt bytes zeroed; failed/time-out receipts can retain bytes without charging accumulated content. Missing bundles set failed=true; skips do not. Memory attempts/status update, subject to capacity rollback. [E1,E4,E6]\n\n4. Observation: retained bundles mark memory EXAMINED and record provenance; context preparation creates cards. Interpretation: operational completion alone does not establish usefulness. Reader, timeout-helper and passage-policy internals remain unseen; no experimental effects were verified. [E3,E6]\n\nStopped with local control flow covered; helper semantics remain unknown.",
+  "stop_reason": "Delivered queue, sorting, context and memory observations cover all facets; remaining helper semantics are explicitly bounded.",
+  "remaining_unknowns": "collectInsightSiteReadme, ExecutionTimeout and prepareInsightSiteContexts internals, useful-evidence assessment and runtime behavior were not delivered or experimentally tested.",
+  "local_sufficient": true,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "51f42750a7de9417bb07a1b497094919f533485254e82aea0f464c2f6eff40c7",
+  "context_id": "dctx_94e217a852473990c267ae2cd107ae2d7be09b311f5ff9491e5c7d61311ae64a",
+  "calls": 2,
+  "new_bytes": 7322
+}

@@ -1,0 +1,1617 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bateia:directed-context-offline:v1",
+  "title": "PROPOSTA - aprofundamento dirigido offline v1",
+  "description": "Declarative shape only. Byte limits, hashes, chain, scopes and counters require the normative Markdown contract. No runtime implementation.",
+  "x-maxInputBytes": 4194304,
+  "x-maxJsonDepth": 64,
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/report"
+    }
+  ],
+  "$defs": {
+    "repository": {
+      "type": "object",
+      "properties": {
+        "owner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "x-maxUtf8Bytes": 100
+        },
+        "repo": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "x-maxUtf8Bytes": 100
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "owner",
+        "repo",
+        "commit"
+      ],
+      "additionalProperties": false
+    },
+    "file": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "content": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 262144,
+          "x-maxUtf8Bytes": 262144
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "path",
+        "content",
+        "content_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "repository": {
+          "$ref": "#/$defs/repository"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        }
+      },
+      "required": [
+        "repository",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "manifest_item": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 262144
+        }
+      },
+      "required": [
+        "path",
+        "content_sha256",
+        "size_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "intent": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "x-maxUtf8Bytes": 1000
+        },
+        "focus_question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "x-maxUtf8Bytes": 1000
+        },
+        "gap": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "x-maxUtf8Bytes": 1500
+        },
+        "completion_condition": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "x-maxUtf8Bytes": 1500
+        }
+      },
+      "required": [
+        "question",
+        "focus_question",
+        "gap",
+        "completion_condition"
+      ],
+      "additionalProperties": false
+    },
+    "session_limits": {
+      "type": "object",
+      "properties": {
+        "total_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "total_excerpts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        },
+        "total_scopes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        }
+      },
+      "required": [
+        "total_bytes",
+        "total_excerpts",
+        "total_scopes",
+        "rounds"
+      ],
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "additional_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32768
+        },
+        "new_excerpts": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "parse_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1048576
+        },
+        "ast_nodes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "additional_bytes",
+        "new_excerpts",
+        "parse_bytes",
+        "ast_nodes"
+      ],
+      "additionalProperties": false
+    },
+    "range": {
+      "type": "object",
+      "properties": {
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        }
+      },
+      "required": [
+        "start_line",
+        "end_line"
+      ],
+      "additionalProperties": false
+    },
+    "file_target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "file"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "symbol_target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "symbol"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "x-maxUtf8Bytes": 128
+        },
+        "receiver": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "x-maxUtf8Bytes": 128
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "path",
+        "name",
+        "receiver"
+      ],
+      "additionalProperties": false
+    },
+    "range_target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "range"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        }
+      },
+      "required": [
+        "kind",
+        "path",
+        "start_line",
+        "end_line"
+      ],
+      "additionalProperties": false
+    },
+    "scope_target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "scope"
+        },
+        "scope_id": {
+          "type": "string",
+          "pattern": "^dscope_[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "kind",
+        "scope_id"
+      ],
+      "additionalProperties": false
+    },
+    "relative_target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "relative"
+        },
+        "scope_id": {
+          "type": "string",
+          "pattern": "^dscope_[0-9a-f]{64}$"
+        },
+        "anchor_excerpt_id": {
+          "type": "string",
+          "pattern": "^dex_[0-9a-f]{64}$"
+        },
+        "anchor_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "anchor_line": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 262144
+            }
+          ]
+        },
+        "side": {
+          "enum": [
+            "before",
+            "after"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "scope_id",
+        "anchor_excerpt_id",
+        "anchor_text",
+        "anchor_line",
+        "side"
+      ],
+      "additionalProperties": false
+    },
+    "new_target": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/file_target"
+        },
+        {
+          "$ref": "#/$defs/symbol_target"
+        },
+        {
+          "$ref": "#/$defs/range_target"
+        }
+      ]
+    },
+    "read_target": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/scope_target"
+        },
+        {
+          "$ref": "#/$defs/range_target"
+        },
+        {
+          "$ref": "#/$defs/relative_target"
+        }
+      ]
+    },
+    "target": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/file_target"
+        },
+        {
+          "$ref": "#/$defs/symbol_target"
+        },
+        {
+          "$ref": "#/$defs/range_target"
+        },
+        {
+          "$ref": "#/$defs/scope_target"
+        },
+        {
+          "$ref": "#/$defs/relative_target"
+        }
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^dscope_[0-9a-f]{64}$"
+        },
+        "kind": {
+          "enum": [
+            "FILE",
+            "SYMBOL",
+            "RANGE"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "x-maxUtf8Bytes": 128
+            }
+          ]
+        },
+        "receiver": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "x-maxUtf8Bytes": 128
+            }
+          ]
+        },
+        "method": {
+          "enum": [
+            "FILE_LINES",
+            "GO_AST",
+            "EXPLICIT_RANGE",
+            "SUPPLIED_RANGE"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "path",
+        "content_sha256",
+        "start_line",
+        "end_line",
+        "name",
+        "receiver",
+        "method"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "SYMBOL"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "method": {
+                "const": "GO_AST"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "FILE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "name": {
+                "type": "null"
+              },
+              "receiver": {
+                "type": "null"
+              },
+              "method": {
+                "const": "FILE_LINES"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "RANGE"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "name": {
+                "type": "null"
+              },
+              "receiver": {
+                "type": "null"
+              },
+              "method": {
+                "enum": [
+                  "EXPLICIT_RANGE",
+                  "SUPPLIED_RANGE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "excerpt": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^dex_[0-9a-f]{64}$"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536,
+          "x-maxUtf8Bytes": 65536
+        },
+        "origin_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "x-maxUtf8Bytes": 128
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "content_sha256",
+        "start_line",
+        "end_line",
+        "text",
+        "origin_id"
+      ],
+      "additionalProperties": false
+    },
+    "seed_scope_input": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        }
+      },
+      "required": [
+        "path",
+        "start_line",
+        "end_line"
+      ],
+      "additionalProperties": false
+    },
+    "seed_excerpt_input": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "content_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536,
+          "x-maxUtf8Bytes": 65536
+        },
+        "origin_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "x-maxUtf8Bytes": 128
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "content_sha256",
+        "start_line",
+        "end_line",
+        "text",
+        "origin_id"
+      ],
+      "additionalProperties": false
+    },
+    "origin": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "x-maxUtf8Bytes": 120
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "x-maxUtf8Bytes": 256
+        }
+      },
+      "required": [
+        "label",
+        "reference"
+      ],
+      "additionalProperties": false
+    },
+    "seed_input": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/seed_scope_input"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "excerpts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/seed_excerpt_input"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "origin",
+        "scopes",
+        "excerpts"
+      ],
+      "additionalProperties": false
+    },
+    "seed": {
+      "type": "object",
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/origin"
+        },
+        "scopes": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/scope"
+              },
+              {
+                "properties": {
+                  "kind": {
+                    "const": "RANGE"
+                  },
+                  "method": {
+                    "const": "SUPPLIED_RANGE"
+                  },
+                  "name": {
+                    "type": "null"
+                  },
+                  "receiver": {
+                    "type": "null"
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "excerpts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/excerpt"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "origin",
+        "scopes",
+        "excerpts"
+      ],
+      "additionalProperties": false
+    },
+    "unit_hint": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-maxUtf8Bytes": 512
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "x-maxUtf8Bytes": 128
+            }
+          ]
+        },
+        "receiver": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "x-maxUtf8Bytes": 128
+            }
+          ]
+        },
+        "method": {
+          "enum": [
+            "GO_AST",
+            "FILE_LINES",
+            "EXPLICIT_RANGE",
+            "RETAINED_ANCHOR"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "start_line",
+        "end_line",
+        "name",
+        "receiver",
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "target_result": {
+      "type": "object",
+      "properties": {
+        "target_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL",
+            "ALREADY_COVERED",
+            "NOT_FOUND",
+            "AMBIGUOUS",
+            "UNSUPPORTED_LANGUAGE",
+            "PARSE_ERROR",
+            "SOURCE_NOT_PROVIDED",
+            "SCOPE_EXTENSION_REQUIRED",
+            "WORK_LIMIT",
+            "NOT_ATTEMPTED",
+            "EMPTY_FILE"
+          ]
+        },
+        "scope_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^dscope_[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "excerpt_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^dex_[0-9a-f]{64}$"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/unit_hint"
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "candidates_truncated": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            "TARGETS_PROCESSED",
+            "NO_NEW_CONTENT",
+            "ADDITIONAL_BYTE_LIMIT",
+            "ADDITIONAL_EXCERPT_LIMIT",
+            "SESSION_BYTE_LIMIT",
+            "SESSION_EXCERPT_LIMIT",
+            "SESSION_SCOPE_LIMIT",
+            "SESSION_ROUND_LIMIT",
+            "CONTEXT_SIZE_LIMIT",
+            "PARSE_BYTE_LIMIT",
+            "AST_NODE_LIMIT",
+            "TARGET_UNAVAILABLE"
+          ]
+        }
+      },
+      "required": [
+        "target_index",
+        "status",
+        "scope_id",
+        "excerpt_ids",
+        "candidates",
+        "candidates_truncated",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "usage": {
+      "type": "object",
+      "properties": {
+        "new_excerpt_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32768
+        },
+        "total_excerpt_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "new_excerpts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "total_excerpts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "new_scopes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "total_scopes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        }
+      },
+      "required": [
+        "new_excerpt_bytes",
+        "total_excerpt_bytes",
+        "new_excerpts",
+        "total_excerpts",
+        "new_scopes",
+        "total_scopes"
+      ],
+      "additionalProperties": false
+    },
+    "costs": {
+      "type": "object",
+      "properties": {
+        "new_excerpt_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32768
+        },
+        "total_excerpt_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65536
+        },
+        "new_excerpts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "total_excerpts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "new_scopes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "total_scopes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "source_bytes_validated": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "parse_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1048576
+        },
+        "ast_nodes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "new_excerpt_bytes",
+        "total_excerpt_bytes",
+        "new_excerpts",
+        "total_excerpts",
+        "new_scopes",
+        "total_scopes",
+        "source_bytes_validated",
+        "parse_bytes",
+        "ast_nodes"
+      ],
+      "additionalProperties": false
+    },
+    "header": {
+      "type": "object",
+      "properties": {
+        "policy_id": {
+          "const": "offline-go-whole-gaps-v1"
+        },
+        "repository": {
+          "$ref": "#/$defs/repository"
+        },
+        "source_manifest": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/manifest_item"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "source_id": {
+          "type": "string",
+          "pattern": "^dsource_[0-9a-f]{64}$"
+        },
+        "root_question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "x-maxUtf8Bytes": 1000
+        },
+        "session_limits": {
+          "$ref": "#/$defs/session_limits"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/seed"
+            }
+          ]
+        }
+      },
+      "required": [
+        "policy_id",
+        "repository",
+        "source_manifest",
+        "source_id",
+        "root_question",
+        "session_limits",
+        "seed"
+      ],
+      "additionalProperties": false
+    },
+    "round": {
+      "type": "object",
+      "properties": {
+        "index": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "parent_context_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^dctx_[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "operation": {
+          "enum": [
+            "start",
+            "read",
+            "extend"
+          ]
+        },
+        "intent": {
+          "$ref": "#/$defs/intent"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        },
+        "scopes_added": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/scope"
+              },
+              {
+                "properties": {
+                  "method": {
+                    "enum": [
+                      "GO_AST",
+                      "FILE_LINES",
+                      "EXPLICIT_RANGE"
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "excerpts_added": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/excerpt"
+              },
+              {
+                "properties": {
+                  "origin_id": {
+                    "type": "null"
+                  }
+                }
+              }
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 16
+        },
+        "usage": {
+          "$ref": "#/$defs/usage"
+        },
+        "target_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target_result"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "execution_state": {
+          "enum": [
+            "COMPLETED",
+            "PARTIAL",
+            "NO_NEW_CONTEXT",
+            "LIMIT_REACHED"
+          ]
+        },
+        "stop_reason": {
+          "enum": [
+            "TARGETS_PROCESSED",
+            "NO_NEW_CONTENT",
+            "ADDITIONAL_BYTE_LIMIT",
+            "ADDITIONAL_EXCERPT_LIMIT",
+            "SESSION_BYTE_LIMIT",
+            "SESSION_EXCERPT_LIMIT",
+            "SESSION_SCOPE_LIMIT",
+            "SESSION_ROUND_LIMIT",
+            "CONTEXT_SIZE_LIMIT",
+            "PARSE_BYTE_LIMIT",
+            "AST_NODE_LIMIT",
+            "TARGET_UNAVAILABLE"
+          ]
+        }
+      },
+      "required": [
+        "index",
+        "parent_context_id",
+        "request_sha256",
+        "operation",
+        "intent",
+        "targets",
+        "budget",
+        "scopes_added",
+        "excerpts_added",
+        "usage",
+        "target_results",
+        "execution_state",
+        "stop_reason"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "enum": [
+                  "start",
+                  "extend"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "targets": {
+                "items": {
+                  "$ref": "#/$defs/new_target"
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "targets": {
+                "items": {
+                  "$ref": "#/$defs/read_target"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "insight-directed-context-v1"
+        },
+        "header": {
+          "$ref": "#/$defs/header"
+        },
+        "rounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/round"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^dctx_[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "schema_version",
+        "header",
+        "rounds",
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "request": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "insight-directed-request-v1"
+        },
+        "policy_id": {
+          "const": "offline-go-whole-gaps-v1"
+        },
+        "operation": {
+          "enum": [
+            "start",
+            "read",
+            "extend"
+          ]
+        },
+        "intent": {
+          "$ref": "#/$defs/intent"
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/seed_input"
+            }
+          ]
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/context"
+            }
+          ]
+        },
+        "session_limits": {
+          "$ref": "#/$defs/session_limits"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        }
+      },
+      "required": [
+        "schema_version",
+        "policy_id",
+        "operation",
+        "intent",
+        "source",
+        "seed",
+        "previous",
+        "session_limits",
+        "targets",
+        "budget"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "start"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "previous": {
+                "type": "null"
+              },
+              "targets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/new_target"
+                },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "previous": {
+                "$ref": "#/$defs/context"
+              },
+              "seed": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "extend"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/new_target"
+                },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operation": {
+                "const": "read"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "targets": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/read_target"
+                },
+                "minItems": 1,
+                "maxItems": 8
+              }
+            }
+          }
+        }
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "scope_id": {
+          "type": "string",
+          "pattern": "^dscope_[0-9a-f]{64}$"
+        },
+        "state": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL"
+          ]
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/range"
+          },
+          "minItems": 0,
+          "maxItems": 129
+        }
+      },
+      "required": [
+        "scope_id",
+        "state",
+        "missing"
+      ],
+      "additionalProperties": false
+    },
+    "report": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "insight-directed-report-v1"
+        },
+        "request_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "previous_context_id": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^dctx_[0-9a-f]{64}$"
+            }
+          ]
+        },
+        "round_index": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 16
+            }
+          ]
+        },
+        "execution_state": {
+          "enum": [
+            "COMPLETED",
+            "PARTIAL",
+            "NO_NEW_CONTEXT",
+            "LIMIT_REACHED"
+          ]
+        },
+        "stop_reason": {
+          "enum": [
+            "TARGETS_PROCESSED",
+            "NO_NEW_CONTENT",
+            "ADDITIONAL_BYTE_LIMIT",
+            "ADDITIONAL_EXCERPT_LIMIT",
+            "SESSION_BYTE_LIMIT",
+            "SESSION_EXCERPT_LIMIT",
+            "SESSION_SCOPE_LIMIT",
+            "SESSION_ROUND_LIMIT",
+            "CONTEXT_SIZE_LIMIT",
+            "PARSE_BYTE_LIMIT",
+            "AST_NODE_LIMIT",
+            "TARGET_UNAVAILABLE"
+          ]
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "scope_coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        },
+        "target_results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target_result"
+          },
+          "minItems": 0,
+          "maxItems": 8
+        },
+        "costs": {
+          "$ref": "#/$defs/costs"
+        },
+        "semantic_state": {
+          "const": "NOT_ASSESSED"
+        },
+        "effect_state": {
+          "const": "UNVERIFIED"
+        }
+      },
+      "required": [
+        "schema_version",
+        "request_sha256",
+        "previous_context_id",
+        "round_index",
+        "execution_state",
+        "stop_reason",
+        "context",
+        "scope_coverage",
+        "target_results",
+        "costs",
+        "semantic_state",
+        "effect_state"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

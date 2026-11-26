@@ -1,0 +1,65 @@
+{
+  "case": "fast-cache",
+  "question": "Does FastCacheStore expire values automatically, and what does PurgeOld actually remove?",
+  "facets": [
+    "Age checks performed during Get",
+    "Criterion and boundary used by PurgeOld",
+    "Handling of malformed or missing metadata during purge",
+    "What this proves about automatic expiry or memory guarantees"
+  ],
+  "initial_context_id": "dctx_ec7dee1ed8876835f51ed5674b1acf002967c2b36d20de09b9c936ba50611644",
+  "context_id": "dctx_3ab9c1accf1dcad4164f3f8077384a4c1fe2a82116f53e6dd1b0b82b6809755b",
+  "budget": {
+    "calls_used_per_arm": 2,
+    "max_calls_per_arm": 2,
+    "new_bytes_per_arm": 387,
+    "max_new_bytes_per_arm": 4096
+  },
+  "excerpts": [
+    {
+      "id": "dex_9c5843507e21a3a59f3e7a29b32b80e29b74eab1069bdb5873491233dcaf6dac",
+      "path": "03_infra/cache/fast_cache.go",
+      "content_sha256": "f4bb6da2211f1c7648c1b688c7349e5b666fd826e43d68a53df74ce61546c9e0",
+      "start_line": 1,
+      "end_line": 6,
+      "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/03_infra/cache/fast_cache.md\n * @layer L3\n * @updated 2026-08-08\n */\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_87b956f9acf3d314d142c95fb30f8db44022b95537189a3d43050e2a0f20a4f6",
+      "path": "03_infra/cache/fast_cache.go",
+      "content_sha256": "f4bb6da2211f1c7648c1b688c7349e5b666fd826e43d68a53df74ce61546c9e0",
+      "start_line": 40,
+      "end_line": 51,
+      "text": "func (s *FastCacheStore) Get(ref domain.CommitRef, key string) ([]byte, bool, error) {\n\ts.mu.RLock()\n\tdefer s.mu.RUnlock()\n\tfullKey := ref.Key() + \":\" + key\n\tdata, ok := s.items[fullKey]\n\tif !ok {\n\t\treturn nil, false, nil\n\t}\n\tbuf := make([]byte, len(data))\n\tcopy(buf, data)\n\treturn buf, true, nil\n}\n",
+      "origin_id": null
+    },
+    {
+      "id": "dex_44ab914da28ca5ed5cbeb9d21d99ce337bc3d2c323b0fe71778868f12c18cf31",
+      "path": "03_infra/cache/fast_cache.go",
+      "content_sha256": "f4bb6da2211f1c7648c1b688c7349e5b666fd826e43d68a53df74ce61546c9e0",
+      "start_line": 83,
+      "end_line": 85,
+      "text": "func (s *FastCacheStore) PurgeOld(maxAge time.Duration) (int, error) {\n\treturn 0, nil\n}\n",
+      "origin_id": null
+    }
+  ],
+  "coverage": [
+    {
+      "scope_id": "dscope_6ce1c5ed59562087ecd90d8d7afbe6aa1b7123ddfa638c7c9d7dbbebe2b6dea4",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_dd8a4ada117a97a0d55fb65f4bad43832d3a0fad024d8e66bc5d3a6deb7d72d9",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_3c56ddbd888e635149b08e698e21e16e763c5a59218e26dd3168b74f5f5af4c5",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ],
+  "notes": "Only these excerpts and locators may support the conclusions; raw request source is not delivered evidence."
+}

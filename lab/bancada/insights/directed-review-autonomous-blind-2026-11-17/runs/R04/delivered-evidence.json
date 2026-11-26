@@ -1,0 +1,96 @@
+{
+  "excerpts": [
+    {
+      "id": "dex_29a0ef58447d0213d1ef7d57fd5c47fb188cff8aea4beb458ed0b0b4884d5551",
+      "path": "01_core/usecase/insight_followups.go",
+      "content_sha256": "6957da76c023b159a90e74e78daf00156cc7f9451786c1eede2d8c406f320628",
+      "start_line": 1,
+      "end_line": 6,
+      "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_followups.md\n * @layer L1\n * @updated 2026-10-29\n */\n",
+      "origin_id": null,
+      "ref": "E0"
+    },
+    {
+      "id": "dex_e99ef3746ce8129c78a5aba8ea2008cd341ccad419d92d9b4f8b4222d8046236",
+      "path": "01_core/usecase/insight_followups.go",
+      "content_sha256": "6957da76c023b159a90e74e78daf00156cc7f9451786c1eede2d8c406f320628",
+      "start_line": 7,
+      "end_line": 111,
+      "text": "package usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"context\"\n\t\"errors\"\n)\n\nfunc runInsightFollowups(ctx context.Context, report *domain.InsightSiteReport, bindings map[string]domain.InsightSiteBinding) (bool, error) {\n\torder := rememberInsightReferenceLeads(report)\n\tpending := []domain.InsightMemoryEntry{}\n\tfor _, entry := range report.ExplorationMemory.Entries {\n\t\tif entry.State == \"PENDING\" && entry.Lead != nil {\n\t\t\tpending = append(pending, entry)\n\t\t}\n\t}\n\treturn runInsightFollowupQueue(ctx, report, bindings, pending, order)\n}\n\nfunc runInsightFollowupQueue(ctx context.Context, report *domain.InsightSiteReport, bindings map[string]domain.InsightSiteBinding, pending []domain.InsightMemoryEntry, order map[string]int, priorities ...map[string]int) (bool, error) {\n\tvar distances map[string]int\n\tif len(priorities) > 0 {\n\t\tdistances = priorities[0]\n\t}\n\tsortInsightFollowupQueue(report, bindings, pending, order, distances)\n\tselected := map[string]bool{}\n\tfor _, source := range report.Plan.Sources {\n\t\tselected[source.ID] = true\n\t}\n\tbytes, documents := 0, 0\n\tfor _, b := range report.Bundles {\n\t\tbytes += int(b.BytesRead)\n\t\tdocuments++\n\t}\n\tfor _, s := range report.SiteContexts {\n\t\tbytes += int(s.Bundle.BytesRead)\n\t\tdocuments++\n\t}\n\tfailed, attempts := false, 0\n\tfor _, entry := range pending {\n\t\tif len(report.Followups) >= 16 {\n\t\t\treport.Gaps = append(report.Gaps, \"FOLLOWUP_PLAN_LIMITED\")\n\t\t\tbreak\n\t\t}\n\t\tfollow := domain.InsightFollowup{EntryID: entry.ID, Identity: entry.Identity, Status: \"FOLLOWUP_BUDGET\", Cards: []domain.InsightReadingCard{}}\n\t\tif entry.Lead != nil {\n\t\t\tfollow.LeadID = entry.Lead.ID\n\t\t}\n\t\treader := bindings[entry.Identity.ConnectorID].RepositoryReader\n\t\tif entry.Identity.ConnectorID == domain.ConnectorGitHubCatalog {\n\t\t\treader = bindings[entry.Identity.ConnectorID].FollowReader\n\t\t}\n\t\tswitch {\n\t\tcase ctx.Err() != nil:\n\t\t\tfollow.Status = \"NOT_STARTED\"\n\t\tcase !selected[entry.Identity.ConnectorID]:\n\t\t\tfollow.Status = \"SOURCE_NOT_SELECTED\"\n\t\tcase reader == nil:\n\t\t\tfollow.Status = \"READER_UNAVAILABLE\"\n\t\tcase attempts >= *report.Plan.Request.FollowLinks:\n\t\tcase documents >= 8:\n\t\t\tfollow.Status = \"DOCUMENT_BUDGET\"\n\t\tcase bytes >= 128<<10:\n\t\t\tfollow.Status = \"CONTENT_BUDGET\"\n\t\tdefault:\n\t\t\toperation, stop, err := domain.ExecutionTimeout(ctx, report.Plan.Request.Discovery.AttemptTimeout)\n\t\t\tif err != nil {\n\t\t\t\treturn failed, err\n\t\t\t}\n\t\t\tattempts++\n\t\t\tcandidate := domain.InsightSiteCandidate{ID: entry.ID, Product: domain.ProductCandidate{Identity: entry.Identity}}\n\t\t\treceipt, bundle := collectInsightSiteReadme(operation, candidate, reader)\n\t\t\toperationErr := operation.Err()\n\t\t\tstop()\n\t\t\tif operationErr != nil {\n\t\t\t\tbundle = nil\n\t\t\t\treceipt.Status = \"CANCELLED\"\n\t\t\t\tif errors.Is(operationErr, context.DeadlineExceeded) {\n\t\t\t\t\treceipt.Status = \"TIMED_OUT\"\n\t\t\t\t}\n\t\t\t}\n\t\t\tif bundle != nil && bytes+receipt.Bytes > 128<<10 {\n\t\t\t\treceipt.Status = \"CONTENT_BUDGET\"\n\t\t\t\treceipt.Bytes = 0\n\t\t\t\tbundle = nil\n\t\t\t}\n\t\t\tfollow.Status, follow.Receipt = receipt.Status, &receipt\n\t\t\tfollow.Bundle = bundle\n\t\t\trecordInsightMemoryObservation(report, entry.Identity, receipt.Status, bundle)\n\t\t\tif bundle != nil {\n\t\t\t\tbytes += receipt.Bytes\n\t\t\t\tdocuments++\n\t\t\t} else {\n\t\t\t\tfailed = true\n\t\t\t}\n\t\t}\n\t\treport.Followups = append(report.Followups, follow)\n\t}\n\tif err := prepareInsightFollowupContext(report); err != nil {\n\t\treturn failed, err\n\t}\n\tmemory := sealInsightMemory(*report.ExplorationMemory)\n\treport.ExplorationMemory = &memory\n\treturn failed, nil\n}\n",
+      "origin_id": null,
+      "ref": "E1"
+    },
+    {
+      "id": "dex_0eae2de93300cdb7f5900d32390f28aaa9b6e787ecb7a613f21b24f522dfbe59",
+      "path": "01_core/usecase/insight_followup_selection.go",
+      "content_sha256": "6199f52d51e4338560c8b0d2a01012658b2ff937cf35b69de4f339e1f8b11691",
+      "start_line": 1,
+      "end_line": 47,
+      "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_followup_selection.md\n * @layer L1\n * @updated 2026-10-29\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"sort\"\n)\n\nfunc sortInsightFollowupQueue(report *domain.InsightSiteReport, bindings map[string]domain.InsightSiteBinding, pending []domain.InsightMemoryEntry, order, distances map[string]int) {\n\tselected := map[string]bool{}\n\tfor _, source := range report.Plan.Sources {\n\t\tselected[source.ID] = true\n\t}\n\teligible := func(entry domain.InsightMemoryEntry) bool {\n\t\tb := bindings[entry.Identity.ConnectorID]\n\t\treturn selected[entry.Identity.ConnectorID] && (b.RepositoryReader != nil || b.FollowReader != nil)\n\t}\n\tsort.Slice(pending, func(i, j int) bool {\n\t\ta, b := pending[i], pending[j]\n\t\tif eligible(a) != eligible(b) {\n\t\t\treturn eligible(a)\n\t\t}\n\t\tif distances != nil && distances[a.ID] != distances[b.ID] {\n\t\t\treturn distances[a.ID] < distances[b.ID]\n\t\t}\n\t\tif a.ReadAttempts != b.ReadAttempts {\n\t\t\treturn a.ReadAttempts < b.ReadAttempts\n\t\t}\n\t\tif a.FirstGeneration != b.FirstGeneration {\n\t\t\treturn a.FirstGeneration < b.FirstGeneration\n\t\t}\n\t\tai, aok := order[insightMemoryKey(a.Identity)]\n\t\tbi, bok := order[insightMemoryKey(b.Identity)]\n\t\tif aok != bok {\n\t\t\treturn aok\n\t\t}\n\t\tif aok && ai != bi {\n\t\t\treturn ai < bi\n\t\t}\n\t\treturn a.ID < b.ID\n\t})\n}\n",
+      "origin_id": null,
+      "ref": "E2"
+    },
+    {
+      "id": "dex_86dda468b43f5e8aa3004226b40ae6d85e36cf782c3c034ee00831cf00e178c1",
+      "path": "01_core/usecase/insight_followup_context.go",
+      "content_sha256": "b02b3cde566ccea75ece8d40d86b9975aab7be408f25e6b70074584f8f9f4188",
+      "start_line": 1,
+      "end_line": 43,
+      "text": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/insight_followup_context.md\n * @layer L1\n * @updated 2026-10-29\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n)\n\nfunc prepareInsightFollowupContext(report *domain.InsightSiteReport) error {\n\t// Reuse the same per-origin passage policy, including GitLab namespaces.\n\tshadow := domain.InsightSiteReport{Plan: report.Plan, Exploration: report.Exploration, Gaps: []string{}}\n\toccupied := len(report.Exploration.Cards)\n\tfor _, s := range report.SiteContexts {\n\t\toccupied += len(s.Cards)\n\t}\n\tshadow.Exploration.Cards = make([]domain.InsightReadingCard, occupied)\n\tfor _, f := range report.Followups {\n\t\tif f.Bundle != nil {\n\t\t\tshadow.SiteContexts = append(shadow.SiteContexts, domain.InsightSiteContext{CandidateID: f.EntryID, Identity: f.Identity, Bundle: *f.Bundle})\n\t\t}\n\t}\n\tif err := prepareInsightSiteContexts(&shadow); err != nil {\n\t\treturn err\n\t}\n\tfor _, scoped := range shadow.SiteContexts {\n\t\tfor i := range report.Followups {\n\t\t\tf := &report.Followups[i]\n\t\t\tif f.EntryID == scoped.CandidateID {\n\t\t\t\tfor _, card := range scoped.Cards {\n\t\t\t\t\tcard.ID = \"followup_card_\" + insightHash(struct{ Entry, Card string }{f.EntryID, card.ID})\n\t\t\t\t\tf.Cards = append(f.Cards, card)\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n\treport.Gaps = append(report.Gaps, shadow.Gaps...)\n\n\treturn nil\n}\n",
+      "origin_id": null,
+      "ref": "E3"
+    },
+    {
+      "id": "dex_87007cded494523b9e61e59070ff95e0a3abb6916cb3bcc68f827be5f2223277",
+      "path": "01_core/usecase/insight_exploration_memory.go",
+      "content_sha256": "767c6091c04af169bcc4d1807137783862f89dcefd65b5c16f93ddfb5188f0ca",
+      "start_line": 217,
+      "end_line": 228,
+      "text": "func recordInsightMemoryObservation(report *domain.InsightSiteReport, identity domain.ProductIdentity, status string, bundle *domain.EvidenceBundle) {\n\tentry := insightMemoryFind(report.ExplorationMemory, identity)\n\tif entry == nil {\n\t\treturn\n\t}\n\told := *entry\n\tinsightMemoryObserve(entry, status, bundle)\n\tif !insightMemoryFits(report.ExplorationMemory) {\n\t\t*entry = old\n\t\tinsightMemoryCapacity(report)\n\t}\n}\n",
+      "origin_id": null,
+      "ref": "E4"
+    },
+    {
+      "id": "dex_06529f07e1688f28706525abcfaecae2d10de60610b86f98f42330cc00c2aa17",
+      "path": "01_core/usecase/insight_exploration_memory.go",
+      "content_sha256": "767c6091c04af169bcc4d1807137783862f89dcefd65b5c16f93ddfb5188f0ca",
+      "start_line": 195,
+      "end_line": 206,
+      "text": "func insightMemoryObserve(entry *domain.InsightMemoryEntry, status string, bundle *domain.EvidenceBundle) {\n\tif entry == nil {\n\t\treturn\n\t}\n\tentry.ReadAttempts = min(entry.ReadAttempts+1, 1000000)\n\tentry.LastStatus = status\n\tif bundle != nil {\n\t\tentry.State = \"EXAMINED\"\n\t\titem := bundle.Items[0]\n\t\tentry.LastRead = &domain.InsightReadObservation{Source: bundle.Repository, Path: item.Path, ContentHash: item.ContentHash}\n\t}\n}\n",
+      "origin_id": null,
+      "ref": "E5"
+    }
+  ],
+  "scope_coverage": [
+    {
+      "scope_id": "dscope_7adf79e53841390df545d2fc229ad54c63c2c3d7f1b2a15f64d18778d0ae8ce9",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_d767c317ad058a08c6ff4b83d11913ad1c11e7109ee72dbe0bc86517c701a06b",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_5e6e675920a6a7c2014e23a2aef919f26a82c83dc48cee605d8014829080d527",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_e5ff4159d05337b4fa89135f2113852deb7dd396bf3576bd540ca3b13fee9e89",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_0057d7193de0e17b68d39baef26a237dc27cfb3e32210223c4b8d99c75ee46fc",
+      "state": "COMPLETE",
+      "missing": []
+    },
+    {
+      "scope_id": "dscope_1ee14182abe30e4eaec7af8d5ed4896763ba91e5f850f157ffc4eac1b42f2a17",
+      "state": "COMPLETE",
+      "missing": []
+    }
+  ]
+}

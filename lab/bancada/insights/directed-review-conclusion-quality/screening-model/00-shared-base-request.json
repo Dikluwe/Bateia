@@ -1,0 +1,47 @@
+{
+  "schema_version": "insight-directed-request-v1",
+  "policy_id": "offline-go-whole-gaps-v1",
+  "operation": "start",
+  "source": {
+    "repository": {
+      "owner": "Dikluwe",
+      "repo": "Bateia",
+      "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+    },
+    "files": [
+      {
+        "path": "01_core/usecase/screening_model_policy.go",
+        "content": "/**\n * Crystalline Lineage\n * @prompt 00_nucleo/prompts/01_core/usecase/screening_model_policy.md\n * @layer L1\n * @updated 2026-10-28\n */\npackage usecase\n\nimport (\n\t\"bateia/01_core/domain\"\n\t\"math\"\n)\n\nfunc IsValidOptInScreeningModel(model domain.ScreeningModel) bool {\n\tif model.SchemaVersion != \"1\" || model.CalibrationStatus != \"uncalibrated\" || model.Calibration != nil || model.Weights == nil {\n\t\treturn false\n\t}\n\tif !finiteOptInModelNumber(model.DropThreshold) || !finiteOptInModelNumber(model.AdvanceThreshold) ||\n\t\tmodel.DropThreshold < 0 || model.DropThreshold >= model.AdvanceThreshold || model.AdvanceThreshold > 1 {\n\t\treturn false\n\t}\n\tif !finiteOptInModelNumber(model.AuditSampleRate) || model.AuditSampleRate < 0 || model.AuditSampleRate > 1 {\n\t\treturn false\n\t}\n\tfor _, weight := range model.Weights {\n\t\tif !finiteOptInModelNumber(weight) {\n\t\t\treturn false\n\t\t}\n\t}\n\tfor _, prior := range model.ExpansionPriors {\n\t\tif !finiteOptInModelNumber(prior) {\n\t\t\treturn false\n\t\t}\n\t}\n\treturn true\n}\n\nfunc finiteOptInModelNumber(value float64) bool {\n\treturn !math.IsNaN(value) && !math.IsInf(value, 0)\n}\n",
+        "content_sha256": "7a8153d0070642c3adab69843e65e7785e84a28864881efec48d5b8cabe54d88"
+      }
+    ]
+  },
+  "seed": null,
+  "previous": null,
+  "session_limits": {
+    "total_bytes": 32768,
+    "total_excerpts": 64,
+    "total_scopes": 16,
+    "rounds": 8
+  },
+  "targets": [
+    {
+      "kind": "range",
+      "path": "01_core/usecase/screening_model_policy.go",
+      "start_line": 1,
+      "end_line": 6
+    }
+  ],
+  "intent": {
+    "question": "Which numeric conditions admit an opt-in screening model, and does admission establish predictive quality?",
+    "focus_question": "Retain only the initial file prefix.",
+    "gap": "The implementation is not yet delivered.",
+    "completion_condition": "Keep the prefix without inferring function behavior."
+  },
+  "budget": {
+    "additional_bytes": 2048,
+    "new_excerpts": 4,
+    "parse_bytes": 65536,
+    "ast_nodes": 10000
+  }
+}

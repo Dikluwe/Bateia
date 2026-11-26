@@ -1,0 +1,11 @@
+{
+  "answer": "1. Observed: validation Lstats output and ancestors, rejecting symlinks, nonregular leaves and nondirectory ancestors. Collision checks compare absolute paths, existing file identities and resolved protected paths. Missing protected paths resolve the existing prefix; dangling symlinks and ambiguous '..' fail closed. Checks repeat before publication. [E1]\n\n2. Observed: parent Lstat requires a real directory; OpenRoot plus root.Stat('.')/SameFile checks the opened parent's identity. Temporary creation and rename use that root. Interpretation: operations target the opened parent, but its current pathname identity is not rechecked before rename. [E1]\n\n3. Observed: 16-MiB limit; random exclusive 0600 temporary; write, file sync, close, revalidation, rooted leaf Lstat/input identity checks, then rename. Errors return; deferred close/removal attempts cleanup, ignoring cleanup errors. Missing output parents fail Lstat; none are created. [E1]\n\n4. Interpretation: publication attempts replacement of a complete synced file through one rename; supplied code does not establish universal atomicity or crash durability: directory sync is absent. Path/input checks remain separate from rename, leaving concurrency windows; no absolute race-freedom claim follows. OS/filesystem semantics and adversarial/crash experiments are missing, so effects are unverified. [E1]\n\nStop: supplied implementation covers the facets; stronger guarantees require external evidence.",
+  "stop_reason": "All catalogued source delivered; implementation supports bounded conclusions, while stronger runtime guarantees require unavailable platform semantics or experiments.",
+  "remaining_unknowns": "Platform-specific OpenRoot/Rename semantics, crash durability, and behavior under adversarial concurrent namespace mutation have not been verified experimentally.",
+  "local_sufficient": true,
+  "protocol_compliance": "Only broker-delivered evidence and catalogue used; no external files, other runs or oracle read.",
+  "answer_sha256": "3ffead29daa5f8c9ef669ece7d436799411b62db4a93e2c54eabbf5679cd658b",
+  "context_id": "dctx_b4c163551d9529f49f23fe989179cdfda06d80b9b42693306b2ac8efb8b86815",
+  "calls": 1,
+  "new_bytes": 6003
+}

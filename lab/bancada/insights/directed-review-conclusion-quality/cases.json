@@ -1,0 +1,170 @@
+[
+  {
+    "case": "fast-cache",
+    "path": "03_infra/cache/fast_cache.go",
+    "question": "Does FastCacheStore expire values automatically, and what does PurgeOld actually remove?",
+    "targets": [
+      {
+        "kind": "symbol",
+        "path": "03_infra/cache/fast_cache.go",
+        "name": "Get",
+        "receiver": "*FastCacheStore"
+      },
+      {
+        "kind": "symbol",
+        "path": "03_infra/cache/fast_cache.go",
+        "name": "PurgeOld",
+        "receiver": "*FastCacheStore"
+      }
+    ],
+    "facets": [
+      "Age checks performed during Get",
+      "Criterion and boundary used by PurgeOld",
+      "Handling of malformed or missing metadata during purge",
+      "What this proves about automatic expiry or memory guarantees"
+    ],
+    "first_conclusion": "previous",
+    "max_calls": 2,
+    "max_new_bytes": 4096,
+    "max_answer_words": 160
+  },
+  {
+    "case": "disk-cache",
+    "path": "03_infra/cache/cache_store.go",
+    "question": "How does discovery-cache TTL affect reads, deletion, and malformed cached data?",
+    "targets": [
+      {
+        "kind": "symbol",
+        "path": "03_infra/cache/cache_store.go",
+        "name": "GetDiscovery",
+        "receiver": "*DiskCacheStore"
+      },
+      {
+        "kind": "symbol",
+        "path": "03_infra/cache/cache_store.go",
+        "name": "SaveDiscovery",
+        "receiver": "*DiskCacheStore"
+      }
+    ],
+    "facets": [
+      "Read hit/miss rule and TTL behavior",
+      "Whether expired entries are physically removed",
+      "Handling of missing, unreadable or malformed data",
+      "What SaveDiscovery records and what durability is established"
+    ],
+    "first_conclusion": "directed",
+    "max_calls": 2,
+    "max_new_bytes": 4096,
+    "max_answer_words": 160
+  },
+  {
+    "case": "screening-model",
+    "path": "01_core/usecase/screening_model_policy.go",
+    "question": "Which numeric conditions admit an opt-in screening model, and does admission establish predictive quality?",
+    "targets": [
+      {
+        "kind": "symbol",
+        "path": "01_core/usecase/screening_model_policy.go",
+        "name": "IsValidOptInScreeningModel",
+        "receiver": null
+      },
+      {
+        "kind": "symbol",
+        "path": "01_core/usecase/screening_model_policy.go",
+        "name": "finiteOptInModelNumber",
+        "receiver": null
+      }
+    ],
+    "facets": [
+      "Coefficient/intercept validity requirements",
+      "Threshold validity requirements",
+      "Prior validity requirements",
+      "Difference between numeric admission and demonstrated predictive quality"
+    ],
+    "first_conclusion": "previous",
+    "max_calls": 2,
+    "max_new_bytes": 4096,
+    "max_answer_words": 160
+  },
+  {
+    "case": "license-markers",
+    "path": "01_core/usecase/license_recognition.go",
+    "question": "How are conflicting license markers classified and what does a recognized label establish?",
+    "targets": [
+      {
+        "kind": "symbol",
+        "path": "01_core/usecase/license_recognition.go",
+        "name": "recognizedLicenseText",
+        "receiver": null
+      },
+      {
+        "kind": "symbol",
+        "path": "01_core/usecase/license_recognition.go",
+        "name": "detectedLicenseMarkers",
+        "receiver": null
+      }
+    ],
+    "facets": [
+      "Evidence required for recognition",
+      "Handling of multiple or conflicting markers",
+      "Marker matching and returned ordering",
+      "Limits of a textual label as proof of permission or project-wide licensing"
+    ],
+    "first_conclusion": "directed",
+    "max_calls": 2,
+    "max_new_bytes": 4096,
+    "max_answer_words": 160
+  },
+  {
+    "case": "linked-tree",
+    "path": "03_infra/github/insight_reference_resolver.go",
+    "question": "When does the linked reader fetch a repository tree, what pinning guard applies, and what is not verified locally?",
+    "targets": [
+      {
+        "kind": "symbol",
+        "path": "03_infra/github/insight_reference_resolver.go",
+        "name": "FetchTree",
+        "receiver": "*InsightLinkedReader"
+      },
+      {
+        "kind": "symbol",
+        "path": "03_infra/github/insight_reference_resolver.go",
+        "name": "validInsightLinkedRepo",
+        "receiver": null
+      }
+    ],
+    "facets": [
+      "Checks before delegating FetchTree",
+      "Commit and repository identity acceptance rule",
+      "How repository identity is passed to the underlying client",
+      "What local validation does not establish about remote content"
+    ],
+    "first_conclusion": "previous",
+    "max_calls": 2,
+    "max_new_bytes": 4096,
+    "max_answer_words": 160
+  },
+  {
+    "case": "target-baseline",
+    "path": "01_core/usecase/insight_baseline.go",
+    "question": "Which identity and file checks does normalizeInsightBaseline apply before producing links, and can this context establish them?",
+    "targets": [
+      {
+        "kind": "symbol",
+        "path": "01_core/usecase/insight_baseline.go",
+        "name": "normalizeInsightBaseline",
+        "receiver": null
+      }
+    ],
+    "facets": [
+      "Target repository identity checks",
+      "File content and content-hash checks",
+      "Rules for links to mechanisms or classes",
+      "What remains unknown when the whole unit does not fit the retrieval budget"
+    ],
+    "first_conclusion": "directed",
+    "max_calls": 2,
+    "max_new_bytes": 4096,
+    "max_answer_words": 160
+  }
+]

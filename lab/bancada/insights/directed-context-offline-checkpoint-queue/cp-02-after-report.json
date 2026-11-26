@@ -1,0 +1,383 @@
+{
+  "schema_version": "insight-directed-report-v1",
+  "request_sha256": "9123f8f01f11a19ef03d18ee0fb059a26bcb3cffb87946e3517b48e7d9e912a2",
+  "previous_context_id": "dctx_2c80ee9594244c3220968cfaf68369868632b55f35ea5f8e2aa6f63866222670",
+  "round_index": 2,
+  "execution_state": "COMPLETED",
+  "stop_reason": "TARGETS_PROCESSED",
+  "context": {
+    "schema_version": "insight-directed-context-v1",
+    "header": {
+      "policy_id": "offline-go-whole-gaps-v1",
+      "repository": {
+        "owner": "Dikluwe",
+        "repo": "Bateia",
+        "commit": "fa5edcfaebd176aee8ce03eecff5244567c08969"
+      },
+      "source_manifest": [
+        {
+          "path": "01_core/usecase/evidence_checkpoint.go",
+          "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+          "size_bytes": 4875
+        }
+      ],
+      "source_id": "dsource_a53751a2c0af4eee0ee09ff00e2cdffc9829f8b6df7764e7a00b91b02d45e668",
+      "root_question": "How does EvaluateEvidenceCheckpoint reject causal changes before reading only the required artifacts and returning the first impediment?",
+      "session_limits": {
+        "total_bytes": 6144,
+        "total_excerpts": 32,
+        "total_scopes": 8,
+        "rounds": 4
+      },
+      "seed": {
+        "origin": {
+          "label": "Historical context supplied explicitly",
+          "reference": "lab/bancada/insights/directed-continuation-pending/measurement.json#/cases/0/result/retained"
+        },
+        "scopes": [
+          {
+            "id": "dscope_217abee05dce0badce7a9a0a550973b6d5133b37db473a3f8d0aa54bd012eacf",
+            "kind": "RANGE",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 51,
+            "end_line": 106,
+            "name": null,
+            "receiver": null,
+            "method": "SUPPLIED_RANGE"
+          }
+        ],
+        "excerpts": [
+          {
+            "id": "dex_fbbd7f2b6920f292afd80303e6b89d24a2bb5143969fb8b94f5a75990fe06a66",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 97,
+            "end_line": 97,
+            "text": "\t\t\trequired[artifact.Path] = true\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_9f73298ceaa31689123c272ac7b587f216e0b9c875c7a8ab59975cd3e23518eb",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 86,
+            "end_line": 86,
+            "text": "\t\t\texpected, ok := required[artifact.Path]\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_aa99e7b379157aa3ee2a456f3f219a571d94ce9f0a4186f5071dd57a2fde7d72",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 83,
+            "end_line": 83,
+            "text": "\trequired := map[string]bool{\"discovery-snapshot.json\": false, \"evidence/bundles.json\": false}\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_c5c262b90973af84ee7019a3d1616474fe812375f2b02c9df56b7213b7723277",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 101,
+            "end_line": 103,
+            "text": "\t\tif !required[path] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnrecorded, Subject: path}\n\t\t}\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_e0548e8f7d39d9f21e13c800a8fb0f66c674fab165b6c5b05627dabde90d5151",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 88,
+            "end_line": 88,
+            "text": "\t\t\t\tcontinue\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_70b1e6a93ee99efb1baae0543b18a61af9f16506c64d616b860bc16cdb22c904",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 66,
+            "end_line": 66,
+            "text": "\tscreeningModelHash := criteria.ScreeningModelHash\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_a14fe279d40e053b628553392dc4ba045a96d7daf3b2a944e1f9c6d2f068fded",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 90,
+            "end_line": 90,
+            "text": "\t\t\tactual, err := reader.ArtifactSHA256(artifact.Path)\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_999f2500191946370f762c720f4b90305717b92359016c236ae74ee336d84b03",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 81,
+            "end_line": 81,
+            "text": "\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointReaderUnavailable}\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_a9cc533efc0ffb7cb86519d5f36ab8b5854f09cdff17955357e2b0bc95cac21a",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 82,
+            "end_line": 82,
+            "text": "\t}\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_19d36b58a60306da664f3afe0e5fa8ff8ce8a733e3ee4aa2679e5fad2ca27ae6",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 67,
+            "end_line": 80,
+            "text": "\tpreviousScreeningModelHash, previousHasScreeningModel := previous.InputHashes[\"screening_model\"]\n\tif screeningModelHash == \"\" {\n\t\tif previousHasScreeningModel {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t\t}\n\t} else if !previousHasScreeningModel || previousScreeningModelHash != screeningModelHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: \"screening_model\"}\n\t}\n\tfor _, key := range []string{\"expansion\", \"screening\", \"evidence\", \"analyzer\", \"implementation_search\", \"discovery_query\", \"local_snapshot\", \"local_collection\"} {\n\t\tif previous.RuleVersions[key] != criteria.RuleVersions[key] {\n\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointVersionChanged, Subject: key}\n\t\t}\n\t}\n\tif reader == nil {\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_289bb9bc26f1ffe10896b8c486a9ee7302e7e67d8a693c53538251f48ed98be4",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 51,
+            "end_line": 65,
+            "text": "func EvaluateEvidenceCheckpoint(previous domain.IdeaRunManifest, criteria EvidenceCheckpointCriteria, reader EvidenceCheckpointReader) EvidenceCheckpointAssessment {\n\tswitch previous.Status {\n\tcase domain.IdeaRunComplete, domain.IdeaRunPartial, domain.IdeaRunInconclusive:\n\tdefault:\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointStatusIneligible, Subject: \"status\"}\n\t}\n\tif previous.SchemaVersion != \"1\" {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointSchemaUnsupported, Subject: \"schema_version\"}\n\t}\n\tif previous.InputHashes[\"evidence\"] != criteria.EvidenceHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointEvidenceChanged, Subject: \"evidence\"}\n\t}\n\tif previous.InputHashes[\"evidence_rules\"] != criteria.EvidenceRulesHash {\n\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointRulesChanged, Subject: \"evidence_rules\"}\n\t}\n",
+            "origin_id": null
+          }
+        ]
+      }
+    },
+    "rounds": [
+      {
+        "index": 1,
+        "parent_context_id": null,
+        "request_sha256": "c47efe13602467d55440c0976f5fe06f60411d20d0fc2c8ff35f964b7ae20081",
+        "operation": "start",
+        "intent": {
+          "question": "How does EvaluateEvidenceCheckpoint reject causal changes before reading only the required artifacts and returning the first impediment?",
+          "focus_question": "Locate the declared units while retaining every supplied excerpt.",
+          "gap": "The supplied context may omit required regions or related methods.",
+          "completion_condition": "Locate only the explicitly named units and report remaining omissions."
+        },
+        "targets": [
+          {
+            "kind": "symbol",
+            "name": "EvaluateEvidenceCheckpoint",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "receiver": null
+          }
+        ],
+        "budget": {
+          "additional_bytes": 1,
+          "new_excerpts": 4,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [
+          {
+            "id": "dscope_e5c6d004f5d8e33b56e6507043009cc14f03d2c4dbc9e8046f1b4c3ce14af7d0",
+            "kind": "SYMBOL",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 51,
+            "end_line": 106,
+            "name": "EvaluateEvidenceCheckpoint",
+            "receiver": null,
+            "method": "GO_AST"
+          }
+        ],
+        "excerpts_added": [],
+        "usage": {
+          "new_excerpt_bytes": 0,
+          "total_excerpt_bytes": 2144,
+          "new_excerpts": 0,
+          "total_excerpts": 11,
+          "new_scopes": 1,
+          "total_scopes": 2
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "PARTIAL",
+            "scope_id": "dscope_e5c6d004f5d8e33b56e6507043009cc14f03d2c4dbc9e8046f1b4c3ce14af7d0",
+            "excerpt_ids": [
+              "dex_fbbd7f2b6920f292afd80303e6b89d24a2bb5143969fb8b94f5a75990fe06a66",
+              "dex_9f73298ceaa31689123c272ac7b587f216e0b9c875c7a8ab59975cd3e23518eb",
+              "dex_aa99e7b379157aa3ee2a456f3f219a571d94ce9f0a4186f5071dd57a2fde7d72",
+              "dex_c5c262b90973af84ee7019a3d1616474fe812375f2b02c9df56b7213b7723277",
+              "dex_e0548e8f7d39d9f21e13c800a8fb0f66c674fab165b6c5b05627dabde90d5151",
+              "dex_70b1e6a93ee99efb1baae0543b18a61af9f16506c64d616b860bc16cdb22c904",
+              "dex_a14fe279d40e053b628553392dc4ba045a96d7daf3b2a944e1f9c6d2f068fded",
+              "dex_999f2500191946370f762c720f4b90305717b92359016c236ae74ee336d84b03",
+              "dex_a9cc533efc0ffb7cb86519d5f36ab8b5854f09cdff17955357e2b0bc95cac21a",
+              "dex_19d36b58a60306da664f3afe0e5fa8ff8ce8a733e3ee4aa2679e5fad2ca27ae6",
+              "dex_289bb9bc26f1ffe10896b8c486a9ee7302e7e67d8a693c53538251f48ed98be4"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "ADDITIONAL_BYTE_LIMIT"
+          }
+        ],
+        "execution_state": "PARTIAL",
+        "stop_reason": "ADDITIONAL_BYTE_LIMIT"
+      },
+      {
+        "index": 2,
+        "parent_context_id": "dctx_2c80ee9594244c3220968cfaf68369868632b55f35ea5f8e2aa6f63866222670",
+        "request_sha256": "9123f8f01f11a19ef03d18ee0fb059a26bcb3cffb87946e3517b48e7d9e912a2",
+        "operation": "read",
+        "intent": {
+          "question": "How does EvaluateEvidenceCheckpoint reject causal changes before reading only the required artifacts and returning the first impediment?",
+          "focus_question": "Read only omitted intervals after the retained reader call.",
+          "gap": "Read error, hash mismatch and missing-artifact returns have not all been delivered.",
+          "completion_condition": "Deliver the omitted suffix only; do not fill earlier omissions."
+        },
+        "targets": [
+          {
+            "anchor_excerpt_id": "dex_a14fe279d40e053b628553392dc4ba045a96d7daf3b2a944e1f9c6d2f068fded",
+            "anchor_line": null,
+            "anchor_text": "actual, err := reader.ArtifactSHA256(artifact.Path)",
+            "kind": "relative",
+            "scope_id": "dscope_e5c6d004f5d8e33b56e6507043009cc14f03d2c4dbc9e8046f1b4c3ce14af7d0",
+            "side": "after"
+          }
+        ],
+        "budget": {
+          "additional_bytes": 512,
+          "new_excerpts": 4,
+          "parse_bytes": 65536,
+          "ast_nodes": 10000
+        },
+        "scopes_added": [],
+        "excerpts_added": [
+          {
+            "id": "dex_b81314b25ed07317a48be32829c6da1bfe9f65570bc076eedeae18e63739ecf3",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 91,
+            "end_line": 96,
+            "text": "\t\t\tif err != nil {\n\t\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactUnreadable, Subject: artifact.Path}\n\t\t\t}\n\t\t\tif actual != artifact.Hash {\n\t\t\t\treturn EvidenceCheckpointAssessment{Reason: CheckpointArtifactMismatch, Subject: artifact.Path}\n\t\t\t}\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_fe739b3c2040b7c9dbad27c6acea07ad652a120f4d4d889bc520ecbe320ba7bb",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 98,
+            "end_line": 100,
+            "text": "\t\t}\n\t}\n\tfor _, path := range []string{\"discovery-snapshot.json\", \"evidence/bundles.json\"} {\n",
+            "origin_id": null
+          },
+          {
+            "id": "dex_86d56d492d2277ce49069843adc17b522c75e059550721cf46c7bd3e17ee61ce",
+            "path": "01_core/usecase/evidence_checkpoint.go",
+            "content_sha256": "cdfd35031db162c8b69aed33cb6b9185818beba05a0b0579c2cc7dd1a52e84a3",
+            "start_line": 104,
+            "end_line": 106,
+            "text": "\t}\n\treturn EvidenceCheckpointAssessment{Reusable: true, Reason: CheckpointReusable}\n}\n",
+            "origin_id": null
+          }
+        ],
+        "usage": {
+          "new_excerpt_bytes": 441,
+          "total_excerpt_bytes": 2585,
+          "new_excerpts": 3,
+          "total_excerpts": 14,
+          "new_scopes": 0,
+          "total_scopes": 2
+        },
+        "target_results": [
+          {
+            "target_index": 0,
+            "status": "COMPLETE",
+            "scope_id": "dscope_e5c6d004f5d8e33b56e6507043009cc14f03d2c4dbc9e8046f1b4c3ce14af7d0",
+            "excerpt_ids": [
+              "dex_fbbd7f2b6920f292afd80303e6b89d24a2bb5143969fb8b94f5a75990fe06a66",
+              "dex_c5c262b90973af84ee7019a3d1616474fe812375f2b02c9df56b7213b7723277",
+              "dex_b81314b25ed07317a48be32829c6da1bfe9f65570bc076eedeae18e63739ecf3",
+              "dex_fe739b3c2040b7c9dbad27c6acea07ad652a120f4d4d889bc520ecbe320ba7bb",
+              "dex_86d56d492d2277ce49069843adc17b522c75e059550721cf46c7bd3e17ee61ce"
+            ],
+            "candidates": [],
+            "candidates_truncated": false,
+            "reason": "TARGETS_PROCESSED"
+          }
+        ],
+        "execution_state": "COMPLETED",
+        "stop_reason": "TARGETS_PROCESSED"
+      }
+    ],
+    "id": "dctx_574a1778bdd5ce450a38b5fa1e52919554ad0bdc60975152a81ff365040de5d9"
+  },
+  "scope_coverage": [
+    {
+      "scope_id": "dscope_217abee05dce0badce7a9a0a550973b6d5133b37db473a3f8d0aa54bd012eacf",
+      "state": "PARTIAL",
+      "missing": [
+        {
+          "start_line": 84,
+          "end_line": 85
+        },
+        {
+          "start_line": 87,
+          "end_line": 87
+        },
+        {
+          "start_line": 89,
+          "end_line": 89
+        }
+      ]
+    },
+    {
+      "scope_id": "dscope_e5c6d004f5d8e33b56e6507043009cc14f03d2c4dbc9e8046f1b4c3ce14af7d0",
+      "state": "PARTIAL",
+      "missing": [
+        {
+          "start_line": 84,
+          "end_line": 85
+        },
+        {
+          "start_line": 87,
+          "end_line": 87
+        },
+        {
+          "start_line": 89,
+          "end_line": 89
+        }
+      ]
+    }
+  ],
+  "target_results": [
+    {
+      "target_index": 0,
+      "status": "COMPLETE",
+      "scope_id": "dscope_e5c6d004f5d8e33b56e6507043009cc14f03d2c4dbc9e8046f1b4c3ce14af7d0",
+      "excerpt_ids": [
+        "dex_fbbd7f2b6920f292afd80303e6b89d24a2bb5143969fb8b94f5a75990fe06a66",
+        "dex_c5c262b90973af84ee7019a3d1616474fe812375f2b02c9df56b7213b7723277",
+        "dex_b81314b25ed07317a48be32829c6da1bfe9f65570bc076eedeae18e63739ecf3",
+        "dex_fe739b3c2040b7c9dbad27c6acea07ad652a120f4d4d889bc520ecbe320ba7bb",
+        "dex_86d56d492d2277ce49069843adc17b522c75e059550721cf46c7bd3e17ee61ce"
+      ],
+      "candidates": [],
+      "candidates_truncated": false,
+      "reason": "TARGETS_PROCESSED"
+    }
+  ],
+  "costs": {
+    "new_excerpt_bytes": 441,
+    "total_excerpt_bytes": 2585,
+    "new_excerpts": 3,
+    "total_excerpts": 14,
+    "new_scopes": 0,
+    "total_scopes": 2,
+    "source_bytes_validated": 4875,
+    "parse_bytes": 4875,
+    "ast_nodes": 460
+  },
+  "semantic_state": "NOT_ASSESSED",
+  "effect_state": "UNVERIFIED"
+}

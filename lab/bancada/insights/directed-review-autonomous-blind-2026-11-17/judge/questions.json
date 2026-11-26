@@ -1,0 +1,87 @@
+[
+  {
+    "id": "C1",
+    "question": "Which repository identity forms and Git-config remote hints are accepted, normalized or rejected, and do parsed identities establish remote existence or authenticity?",
+    "paths": [
+      "01_core/usecase/repository_sources.go"
+    ],
+    "facets": [
+      "Accepted identity forms and normalization",
+      "Invalid forms and path/identity safeguards",
+      "Git-config remote extraction and deduplication",
+      "Limits: local parsing versus remote existence/authentication"
+    ]
+  },
+  {
+    "id": "C2",
+    "question": "How does trace-file publication prevent overwriting protected inputs or following symlinks, and what atomicity/durability or race guarantees can the supplied implementation actually support?",
+    "paths": [
+      "03_infra/host/trace_files.go"
+    ],
+    "facets": [
+      "Path/symlink and protected-input collision validation",
+      "Output-parent pinning and identity checks",
+      "Temporary-write/sync/rename order and cleanup/failures",
+      "Limits of atomicity, durability and race claims; missing parents"
+    ]
+  },
+  {
+    "id": "C3",
+    "question": "How are follow-up reads selected, stopped and charged against quotas, including skipped entries and failed or timed-out reads? Does successful execution establish useful evidence?",
+    "paths": [
+      "01_core/usecase/insight_followups.go",
+      "01_core/usecase/insight_followup_selection.go",
+      "01_core/usecase/insight_followup_context.go",
+      "01_core/usecase/insight_exploration_memory.go"
+    ],
+    "facets": [
+      "Selection/order and skipped candidates",
+      "Read admission and call/deadline stopping conditions",
+      "How success, failure and bytes affect accumulated quotas",
+      "Operational result versus useful evidence; justified remaining unknowns"
+    ]
+  },
+  {
+    "id": "C4",
+    "question": "Can exploration-memory feedback bypass terminal or iteration/limit guards to resume investigation, and how are input memory, feedback changes and history preserved?",
+    "paths": [
+      "01_core/usecase/insight_exploration_memory.go",
+      "01_core/usecase/insight_neighborhood_plan.go",
+      "01_core/usecase/insight_site_plan.go"
+    ],
+    "facets": [
+      "Validation/integrity requirements on supplied memory",
+      "Advance guards for terminal state, iteration and limits",
+      "Allowed feedback transitions and relation to guards",
+      "Preservation/copying of prior state and what is not established"
+    ]
+  },
+  {
+    "id": "C5",
+    "question": "What makes neighborhood source origins and read receipts admissible, how do inconsistent receipts fail, and do accepted receipts establish authenticity or complete source coverage?",
+    "paths": [
+      "01_core/usecase/insight_neighborhood_sources.go",
+      "01_core/usecase/insight_neighborhood_plan.go",
+      "01_core/usecase/insight_neighborhood_frontier.go"
+    ],
+    "facets": [
+      "Origin identity/binding/integrity admission",
+      "Read receipt correspondence and accounting checks",
+      "Failure handling and scope/completeness limitations",
+      "Receipt consistency versus authentication or semantic confidence"
+    ]
+  },
+  {
+    "id": "C6",
+    "question": "Does the in-memory VFS isolate stored data from caller mutation on write and read, what does listing expose, and which persistence or concurrency guarantees are actually visible?",
+    "paths": [
+      "03_infra/vfs/memory_vfs.go"
+    ],
+    "facets": [
+      "Write copying and overwrite behavior",
+      "Read copying and missing-path result",
+      "Listing contents and ordering guarantees",
+      "Concurrency/persistence scope without inventing guarantees"
+    ]
+  }
+]

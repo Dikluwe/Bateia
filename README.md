@@ -39,7 +39,7 @@ Comece pelo [mapa de documentação](00_nucleo/documentacao/README.md), que reú
 | Investigar princípios de algoritmos e decisões | `--algorithm-ideas` e `idea insights formulate` — [guia](00_nucleo/documentacao/investigar-software.md#investigar-princípios-de-algoritmos-e-decisões) |
 | Consultar todas as opções e exemplos | [Referência de comandos](00_nucleo/documentacao/referencia-comandos.md) |
 | Desenvolver ou verificar uma mudança | [Engenharia](00_nucleo/documentacao/engenharia.md), `make verify` e [mapa de responsabilidades](00_nucleo/arquitetura/README.md) |
-| Ver uma investigação aplicada | [Melhorias para o XERJ](lab/bancada/insights/xerj-2026-11-08/README.md) |
+| Ver uma investigação aplicada | [Melhorias para o XERJ](00_nucleo/passos/0148-organizar-entrada-e-investigar-xerj.md) |
 
 ## Compilar e experimentar
 
@@ -71,11 +71,15 @@ Para fontes já escolhidas em um plano, `idea evidence collect --plan plano.json
 
 ## Demonstrações recentes
 
-- [0155 — Princípios de algoritmos e decisões no XERJ](lab/bancada/insights/algoritmos-xerj-2026-11-08/README.md): formulação com evidências de fonte e alvo, resultando em uma hipótese condicional de leitura de postings e uma confirmação de WAND já existente. Nenhuma melhoria de desempenho foi demonstrada.
-- [0156 — Bateia encontra a fonte, XERJ recupera o mecanismo](lab/bancada/insights/bateia-xerj-postings-2026-11-08/README.md): descoberta de uma referência sobre postings e recuperação de trechos no mesmo commit. Demonstração sequencial assistida por operador, com contexto anterior; não mede ganho de desempenho ou exclusividade das ferramentas.
+- [0155 — Princípios de algoritmos e decisões no XERJ](00_nucleo/passos/0155-descobrir-principios-e-decisoes-no-xerj.md): formulação com evidências de fonte e alvo, resultando em uma hipótese condicional de leitura de postings e uma confirmação de WAND já existente. Nenhuma melhoria de desempenho foi demonstrada.
+- [0156 — Bateia encontra a fonte, XERJ recupera o mecanismo](00_nucleo/passos/0156-demonstrar-bateia-e-xerj-sobre-postings.md): descoberta de uma referência sobre postings e recuperação de trechos no mesmo commit. Demonstração sequencial assistida por operador, com contexto anterior; não mede ganho de desempenho ou exclusividade das ferramentas.
 
 ## Onde trabalhar
 
 `00_nucleo` contém intenção e contratos; `01_core` domínio e regras; `02_shell` entrada e apresentação; `03_infra` efeitos; `04_wiring` composição. O [Lab](lab/README.md) conserva experimentos e evidências, sem ser dependência do produto.
 
 Mudanças, caches e resultados locais não são uma publicação. Preservar segredos, formatos e evidência histórica faz parte do [ciclo de engenharia](00_nucleo/documentacao/engenharia.md). A organização documental deste recorte está registrada no [passo 0148](00_nucleo/passos/0148-organizar-entrada-e-investigar-xerj.md).
+
+## Licença
+
+O Bateia é distribuído sob a [Licença Apache 2.0](LICENSE). Materiais de terceiros mantêm suas respectivas licenças.

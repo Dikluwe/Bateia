@@ -4,48 +4,33 @@ on:
   push:
     branches: [main, master]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  lint:
-    name: Lint arquitetural (crystalline-lint fixado)
-    runs-on: ubuntu-latest
-    env:
-      NO_COLOR: "1"
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cargo/registry
-            ~/.cargo/git
-          key: cargo-${{ hashFiles('lab/ferramentas/crystalline-lint/manifest.json') }}
-      # O runner compila o linter com --offline; pré-popula o cache Cargo.
-      - name: Pré-buscar crates do linter fixado
-        run: |
-          tmp="$(mktemp -d)"
-          tar -xzf lab/ferramentas/crystalline-lint/source-20eeb9b.tar.gz -C "$tmp" Cargo.toml Cargo.lock
-          (cd "$tmp" && cargo fetch --locked)
-      - name: make lint
-        run: make lint
-
   verify:
     name: Verificação completa (make verify)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       NO_COLOR: "1"
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Recusar dados locais rastreados no Lab
+        run: |
+          tracked="$(git ls-files --cached --ignored --exclude-standard -- lab/)"
+          if [[ -n "$tracked" ]]; then
+            echo "::error::Há arquivos ignorados do Lab no índice Git. Remova-os com git rm --cached."
+            exit 1
+          fi
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -55,11 +40,40 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-          key: cargo-${{ hashFiles('lab/ferramentas/crystalline-lint/manifest.json') }}
+          key: cargo-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lab/ferramentas/crystalline-lint/manifest.json') }}
       - name: Pré-buscar crates do linter fixado
         run: |
-          tmp="$(mktemp -d)"
-          tar -xzf lab/ferramentas/crystalline-lint/source-20eeb9b.tar.gz -C "$tmp" Cargo.toml Cargo.lock
-          (cd "$tmp" && cargo fetch --locked)
+          python3 - <<'PYTHON'
+          import hashlib, json, subprocess, tarfile, tempfile
+          from pathlib import Path
+
+          root = Path("lab/ferramentas/crystalline-lint")
+          manifest = json.loads((root / "manifest.json").read_text())
+          archive = root / manifest["archive_file"]
+          if hashlib.sha256(archive.read_bytes()).hexdigest() != manifest["archive_sha256"]:
+              raise SystemExit("SHA-256 divergente para a fonte do linter")
+          rust = subprocess.check_output(["rustc", "-vV"], text=True)
+          host = next(line.split()[1] for line in rust.splitlines() if line.startswith("host:"))
+          with tempfile.TemporaryDirectory() as tmp, tarfile.open(archive) as source:
+              for name in ("Cargo.toml", "Cargo.lock"):
+                  source.extract(name, tmp, filter="data")
+              subprocess.run(["cargo", "fetch", "--locked", "--target", host], cwd=tmp, check=True)
+          PYTHON
       - name: make verify
-        run: make verify
+        run: |
+          export GOCACHE="$(go env GOCACHE)"
+          export BATEIA_VERIFY_OUTPUT="$RUNNER_TEMP/bateia-verify"
+          make verify
+      - name: Identificar etapas com falha
+        if: failure()
+        run: |
+          python3 - <<'PYTHON'
+          import json, os
+          from pathlib import Path
+
+          report = Path(os.environ["RUNNER_TEMP"]) / "bateia-verify/verification.json"
+          if report.is_file():
+              for name, result in json.loads(report.read_text()).items():
+                  if result["exit_code"]:
+                      print(f"::error::Falha em {name} (código {result['exit_code']})")
+          PYTHON

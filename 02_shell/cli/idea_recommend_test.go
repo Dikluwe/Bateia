@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/02_shell/cli/idea_recommend_test.md
  * @layer L2
- * @updated 2026-09-07
+ * @updated 2026-12-19
  */
 package cli
 
@@ -1041,6 +1041,46 @@ func TestIdeaRecommendM21ZeroLocaleGoldenIdentity(t *testing.T) {
 		wantBundleHash   = "4ee79fb89117467e2eb70874c32fb77a922a3adb5807e675a0b1714e365c9912"
 	)
 	dossier := filepath.Join("..", "..", "lab", "bancada", "history", "benchmarks", "0024", "proof-recipes", "final-dossier")
+	// The historical golden includes the absolute checkout directory.
+	var idea domain.IdeaSpec
+	if err := readJSONFile(filepath.Join(dossier, "idea.json"), &idea); err != nil {
+		t.Fatal(err)
+	}
+	fileDigest := func(name string) string {
+		data, err := os.ReadFile(filepath.Join(dossier, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("%x", sha256.Sum256(data))
+	}
+	snapshotHash := fileDigest("discovery-snapshot.json")
+	bundlesHash := fileDigest("evidence/bundles.json")
+	evidenceAt := func(directory string) string {
+		input := struct {
+			Idea          domain.IdeaSpec                       `json:"idea"`
+			Mode          string                                `json:"mode"`
+			Strategy      string                                `json:"strategy"`
+			Provider      string                                `json:"provider"`
+			MaxPerQuery   int                                   `json:"max_per_query"`
+			MaxCandidates int                                   `json:"max_candidates"`
+			Replay        usecase.DossierReplayEvidenceIdentity `json:"replay"`
+		}{idea, "replay", "literal", "sourcegraph", 5, 5, usecase.DossierReplayEvidenceIdentity{
+			Directory: directory, SnapshotHash: snapshotHash, BundlesHash: bundlesHash,
+		}}
+		data, err := json.Marshal(input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("%x", sha256.Sum256(data))
+	}
+	const original = "/repos/Antigravity/Bateia/lab/bancada/history/benchmarks/0024/proof-recipes/final-dossier"
+	if got := evidenceAt(original); got != wantEvidenceHash {
+		t.Fatalf("historical replay evidence changed: %s", got)
+	}
+	checkout, err := filepath.Abs(dossier)
+	if err != nil {
+		t.Fatal(err)
+	}
 	out := filepath.Join(t.TempDir(), "out")
 	args := []string{
 		"--idea", filepath.Join(dossier, "idea.json"),
@@ -1074,7 +1114,7 @@ func TestIdeaRecommendM21ZeroLocaleGoldenIdentity(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantRunID := fmt.Sprintf("%x", sha256.Sum256(identityBytes))[:16]
-	if manifest.RunID != wantRunID || manifest.RunID == legacyRunID || manifest.InputHashes["evidence"] != wantEvidenceHash {
+	if manifest.RunID != wantRunID || manifest.RunID == legacyRunID || manifest.InputHashes["evidence"] != evidenceAt(checkout) {
 		t.Fatalf("versioned run identity or unchanged evidence violated: run=%q expected=%q evidence=%q", manifest.RunID, wantRunID, manifest.InputHashes["evidence"])
 	}
 	if _, ok := manifest.InputHashes["search_locales"]; ok {

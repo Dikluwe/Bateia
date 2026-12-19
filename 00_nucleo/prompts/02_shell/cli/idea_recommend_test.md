@@ -19,3 +19,11 @@ usa a versão `screening-opt-in-v1` e não concede `DROP` ou probabilidade a mod
 calibrado. Campos desconhecidos, estado calibrado e conteúdo JSON adicional devem ser
 rejeitados antes da criação do diretório de saída. Alterar os bytes do modelo deve
 alterar a identidade da execução.
+
+## Portabilidade do replay M21 no CI
+
+O diretório absoluto participa da identidade de replay. Conferir a fórmula de
+evidência sem locales com a ideia, os defaults da CLI e os hashes dos dois
+arquivos da fixture. Exigir o golden original quando a fórmula recebe o caminho
+histórico e comparar o manifesto com a mesma fórmula no checkout corrente.
+Preservar os testes de versão, bytes dos bundles e repetição, sem alterar o produto.

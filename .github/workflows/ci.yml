@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint arquitetural (crystalline-lint fixado)
+    runs-on: ubuntu-latest
+    env:
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ hashFiles('lab/ferramentas/crystalline-lint/manifest.json') }}
+      # O runner compila o linter com --offline; pré-popula o cache Cargo.
+      - name: Pré-buscar crates do linter fixado
+        run: |
+          tmp="$(mktemp -d)"
+          tar -xzf lab/ferramentas/crystalline-lint/source-20eeb9b.tar.gz -C "$tmp" Cargo.toml Cargo.lock
+          (cd "$tmp" && cargo fetch --locked)
+      - name: make lint
+        run: make lint
+
+  verify:
+    name: Verificação completa (make verify)
+    runs-on: ubuntu-latest
+    env:
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ hashFiles('lab/ferramentas/crystalline-lint/manifest.json') }}
+      - name: Pré-buscar crates do linter fixado
+        run: |
+          tmp="$(mktemp -d)"
+          tar -xzf lab/ferramentas/crystalline-lint/source-20eeb9b.tar.gz -C "$tmp" Cargo.toml Cargo.lock
+          (cd "$tmp" && cargo fetch --locked)
+      - name: make verify
+        run: make verify

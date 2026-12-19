@@ -15,3 +15,7 @@ Expor Checkpoint opcional no resultado em memória. Apenas req.Resume solicita a
 ## Integridade 0169
 
 Canonicalizar SearchLocales na admissão, antes de efeitos, identidade ou retomada. Manifesto com estágio FAILED por hash deve ser persistido como FAILED, retornar erro e não anunciar publicação. Não alterar registro histórico ou semântica do resultado de negócio.
+
+## Identidade portátil do replay
+
+O manifesto de replay registra RuleVersions["replay_identity"] = "content-sha256-v2". Essa versão participa do RunID e da elegibilidade do checkpoint. Um checkpoint antigo deve ser recalculado a partir do replay, sem migração de hashes históricos.

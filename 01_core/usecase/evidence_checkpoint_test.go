@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/01_core/usecase/evidence_checkpoint_test.md
  * @layer L1
- * @updated 2026-10-28
+ * @updated 2026-12-19
  */
 package usecase_test
 
@@ -33,7 +33,7 @@ func (r *checkpointHashReader) ArtifactSHA256(path string) (string, error) {
 	return hash, nil
 }
 func checkpointPolicyFixture() (domain.IdeaRunManifest, usecase.EvidenceCheckpointCriteria, *checkpointHashReader) {
-	versions := map[string]string{"expansion": "1", "screening": "1", "evidence": "e1", "analyzer": "a1", "implementation_search": "i1", "discovery_query": "q1", "local_snapshot": "s1", "local_collection": "c1"}
+	versions := map[string]string{"expansion": "1", "screening": "1", "evidence": "e1", "analyzer": "a1", "implementation_search": "i1", "discovery_query": "q1", "local_snapshot": "s1", "local_collection": "c1", "replay_identity": "content-sha256-v2"}
 	previousVersions := map[string]string{}
 	for key, value := range versions {
 		previousVersions[key] = value
@@ -84,7 +84,7 @@ func TestEvidenceCheckpointRejectsCausalMismatchBeforeReads(t *testing.T) {
 			c.EvidenceRulesHash = "changed"
 		}},
 	}
-	for _, key := range []string{"expansion", "screening", "evidence", "analyzer", "implementation_search", "discovery_query", "local_snapshot", "local_collection"} {
+	for _, key := range []string{"expansion", "screening", "evidence", "analyzer", "implementation_search", "discovery_query", "local_snapshot", "local_collection", "replay_identity"} {
 		key := key
 		cases = append(cases, struct {
 			name   string

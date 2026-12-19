@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/01_core/usecase/recommendation_dossier_test.md
  * @layer L1
- * @updated 2026-10-28
+ * @updated 2026-12-19
  */
 package usecase
 
@@ -31,7 +31,7 @@ func (f *memoryDossierFiles) ArtifactSHA256(path string) (string, error) {
 }
 func (f *memoryDossierFiles) RepositoryIdentities(string) []domain.RepositoryIdentity { return nil }
 func (f *memoryDossierFiles) ReplayEvidenceIdentity(string) (DossierReplayEvidenceIdentity, error) {
-	return DossierReplayEvidenceIdentity{Directory: "frozen-source", SnapshotHash: dossierHashJSON(f.snapshot), BundlesHash: dossierHashJSON(f.bundles)}, nil
+	return DossierReplayEvidenceIdentity{SnapshotHash: dossierHashJSON(f.snapshot), BundlesHash: dossierHashJSON(f.bundles)}, nil
 }
 func (f *memoryDossierFiles) CaptureLocal(context.Context, []string, bool) (domain.CapturedWorkspace, error) {
 	return nil, errors.New("unexpected capture")

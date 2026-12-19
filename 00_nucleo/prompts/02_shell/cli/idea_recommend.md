@@ -167,3 +167,7 @@ Aplicar o ownership do ADR-0014 e passo 0131. Jornada/decisões em L1, transport
 ## Passo 0132
 
 Após a linha de conclusão, apresentar diagnóstico opcional de Checkpoint por renderizador L2. Sem diagnóstico manter saída existente. Não decidir elegibilidade, ler novamente o checkpoint, serializar diagnóstico ou alterar identidade. Apenas português e códigos fixos, com Subject restrito pelo renderizador. Aplicar limites de privacidade e compatibilidade do passo 0132.
+
+## Identidade portátil do replay
+
+Em replay, resolver a raiz para ler os dois arquivos e retornar somente seus hashes à identidade governada em L1.

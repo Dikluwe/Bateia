@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/01_core/usecase/recommendation_dossier.md
  * @layer L1
- * @updated 2026-11-08
+ * @updated 2026-12-19
  */
 package usecase
 
@@ -134,6 +134,9 @@ func RunRecommendationDossier(ctx context.Context, input RecommendationDossierIn
 		inputHashes["local_metadata"] = dossierHashJSON(localSnapshot.Identities)
 	}
 	ruleVersions := map[string]string{"expansion": "1", "screening": "1", "evidence": catalogCoverage.RulesVersion, "decision": "0043", "alternatives": "0043", "analyzer": "0043"}
+	if req.Mode == domain.IdeaRunReplay {
+		ruleVersions["replay_identity"] = replayIdentityVersion
+	}
 	if input.ScreeningModel != nil {
 		ruleVersions["screening"] = "screening-opt-in-v1"
 	}

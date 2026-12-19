@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/01_core/usecase/evidence_checkpoint.md
  * @layer L1
- * @updated 2026-10-28
+ * @updated 2026-12-19
  */
 package usecase
 
@@ -72,7 +72,7 @@ func EvaluateEvidenceCheckpoint(previous domain.IdeaRunManifest, criteria Eviden
 	} else if !previousHasScreeningModel || previousScreeningModelHash != screeningModelHash {
 		return EvidenceCheckpointAssessment{Reason: CheckpointModelChanged, Subject: "screening_model"}
 	}
-	for _, key := range []string{"expansion", "screening", "evidence", "analyzer", "implementation_search", "discovery_query", "local_snapshot", "local_collection"} {
+	for _, key := range []string{"expansion", "screening", "evidence", "analyzer", "implementation_search", "discovery_query", "local_snapshot", "local_collection", "replay_identity"} {
 		if previous.RuleVersions[key] != criteria.RuleVersions[key] {
 			return EvidenceCheckpointAssessment{Reason: CheckpointVersionChanged, Subject: key}
 		}

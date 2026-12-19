@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/02_shell/cli/idea_recommend.md
  * @layer L2
- * @updated 2026-10-28
+ * @updated 2026-12-19
  */
 package cli
 
@@ -450,7 +450,7 @@ func (f cliDossierFiles) ReplayEvidenceIdentity(root string) (usecase.DossierRep
 	if err != nil {
 		return usecase.DossierReplayEvidenceIdentity{}, fmt.Errorf("bundles de replay inválidos: %w", err)
 	}
-	return usecase.DossierReplayEvidenceIdentity{Directory: directory, SnapshotHash: snapshotHash, BundlesHash: bundlesHash}, nil
+	return usecase.DossierReplayEvidenceIdentity{SnapshotHash: snapshotHash, BundlesHash: bundlesHash}, nil
 }
 func (f cliDossierFiles) CaptureLocal(ctx context.Context, paths []string, metadata bool) (domain.CapturedWorkspace, error) {
 	return commandHost().CaptureLocal(ctx, paths, f.output, metadata)

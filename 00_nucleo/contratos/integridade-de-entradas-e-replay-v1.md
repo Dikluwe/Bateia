@@ -72,7 +72,7 @@ BuildRecommendationRunStages mantém a assinatura pública. Erro do leitor de ha
 
 ## DOS-02 — Locales canônicos antes da identidade
 
-DossierEvidenceInputHash e RunRecommendationDossier canonicalizam SearchLocales antes de pré-imagens/identidade/checkpoint. Permutações, repetições e all equivalentes geram os mesmos hashes e RunID; locale inválido falha antes de Prepare ou publicação. Não modificar a entrada do caller. Perfil vazio continua omitido, com hash histórico intacto. A CLI já normaliza seus locales; a regra também pertence à admissão pública em L1.
+DossierEvidenceInputHash e RunRecommendationDossier canonicalizam SearchLocales antes de pré-imagens/identidade/checkpoint. Permutações, repetições e all equivalentes geram os mesmos hashes e RunID; locale inválido falha antes de Prepare ou publicação. Não modificar a entrada do caller. Perfil vazio continua omitido da pré-imagem. Para novas execuções de replay, aplica-se DOS-03. A CLI já normaliza seus locales; a regra também pertence à admissão pública em L1.
 
 ## REG-01 — Chave de catálogo consistente
 
@@ -127,3 +127,9 @@ ExecuteWebExperiment admite limites antes de Capabilities, PreviousSnapshot e Se
 Uma regra pura compartilhada governa efetivação e elegibilidade das métricas: CONFIRMED é válida e mantém o julgamento da IA; OVERRIDDEN/RESOLVED exigem veredito aceito pela rubrica e motivo não vazio após TrimSpace. Ação desconhecida é inválida. Revisão inválida não incrementa Reviewed, DefinitiveReviewed, DefinitiveAgreements, DefinitiveOverrides ou ResolvedUncertain; UNKNOWN não é acordo/override/resolução. Grounding e Escalated permanecem independentes; ambiguidades ASS-06 continuam excluídas e repetições idênticas válidas são idempotentes. Preservar histórias, precedência de falhas, efetivo, controles/hash válidos e resultados históricos.
 
 Consumidores de CMP-02: [regressões de partes e integração com multicritério](../../01_core/usecase/integrity_0171_composition_test.go). WEB-02/03: [quota persistida e admissão da API](../../01_core/usecase/integrity_0171_web_test.go). ASS-07: [validade e denominadores de revisão](../../01_core/usecase/integrity_0171_metrics_test.go). As fixtures positivas ativas seguem os limites vigentes; registros e hashes publicados antes desta revisão permanecem inalterados.
+
+## DOS-03 — Identidade portátil do replay
+
+O replay usa a regra `replay_identity=content-sha256-v2`. A pré-imagem contém os hashes SHA-256 dos bytes do snapshot e dos bundles, além dos demais dados causais e da versão. O diretório é usado para localizar arquivos. Duas cópias do mesmo dossiê com os mesmos parâmetros produzem o mesmo `evidence_hash` e `run_id`.
+
+O manifesto registra a regra na tabela de versões. Checkpoints de replay da regra anterior são recalculados. Os modos live e local conservam suas identidades. O golden histórico permanece verificável pelo cálculo original e os dossiês publicados conservam seus valores.

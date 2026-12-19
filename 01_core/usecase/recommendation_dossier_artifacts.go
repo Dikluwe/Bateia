@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/01_core/usecase/recommendation_dossier_artifacts.md
  * @layer L1
- * @updated 2026-11-08
+ * @updated 2026-12-19
  */
 package usecase
 
@@ -16,6 +16,8 @@ import (
 	"strings"
 )
 
+const replayIdentityVersion = "content-sha256-v2"
+
 type evidenceInputs struct {
 	Idea            domain.IdeaSpec                `json:"idea"`
 	Mode            domain.IdeaRunMode             `json:"mode"`
@@ -27,6 +29,7 @@ type evidenceInputs struct {
 	MaxCandidates   int                            `json:"max_candidates"`
 	LocalCandidates []localEvidenceInput           `json:"local_candidates,omitempty"`
 	Replay          *DossierReplayEvidenceIdentity `json:"replay,omitempty"`
+	ReplayVersion   string                         `json:"replay_identity,omitempty"`
 }
 
 type localEvidenceInput struct {
@@ -35,7 +38,6 @@ type localEvidenceInput struct {
 }
 
 type DossierReplayEvidenceIdentity struct {
-	Directory    string `json:"directory"`
 	SnapshotHash string `json:"snapshot_hash"`
 	BundlesHash  string `json:"bundles_hash"`
 }
@@ -57,6 +59,7 @@ func DossierEvidenceInputHash(req domain.IdeaRunRequest, local []domain.Reposito
 			return "", err
 		}
 		inputs.Replay = &identity
+		inputs.ReplayVersion = replayIdentityVersion
 	}
 	return dossierHashJSON(inputs), nil
 }

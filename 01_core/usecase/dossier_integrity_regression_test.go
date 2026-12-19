@@ -2,7 +2,7 @@
  * Crystalline Lineage
  * @prompt 00_nucleo/prompts/01_core/usecase/dossier_integrity_regression_test.md
  * @layer L1
- * @updated 2026-11-08
+ * @updated 2026-12-19
  */
 package usecase
 
@@ -129,8 +129,8 @@ func TestDossierCanonicalControlsKeepHashes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if hash != "f1f129c66936aa0fe0899490117925b465c606d26afef0c963b14717a33cc93e" || out.Manifest.RunID != "630123f56d98a495" || dossierHashJSON(out.Manifest.Stages) != "cf6598de9b77c061f854b64b56d4dac0f523634b94831ef7935724c16ae7034f" {
-		t.Fatal("canonical historical control changed")
+	if hash != "a301dc70ef7ffc7fd2199f9b7db9cc6d4f087ce064e6b02cac30f8aad569d260" || out.Manifest.RunID != "6da932d482d0c145" || dossierHashJSON(out.Manifest.Stages) != "cf6598de9b77c061f854b64b56d4dac0f523634b94831ef7935724c16ae7034f" {
+		t.Fatalf("canonical replay control changed: evidence=%s run=%s stages=%s", hash, out.Manifest.RunID, dossierHashJSON(out.Manifest.Stages))
 	}
 	if len(out.Manifest.InputHashes["search_locales"]) > 0 || !out.Published || !files.announced {
 		t.Fatal("legacy profile changed")
